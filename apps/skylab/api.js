@@ -109,15 +109,22 @@ module.exports = function makeApi(DATA, POINTS = []) {
 
   // ---- 予報（Open-Meteo、3モデル）：0.1度の格子で30分キャッシュ
   const cache = new Map();
+  let wBlockUntil = 0;
   const MODELS = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless'];
   const VARS = ['cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation', 'showers', 'visibility', 'temperature_2m'];
   async function weather(lat, lon) {
     const k = lat.toFixed(1) + ',' + lon.toFixed(1);
     const c = cache.get(k);
-    if (c && Date.now() - c.at < 30 * 60e3) return c.v;
+    if (c && Date.now() - c.at < 60 * 60e3) return c.v;
+    // 提供元に断られた直後（429 など）は 15 分取りに行かず、古いデータがあればそれを返す（アプリは端末から直接取りに行く）
+    if (Date.now() < wBlockUntil) { if (c) return c.v; throw new Error('weather blocked'); }
     const url = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({ latitude: lat.toFixed(1), longitude: lon.toFixed(1), hourly: VARS.join(','), models: MODELS.join(','), timezone: 'GMT', forecast_days: 3, past_hours: 2 });
     const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error('weather ' + r.status);
+    if (!r.ok) {
+      if (r.status === 429) wBlockUntil = Date.now() + 15 * 60e3;
+      if (c) return c.v;
+      throw new Error('weather ' + r.status);
+    }
     const j = await r.json();
     const H = j.hourly;
     const lim = Date.now() + 72 * 3600e3, from = Date.now() - 3 * 3600e3;
