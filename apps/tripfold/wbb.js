@@ -10,7 +10,9 @@ const crypto = require('node:crypto');
 module.exports = function makeWbb({ DATA, send, readBody, limited }) {
   const BK = path.join(DATA, 'wbb', 'backup');
   const SH = path.join(DATA, 'wbb', 'share');
-  for (const d of [BK, SH]) fs.mkdirSync(d, { recursive: true });
+  const IN = path.join(DATA, 'wbb', 'inbox');
+  for (const d of [BK, SH, IN]) fs.mkdirSync(d, { recursive: true });
+  const B64 = /^[A-Za-z0-9+/=]+$/;
   const HEX = /^[0-9a-f]{32}$/;
   const CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/;
   const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -79,6 +81,9 @@ ${months
 </body></html>`;
   };
 
+  const naclJs = fs.readFileSync(path.join(__dirname, 'wbb-static', 'nacl.min.js'), 'utf8');
+  const inPage = fs.readFileSync(path.join(__dirname, 'wbb-static', 'in.html'), 'utf8');
+
   return async function wbb(req, res, url, p, ip) {
     // ---------- 暗号化バックアップ ----------
     let m = p.match(/^\/wbb\/v1\/backup\/([0-9a-f]{32})$/);
@@ -104,6 +109,59 @@ ${months
       if (req.method === 'DELETE') {
         if (!cur || cur.key !== sha(key)) return send(res, 404, { error: 'not found' });
         await fsp.unlink(f).catch(() => {});
+        return send(res, 200, { ok: true });
+      }
+    }
+
+    // ---------- PC（Web）からの入力 ----------
+    // 中身はブラウザでアプリと同じ鍵（コードから作る）で暗号化してから届く。サーバーは読めない
+    if (p === '/wbb/in' && req.method === 'GET') return send(res, 200, inPage, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    if (p === '/wbb/nacl.min.js' && req.method === 'GET') return send(res, 200, naclJs, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+    m = p.match(/^\/wbb\/v1\/inbox\/([0-9a-f]{32})(\/profile)?$/);
+    if (m) {
+      const f = path.join(IN, `${m[1]}.json`);
+      const cur = await readJ(f);
+      const key = String(req.headers['x-key'] || '');
+      if (m[2]) {
+        // アプリの設定（カテゴリ・通貨。暗号化済み）を Web のページへ渡す
+        if (limited(ip, 'wbbin-prof', 300, 3600e3)) return send(res, 429, { error: 'too many' });
+        if (!cur) return send(res, 404, { error: 'not found' });
+        return send(res, 200, { profile: cur.profile || null });
+      }
+      if (req.method === 'PUT') {
+        // アプリが受け口を作る・設定を更新する
+        if (limited(ip, 'wbbin-put', 120, 3600e3)) return send(res, 429, { error: 'too many' });
+        if (!HEX.test(key)) return send(res, 401, { error: 'key' });
+        if (cur && cur.key !== sha(key)) return send(res, 403, { error: 'forbidden' });
+        const b = await body(req, 256 * 1024);
+        const profile = b.profile && typeof b.profile.box === 'string' && typeof b.profile.nonce === 'string' && b.profile.box.length < 200000 ? { box: b.profile.box, nonce: b.profile.nonce } : cur?.profile || null;
+        await writeJ(f, { key: sha(key), items: cur?.items || [], profile, at: Date.now() });
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === 'POST') {
+        // Web のページから届く（暗号化された1回分の入力）
+        if (limited(ip, 'wbbin-post', 120, 3600e3)) return send(res, 429, { error: 'too many' });
+        if (!cur) return send(res, 404, { error: 'not found' });
+        const b = await body(req, 256 * 1024);
+        if (typeof b.box !== 'string' || typeof b.nonce !== 'string' || !B64.test(b.box) || !B64.test(b.nonce) || b.box.length > 200000) return send(res, 400, { error: 'bad' });
+        if (cur.items.length >= 200) return send(res, 413, { error: 'full' });
+        cur.items.push({ id: crypto.randomBytes(8).toString('hex'), box: b.box, nonce: b.nonce, at: Date.now() });
+        await writeJ(f, cur);
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === 'GET') {
+        if (limited(ip, 'wbbin-get', 2000, 3600e3)) return send(res, 429, { error: 'too many' });
+        if (!cur || cur.key !== sha(key)) return send(res, 404, { error: 'not found' });
+        return send(res, 200, { items: cur.items });
+      }
+      if (req.method === 'DELETE') {
+        // 受け取った分を消す（?ids=a,b）。ids がなければ受け口ごと消す
+        if (!cur || cur.key !== sha(key)) return send(res, 404, { error: 'not found' });
+        const ids = String(url.searchParams.get('ids') || '').split(',').filter(Boolean);
+        if (ids.length) {
+          cur.items = cur.items.filter((x) => !ids.includes(x.id));
+          await writeJ(f, cur);
+        } else await fsp.unlink(f).catch(() => {});
         return send(res, 200, { ok: true });
       }
     }

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>World Budget Book · PC</title>
+<style>
+:root{--bg:#FFF7EE;--ink:#3D2C3E;--sub:#9A8A99;--line:#F2E6DD;--card:#fff;--mint:#5CC9A7;--pink:#F59AA8;--solid:#3D2C3E}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Segoe UI','Yu Gothic UI','Malgun Gothic','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px 18px 60px}
+main{max-width:980px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(201,169,155,.2)}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+textarea{width:100%;min-height:110px;resize:vertical}
+button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--line)}
+button.main{background:var(--solid);color:#fff}
+button.go{background:var(--mint);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;color:var(--sub);text-align:left;font-weight:600;padding:4px}
+td{padding:4px;vertical-align:middle}
+td input,td select{width:100%}
+.kind{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.kind button{border-radius:0;padding:8px 10px;background:#fff;font-weight:600;white-space:nowrap}
+.kind button.on.out{background:var(--pink);color:#fff}
+.kind button.on.in{background:var(--mint);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.x{background:none;color:var(--sub);padding:6px}
+.msg{margin-top:10px;font-weight:700}
+.err{color:#C0453A}
+.ok{color:#2E8B6E}
+.hide{display:none}
+@media (max-width:720px){colgroup,thead{display:none}table{table-layout:auto}tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}td{padding:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>World Budget Book</h1>
+  <div class="sub" data-t="tagline"></div>
+
+  <section class="card" id="connect">
+    <b data-t="codeTitle"></b>
+    <p class="sub" data-t="codeHow"></p>
+    <div class="row">
+      <input id="code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="letter-spacing:.08em;width:260px;text-transform:uppercase">
+      <button class="main" id="connectBtn" data-t="connect"></button>
+    </div>
+    <div class="msg" id="connectMsg"></div>
+  </section>
+
+  <section class="hide" id="editor">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b data-t="entries"></b>
+        <span class="sub" id="who"></span>
+      </div>
+      <table>
+        <colgroup><col style="width:150px"><col style="width:118px"><col style="width:110px"><col style="width:92px"><col style="width:150px"><col><col style="width:34px"></colgroup>
+        <thead><tr><th data-t="date"></th><th data-t="type"></th><th data-t="amount"></th><th data-t="currency"></th><th data-t="category"></th><th data-t="memo"></th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="row" style="margin-top:10px">
+        <button id="addRow" data-t="addRow"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <b data-t="pasteTitle"></b>
+      <p class="sub" data-t="pasteHow"></p>
+      <textarea id="paste" placeholder="2026/11/21	Tesco	12.94&#10;2026-11-22, TrainPal, 9.30 GBP&#10;11/23 Lidl 38.53"></textarea>
+      <div class="row" style="margin-top:8px"><button id="pasteBtn" data-t="pasteBtn"></button><span class="sub" id="pasteMsg"></span></div>
+    </div>
+
+    <div class="row">
+      <button class="go" id="send"></button>
+      <button class="x" id="logout" data-t="logout"></button>
+    </div>
+    <div class="msg" id="sendMsg"></div>
+  </section>
+</main>
+<script src="/wbb/nacl.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    ja: { tagline: 'PC から家計簿に入力', codeTitle: 'アプリとつなぐ', codeHow: 'アプリの「設定 → PC から入力」に出る16文字のコードを入れてください。入力した内容はこのパソコンの中で暗号化してから送るので、サーバーには中身が見えません。', connect: 'つなぐ', connecting: 'つないでいます…', badCode: 'コードが違うか、アプリで「PC から入力」がオフになっています。', connected: 'つながりました', entries: '入力', date: '日付', type: '種類', amount: '金額', currency: '通貨', category: 'カテゴリ', memo: 'メモ・お店', out: '支出', in: '収入', addRow: '＋ 行を足す', pasteTitle: '表やメモから貼り付け', pasteHow: 'Excel・スプレッドシート・銀行の明細・メモをそのまま貼り付けると、日付・内容・金額を見つけて上の表に足します（1行に1件）。', pasteBtn: '表に足す', pasted: '{n}件を表に足しました', pastedNone: '日付と金額が見つかりませんでした', send: '{n}件をアプリに送る', sending: '送っています…', sent: '{n}件を送りました。アプリを開くと入ります。', sendErr: '送れませんでした。時間をおいてもう一度お試しください。', logout: 'このパソコンとのつながりを解除', none: '金額を入れた行がありません' },
+    en: { tagline: 'Add to your budget from a computer', codeTitle: 'Connect to the app', codeHow: 'Enter the 16-character code shown in the app under Settings → Add from a computer. What you type is encrypted on this computer before it is sent, so the server cannot read it.', connect: 'Connect', connecting: 'Connecting…', badCode: 'Wrong code, or “Add from a computer” is off in the app.', connected: 'Connected', entries: 'Entries', date: 'Date', type: 'Type', amount: 'Amount', currency: 'Currency', category: 'Category', memo: 'Memo / shop', out: 'Expense', in: 'Income', addRow: '+ Add a row', pasteTitle: 'Paste from a table or notes', pasteHow: 'Paste rows from Excel, Google Sheets, a bank statement or notes. Dates, descriptions and amounts are found and added to the table above (one entry per line).', pasteBtn: 'Add to the table', pasted: 'Added {n} rows', pastedNone: 'No date and amount found', send: 'Send {n} to the app', sending: 'Sending…', sent: 'Sent {n}. They will appear when you open the app.', sendErr: 'Could not send. Please try again later.', logout: 'Disconnect this computer', none: 'No rows with an amount' },
+    ko: { tagline: 'PC에서 가계부 입력', codeTitle: '앱과 연결', codeHow: '앱의 「설정 → PC에서 입력」에 나오는 16자 코드를 넣어 주세요. 입력한 내용은 이 컴퓨터에서 암호화한 뒤 보내므로 서버는 내용을 볼 수 없어요.', connect: '연결', connecting: '연결 중…', badCode: '코드가 틀렸거나 앱에서 「PC에서 입력」이 꺼져 있어요.', connected: '연결됐어요', entries: '입력', date: '날짜', type: '종류', amount: '금액', currency: '통화', category: '카테고리', memo: '메모·가게', out: '지출', in: '수입', addRow: '+ 줄 추가', pasteTitle: '표나 메모에서 붙여넣기', pasteHow: '엑셀·스프레드시트·은행 내역·메모를 그대로 붙여넣으면 날짜·내용·금액을 찾아 위 표에 추가해요 (한 줄에 한 건).', pasteBtn: '표에 추가', pasted: '{n}건을 표에 추가했어요', pastedNone: '날짜와 금액을 찾지 못했어요', send: '{n}건을 앱으로 보내기', sending: '보내는 중…', sent: '{n}건을 보냈어요. 앱을 열면 들어가요.', sendErr: '보내지 못했어요. 잠시 후 다시 시도해 주세요.', logout: '이 컴퓨터 연결 해제', none: '금액이 있는 줄이 없어요' },
+    zh: { tagline: '在电脑上记账', codeTitle: '连接 App', codeHow: '请输入 App「设置 → 从电脑输入」中显示的16位代码。输入的内容会先在这台电脑上加密再发送，服务器看不到内容。', connect: '连接', connecting: '正在连接…', badCode: '代码不对，或 App 中的「从电脑输入」已关闭。', connected: '已连接', entries: '输入', date: '日期', type: '类型', amount: '金额', currency: '币种', category: '分类', memo: '备注・商家', out: '支出', in: '收入', addRow: '+ 添加一行', pasteTitle: '从表格或备忘录粘贴', pasteHow: '直接粘贴 Excel、表格、银行明细或备忘录，会自动找出日期、内容和金额并添加到上面的表格（每行一笔）。', pasteBtn: '添加到表格', pasted: '已添加 {n} 行', pastedNone: '没有找到日期和金额', send: '发送 {n} 笔到 App', sending: '正在发送…', sent: '已发送 {n} 笔。打开 App 后就会记入。', sendErr: '发送失败，请稍后再试。', logout: '解除与这台电脑的连接', none: '没有填写金额的行' }
+  };
+  var DEFAULT_CATS = { out: ['food', 'eatout', 'transport', 'rent', 'utility', 'bills', 'daily', 'school', 'fun', 'cafe', 'pub', 'clothes', 'travel', 'other'], in: ['salary', 'parttime', 'bonus', 'remit', 'scholar', 'side', 'refund', 'gift', 'other_in'] };
+  var lang = (function () { var l = (navigator.language || 'en').toLowerCase(); return l.indexOf('ja') === 0 ? 'ja' : l.indexOf('ko') === 0 ? 'ko' : l.indexOf('zh') === 0 ? 'zh' : 'en'; })();
+  var profile = null, key = null, id = null;
+  var rows = [];
+  var $ = function (s) { return document.getElementById(s); };
+  function tr(k, v) { var s = (T[lang] || T.en)[k] || T.en[k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); }); return s; }
+  function paint() { document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = tr(el.getAttribute('data-t')); }); renderSend(); }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  function norm(c) { return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  function hex(b) { return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function derive(code) {
+    var h = nacl.hash(nacl.util ? nacl.util.decodeUTF8('wbb-in:' + code) : new TextEncoder().encode('wbb-in:' + code));
+    return { key: h.slice(0, 32), id: hex(h.slice(32, 48)) };
+  }
+  function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function catsOf(kind) { var c = profile && profile.cats && profile.cats[kind]; return c && c.length ? c : DEFAULT_CATS[kind].map(function (x) { return { id: x, label: x }; }); }
+  function mainCur() { return (profile && profile.main) || 'GBP'; }
+  function curs() { var c = (profile && profile.currencies) || []; var m = mainCur(); return [m].concat(c.filter(function (x) { return x !== m; })).concat(['GBP', 'EUR', 'JPY', 'USD'].filter(function (x) { return x !== m && c.indexOf(x) < 0; })); }
+
+  async function connect(code) {
+    code = norm(code);
+    $('connectMsg').className = 'msg'; $('connectMsg').textContent = tr('connecting');
+    if (code.length !== 16) { $('connectMsg').className = 'msg err'; $('connectMsg').textContent = tr('badCode'); return; }
+    var d = derive(code);
+    try {
+      var r = await fetch('/wbb/v1/inbox/' + d.id + '/profile', { cache: 'no-store' });
+      if (!r.ok) throw new Error('no');
+      var j = await r.json();
+      profile = null;
+      if (j.profile) {
+        var plain = nacl.secretbox.open(unb64(j.profile.box), unb64(j.profile.nonce), d.key);
+        if (plain) profile = JSON.parse(new TextDecoder().decode(plain));
+      }
+      key = d.key; id = d.id;
+      if (profile && profile.lang && T[profile.lang]) lang = profile.lang;
+      store('wbb.in.code', code);
+      $('connect').classList.add('hide'); $('editor').classList.remove('hide');
+      $('who').textContent = tr('connected') + (profile && profile.name ? ' · ' + profile.name : '');
+      if (!rows.length) addRow();
+      paint(); render();
+    } catch (e) {
+      $('connectMsg').className = 'msg err'; $('connectMsg').textContent = tr('badCode');
+    }
+  }
+
+  function addRow(r) { rows.push(Object.assign({ date: today(), kind: 'out', amount: '', currency: mainCur(), cat: '', memo: '' }, r || {})); render(); }
+  function render() {
+    var tb = $('rows'); tb.innerHTML = '';
+    rows.forEach(function (r, i) {
+      var tr_ = document.createElement('tr');
+      var cats = catsOf(r.kind);
+      if (!cats.some(function (c) { return c.id === r.cat; })) r.cat = guess(r.memo, r.kind);
+      tr_.innerHTML = '<td><input type="date"></td><td><div class="kind"><button type="button" class="out"></button><button type="button" class="in"></button></div></td><td><input inputmode="decimal" placeholder="0.00"></td><td><select></select></td><td><select></select></td><td><input></td><td><button type="button" class="x" aria-label="×">×</button></td>';
+      var q = tr_.querySelectorAll('input,select,button');
+      var date = q[0], bOut = q[1], bIn = q[2], amt = q[3], cur = q[4], cat = q[5], memo = q[6], del = q[7];
+      date.value = r.date; date.onchange = function () { r.date = date.value; };
+      bOut.textContent = tr('out'); bIn.textContent = tr('in');
+      bOut.classList.toggle('on', r.kind === 'out'); bIn.classList.toggle('on', r.kind === 'in');
+      bOut.onclick = function () { r.kind = 'out'; r.cat = ''; render(); };
+      bIn.onclick = function () { r.kind = 'in'; r.cat = ''; render(); };
+      amt.value = r.amount; amt.oninput = function () { r.amount = amt.value; renderSend(); };
+      curs().forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; cur.appendChild(o); });
+      if (curs().indexOf(r.currency) < 0) { var o = document.createElement('option'); o.value = r.currency; o.textContent = r.currency; cur.appendChild(o); }
+      cur.value = r.currency; cur.onchange = function () { r.currency = cur.value; };
+      cats.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.label; cat.appendChild(o); });
+      cat.value = r.cat; cat.onchange = function () { r.cat = cat.value; };
+      memo.value = r.memo; memo.oninput = function () { r.memo = memo.value; };
+      memo.onkeydown = function (e) { if (e.key === 'Enter' && i === rows.length - 1) { addRow(); setTimeout(function () { var ins = $('rows').querySelectorAll('tr:last-child input'); ins[1] && ins[1].focus(); }, 0); } };
+      del.onclick = function () { rows.splice(i, 1); if (!rows.length) addRow(); else render(); };
+      tb.appendChild(tr_);
+    });
+    renderSend();
+  }
+  function ready() { return rows.filter(function (r) { var v = num(r.amount); return v > 0 && /^\d{4}-\d{2}-\d{2}$/.test(r.date); }); }
+  function renderSend() { var n = ready().length; $('send').textContent = tr('send', { n: n }); $('send').disabled = n === 0; }
+  function num(s) {
+    s = String(s || '').replace(/[\s'’]/g, '').replace(/[^\d.,\-]/g, '');
+    if (!s) return NaN;
+    var c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+    if (c > d && s.length - c - 1 <= 2) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, '');
+    return Math.abs(parseFloat(s));
+  }
+  // カテゴリの推測（アプリと同じ考え方の簡易版）
+  var RULES = [[/(tesco|sainsbury|lidl|aldi|asda|morrisons|waitrose|co-?op|spar|m&s|イオン|西友|ライフ|セブン|ローソン|ファミ)/i, 'food'], [/(pret|costa|starbucks|nero|coffee|cafe|café|カフェ)/i, 'cafe'], [/(pub|wetherspoon|arms\b|inn\b|bar\b|brew|居酒屋)/i, 'pub'], [/(tfl|oyster|trainline|trainpal|rail|uber(?! ?eats)|bolt|bus|metro|train|suica|pasmo|jr|地下鉄|電車|バス)/i, 'transport'], [/(ryanair|easyjet|booking\.com|airbnb|hotel|hostel|expedia|ホテル|航空)/i, 'travel'], [/(mcdonald|kfc|nando|wagamama|deliveroo|uber ?eats|pizza|restaurant|sushi|ramen|ランチ|ディナー|レストラン)/i, 'eatout'], [/(rent|家賃)/i, 'rent'], [/(electric|gas|water|電気|ガス|水道)/i, 'utility'], [/(giffgaff|vodafone|o2|\bee\b|three|lebara|broadband|携帯|スマホ)/i, 'bills'], [/(boots|superdrug|amazon|argos|ikea|daiso|muji|ドラッグ)/i, 'daily'], [/(primark|zara|uniqlo|h&m|next\b|asos|ユニクロ)/i, 'clothes'], [/(netflix|spotify|cinema|odeon|museum|ticket|映画)/i, 'fun']];
+  function guess(memo, kind) {
+    var ids = catsOf(kind).map(function (c) { return c.id; });
+    if (kind === 'in') { if (/salary|給与|給料/i.test(memo || '') && ids.indexOf('salary') >= 0) return 'salary'; return ids.indexOf('other_in') >= 0 ? 'other_in' : ids[ids.length - 1]; }
+    for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(memo || '') && ids.indexOf(RULES[i][1]) >= 0) return RULES[i][1];
+    return ids.indexOf('other') >= 0 ? 'other' : ids[ids.length - 1];
+  }
+  // 貼り付け：1行ずつ、日付・金額・通貨・内容を探す
+  function parsePaste(text) {
+    var out = [], y = new Date().getFullYear();
+    text.split(/\r?\n/).forEach(function (line) {
+      var s = line.replace(/[０-９．，／－]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).trim();
+      if (!s) return;
+      var date = null, m;
+      if ((m = s.match(/(\d{4})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})日?/))) date = [m[1], m[2], m[3]];
+      else if ((m = s.match(/\b(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})\b/))) date = +m[1] > 12 || (lang === 'en' && +m[2] <= 12 && !/^en-us/i.test(navigator.language)) ? [m[3], m[2], m[1]] : [m[3], m[1], m[2]]; // 日/月/年（英国など）か 月/日/年
+      else if ((m = s.match(/\b(\d{1,2})[\/月](\d{1,2})日?\b/))) date = [String(y), m[1], m[2]];
+      if (!date) return;
+      var rest = s.replace(m[0], ' ');
+      var cur = null, cm = rest.match(/\b([A-Z]{3})\b/) || rest.match(/(£|€|¥|円|\$)/);
+      if (cm) cur = { '£': 'GBP', '€': 'EUR', '¥': 'JPY', '円': 'JPY', '$': 'USD' }[cm[1]] || cm[1];
+      var nums = rest.match(/[+\-−]?\s*[£€¥$]?\s*\d[\d,.' ]*\d|\d/g) || [];
+      var amtRaw = nums.length ? nums[nums.length - 1] : null;
+      if (!amtRaw) return;
+      var v = num(amtRaw);
+      if (!(v > 0)) return;
+      var kind = /^\s*\+/.test(amtRaw) || /(入金|収入|給与|income|received|refund)/i.test(rest) ? 'in' : 'out';
+      var memo = rest.replace(amtRaw, ' ').replace(cm ? cm[0] : '', ' ').replace(/[\t,;|]+/g, ' ').replace(/\s+/g, ' ').trim();
+      var dd = date[0] + '-' + ('0' + date[1]).slice(-2) + '-' + ('0' + date[2]).slice(-2);
+      if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(dd)) return;
+      out.push({ date: dd, kind: kind, amount: String(v), currency: cur && /^[A-Z]{3}$/.test(cur) ? cur : mainCur(), memo: memo, cat: guess(memo, kind) });
+    });
+    return out;
+  }
+
+  async function send() {
+    var list = ready();
+    if (!list.length) { $('sendMsg').className = 'msg err'; $('sendMsg').textContent = tr('none'); return; }
+    $('send').disabled = true; $('sendMsg').className = 'msg'; $('sendMsg').textContent = tr('sending');
+    var payload = { v: 1, at: Date.now(), entries: list.map(function (r) { return { date: r.date, kind: r.kind, amount: Math.round(num(r.amount) * 100) / 100, currency: r.currency, category: r.cat, memo: String(r.memo || '').slice(0, 200) }; }) };
+    var nonce = nacl.randomBytes(24);
+    var box = nacl.secretbox(new TextEncoder().encode(JSON.stringify(payload)), nonce, key);
+    try {
+      var r = await fetch('/wbb/v1/inbox/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ box: b64(box), nonce: b64(nonce) }) });
+      if (!r.ok) throw new Error(String(r.status));
+      $('sendMsg').className = 'msg ok'; $('sendMsg').textContent = tr('sent', { n: list.length });
+      rows = []; addRow();
+    } catch (e) {
+      $('sendMsg').className = 'msg err'; $('sendMsg').textContent = tr('sendErr');
+    }
+    renderSend();
+  }
+
+  $('connectBtn').onclick = function () { connect($('code').value); };
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') connect($('code').value); };
+  $('addRow').onclick = function () { addRow(); };
+  $('pasteBtn').onclick = function () {
+    var got = parsePaste($('paste').value);
+    if (got.length) { rows = rows.filter(function (r) { return num(r.amount) > 0 || r.memo; }); got.forEach(function (g) { rows.push(g); }); render(); $('paste').value = ''; }
+    $('pasteMsg').textContent = got.length ? tr('pasted', { n: got.length }) : tr('pastedNone');
+  };
+  $('send').onclick = send;
+  $('logout').onclick = function () { store('wbb.in.code', null); key = null; id = null; rows = []; $('editor').classList.add('hide'); $('connect').classList.remove('hide'); $('code').value = ''; paint(); };
+  paint();
+  var hash = norm(location.hash.slice(1));
+  var saved = hash.length === 16 ? hash : load('wbb.in.code');
+  if (hash) history.replaceState(null, '', location.pathname);
+  if (saved && saved.length === 16) { $('code').value = saved; connect(saved); }
+})();
+</script>
+</body>
+</html>
