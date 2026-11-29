@@ -266,7 +266,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
       try {
         const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + new URLSearchParams({ name: q, count: 8, language: LANGS.includes(u.searchParams.get('lang')) ? u.searchParams.get('lang') : 'en', format: 'json' }), { signal: AbortSignal.timeout(10000) });
         const j = await r.json();
-        return send(res, 200, { results: (j.results || []).map((x) => ({ name: x.name, admin: x.admin1 || '', country: x.country || '', lat: x.latitude, lon: x.longitude })) });
+        return send(res, 200, { results: (j.results || []).map((x) => ({ name: x.name, admin: x.admin1 || '', country: x.country || '', lat: x.latitude, lon: x.longitude, tz: x.timezone || null })) });
       } catch { return send(res, 502, { results: [] }); }
     }
     if (p === '/api/register' && req.method === 'POST') {
