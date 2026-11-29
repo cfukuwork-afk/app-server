@@ -396,6 +396,16 @@ async function api(req, res, p, ip) {
       silent(r, u.id, { t: 'sync' });
       return json(res, 200, syncOut(u));
     }
+    // 部屋の削除は作った人（owner）だけ。全員の部屋一覧から消える
+    if (sub === '' && method === 'DELETE') {
+      if (r.owner !== u.id) throw fail(403, 'owner_only');
+      const others = r.members.filter((x) => x !== u.id);
+      silent(r, u.id, { t: 'sync' });
+      delete db.rooms[r.id];
+      for (const id of others) { const m = db.users[id]; if (m?.muted) m.muted = m.muted.filter((x) => x !== r.id); }
+      touch();
+      return json(res, 200, syncOut(u));
+    }
     if (sub === '/leave' && method === 'POST') {
       leaveRoom(r, u);
       touch();
