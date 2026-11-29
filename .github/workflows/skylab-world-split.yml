@@ -1,0 +1,36 @@
+name: skylab-world-split
+# 地域ごとに分けて並行に学習・検証する（1つのジョブが長すぎて時間切れになるのを防ぐ）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  region:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {name: uk,     nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
+          - {name: japan,  nets: JP__ASOS, st: 'RJTT,RJAA,RJCC,RJOO,RJFF,ROAH,RJSS,RJCK'}
+          - {name: nordic, nets: 'FI__ASOS,NO__ASOS,SE__ASOS,IS__ASOS', st: 'EFHK,EFRO,EFIV,EFKT,EFOU,ENTC,ENGM,ENBO,ESNQ,ESSA,BIRK,BIKF'}
+          - {name: arctic_na, nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - name: train and verify
+        run: cd skylab-train && OUT=out_${{ matrix.name }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python backfill_train.py 2>&1 | tee log_${{ matrix.name }}.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/world/${{ matrix.name }}; mkdir -p $d
+          cd skylab-train
+          for f in skill.json cloud_calibration.json per_station.json; do [ -f out_${{ matrix.name }}/$f ] && cp out_${{ matrix.name }}/$f results/world/${{ matrix.name }}/$f; done
+          [ -f log_${{ matrix.name }}.txt ] && tail -200 log_${{ matrix.name }}.txt > results/world/${{ matrix.name }}/log.txt
+          cd ..
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/world && git commit -m "SkyLab world ${{ matrix.name }}" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
