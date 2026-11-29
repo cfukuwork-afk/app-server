@@ -1,0 +1,26 @@
+stations ['PAFA', 'PANC', 'CYZF']
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous <urlopen error _ssl.c:994: The handshake operation timed out>
+PAFA obs 24024 fc 24048 pairs 192120
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=61.1697&longitude=-150.0261&hourly=temperature_2m_previous <urlopen error _ssl.c:994: The handshake operation timed out>
+PANC obs 23945 fc 24048 pairs 191304
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=62.4628&longitude=-114.4403&hourly=temperature_2m_previous <urlopen error _ssl.c:994: The handshake operation timed out>
+CYZF obs 24014 fc 24048 pairs 192112
+train 315392 test 260144
+temperature_2m 1 {"ecmwf_ifs025": 2.271, "gfs_seamless": 3.051, "icon_seamless": 2.757, "ukmo_seamless": 3.025, "mean_of_models": 2.069, "skylab_blend": 1.999, "skylab_gbm": 2.211}
+temperature_2m 2 {"ecmwf_ifs025": 2.509, "gfs_seamless": 3.223, "icon_seamless": 2.932, "ukmo_seamless": 3.209, "mean_of_models": 2.214, "skylab_blend": 2.169, "skylab_gbm": 2.487}
+temperature_2m 3 {"ecmwf_ifs025": 2.75, "gfs_seamless": 3.368, "icon_seamless": 3.219, "ukmo_seamless": 3.605, "mean_of_models": 2.424, "skylab_blend": 2.389, "skylab_gbm": 2.498}
+temperature_2m 5 {"ecmwf_ifs025": 3.524, "gfs_seamless": 4.079, "icon_seamless": 3.997, "ukmo_seamless": 4.321, "mean_of_models": 2.998, "skylab_blend": 2.97, "skylab_gbm": 3.347}
+temperature_2m all {"ecmwf_ifs025": 2.803, "gfs_seamless": 3.452, "icon_seamless": 3.26, "ukmo_seamless": 3.558, "mean_of_models": 2.452, "skylab_blend": 2.41, "skylab_gbm": 2.642}
+wind_speed_10m 1 {"ecmwf_ifs025": 1.755, "gfs_seamless": 1.867, "icon_seamless": 1.91, "ukmo_seamless": 1.736, "mean_of_models": 1.63, "skylab_blend": 1.532, "skylab_gbm": 1.643}
+wind_speed_10m 2 {"ecmwf_ifs025": 1.803, "gfs_seamless": 1.924, "icon_seamless": 1.995, "ukmo_seamless": 1.782, "mean_of_models": 1.677, "skylab_blend": 1.579, "skylab_gbm": 1.63}
+wind_speed_10m 3 {"ecmwf_ifs025": 1.866, "gfs_seamless": 1.995, "icon_seamless": 2.071, "ukmo_seamless": 1.871, "mean_of_models": 1.728, "skylab_blend": 1.63, "skylab_gbm": 1.699}
+wind_speed_10m 5 {"ecmwf_ifs025": 2.095, "gfs_seamless": 2.212, "icon_seamless": 2.309, "ukmo_seamless": 2.064, "mean_of_models": 1.919, "skylab_blend": 1.819, "skylab_gbm": 1.888}
+wind_speed_10m all {"ecmwf_ifs025": 1.884, "gfs_seamless": 2.004, "icon_seamless": 2.077, "ukmo_seamless": 1.864, "mean_of_models": 1.742, "skylab_blend": 1.643, "skylab_gbm": 1.703}
+per_station 3
+cloud lead 1 {"test_n": 32533, "brier_calibrated": 0.1382, "brier_raw_cloudcover": 0.1375, "brier_climatology": 0.2247, "climatology": 0.3208}
+cloud lead 2 {"test_n": 32533, "brier_calibrated": 0.1476, "brier_raw_cloudcover": 0.1471, "brier_climatology": 0.2247, "climatology": 0.3208}
+cloud lead 3 {"test_n": 32533, "brier_calibrated": 0.1576, "brier_raw_cloudcover": 0.157, "brier_climatology": 0.2247, "climatology": 0.3208}
+cloud lead 5 {"test_n": 32533, "brier_calibrated": 0.1836, "brier_raw_cloudcover": 0.1853, "brier_climatology": 0.2247, "climatology": 0.3208}
