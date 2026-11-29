@@ -15,6 +15,9 @@ END = os.environ.get('END') or (datetime.now(timezone.utc) - timedelta(days=2)).
 SPLIT = os.environ.get('SPLIT', '2025-09-01')          # これより前で学習、以後で検証
 STATIONS = os.environ.get('STATIONS', 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK').split(',')
 MODELS = os.environ.get('MODELS', 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless').split(',')
+# REQUIRE：比べる相手のモデルが出ている時刻だけに絞る（取得はするが、学習・平均には使わない）。条件をそろえた比較用
+REQUIRE = os.environ.get('REQUIRE', '')
+FETCH = MODELS + ([REQUIRE] if REQUIRE and REQUIRE not in MODELS else [])
 LEADS = [1, 2, 3, 5]
 VARS = {'temperature_2m': 'tmpc', 'wind_speed_10m': 'wind_ms'}
 CLOUD = 'cloud_cover'  # 雲は回帰ではなく「晴れ間（BKN/OVC/VV の層がない）」の確率の較正に使う
@@ -81,9 +84,9 @@ def fcst(st):
     d = datetime.fromisoformat(START)
     while d <= datetime.fromisoformat(END):
         e = min(d + timedelta(days=89), datetime.fromisoformat(END))
-        q = urllib.parse.urlencode({'latitude': lat, 'longitude': lon, 'hourly': ','.join(hourly), 'models': ','.join(MODELS),
+        q = urllib.parse.urlencode({'latitude': lat, 'longitude': lon, 'hourly': ','.join(hourly), 'models': ','.join(FETCH),
             'start_date': d.date().isoformat(), 'end_date': e.date().isoformat(), 'wind_speed_unit': 'ms', 'timezone': 'GMT'})
-        j = json.loads(cached(f'fc_{st}_{d.date()}_{e.date()}' + ('' if len(MODELS) == 4 else '_' + str(len(MODELS))) + '.json', 'https://previous-runs-api.open-meteo.com/v1/forecast?' + q))
+        j = json.loads(cached(f'fc_{st}_{d.date()}_{e.date()}' + ('' if len(FETCH) == 4 else '_' + str(len(FETCH))) + '.json', 'https://previous-runs-api.open-meteo.com/v1/forecast?' + q))
         if 'hourly' not in j:
             say('no hourly', st, d.date(), str(j)[:200])
         else:
@@ -92,7 +95,7 @@ def fcst(st):
                 t = datetime.fromisoformat(ts)
                 for v in list(VARS) + [CLOUD]:
                     for l in LEADS:
-                        for m in MODELS:
+                        for m in FETCH:
                             x = H.get(f'{v}_previous_day{l}_{m}')
                             if x and x[i] is not None:
                                 out[t][(v, l, m)] = x[i]
@@ -117,12 +120,16 @@ for st in STATIONS:
             if ov not in O[t]:
                 continue
             for l in LEADS:
+                if REQUIRE and fv.get((v, l, REQUIRE)) is None:
+                    continue
                 fs = {m: fv.get((v, l, m)) for m in MODELS}
                 if sum(x is not None for x in fs.values()) < 2:
                     continue
                 rows.append(dict(st=st, t=t, var=v, lead=l, f=fs, y=O[t][ov])); n += 1
         if 'clearish' in O[t]:
             for l in LEADS:
+                if REQUIRE and fv.get((CLOUD, l, REQUIRE)) is None:
+                    continue
                 fs = [fv.get((CLOUD, l, m)) for m in MODELS]
                 fs = [x for x in fs if x is not None]
                 if len(fs) >= 2:
@@ -137,7 +144,7 @@ say('train', len(train), 'test', len(test))
 def key(r):
     return (r['st'], season(r['t']), r['lead'], r['var'], r['t'].hour // 6)
 
-result = {'period': {'train': [START, SPLIT], 'test': [SPLIT, END]}, 'stations': STATIONS, 'models': MODELS, 'by': {}}
+result = {'period': {'train': [START, SPLIT], 'test': [SPLIT, END]}, 'stations': STATIONS, 'models': MODELS, 'require': REQUIRE, 'by': {}}
 # GBM（sklearn があれば）：各モデルの予報・その差・時刻・季節・リードを特徴量に、実況を直接当てる
 try:
     from sklearn.ensemble import HistGradientBoostingRegressor
