@@ -54,6 +54,8 @@ module.exports = function makePublic({ DATA, send, readJson, limited, APP_STORE,
       ? `${nameOf(s, L)}｜地図と移動時間つきの無料しおりです。アプリにコピーして、そのまま自分の旅に使えます → ${ORIGIN}/t/${s.id}`
       : `${nameOf(s, L)} | a free trip plan with maps and travel times. Copy it into the app and make it yours → ${ORIGIN}/t/${s.id}`;
   // 旅のDNA（アプリの src/dna.ts と同じ表）
+  let _dt = null;
+  const dnaTypesData = () => _dt || (_dt = JSON.parse(fs.readFileSync(path.join(__dirname, 'dna-types.json'), 'utf8')));
   const DNA_AXES = [['早起き', 'Early starts'], ['夜型', 'Night outs'], ['詰め込み', 'Packed days'], ['グルメ', 'Food'], ['名所', 'Sights'], ['体験', 'Experiences'], ['都市巡り', 'City hopping'], ['遠出', 'Long haul'], ['鉄道・バス', 'Rail & bus'], ['長旅', 'Long trips'], ['仲間旅', 'Group travel'], ['宿重視', 'Stays'], ['ご褒美', 'Splurge'], ['計画派', 'Planning ahead'], ['記録派', 'Journaling']];
   const DNA_K = ['early', 'night', 'packed', 'food', 'sights', 'exp', 'cities', 'far', 'rail', 'long', 'group', 'stay', 'spend', 'plan', 'memo'];
   const ADJ_HI = { early: ['早起きの', 'Early-rising'], night: ['夜を楽しむ', 'After-dark'], packed: ['欲張りな', 'Go-getting'], food: ['食いしん坊の', 'Hungry'], sights: ['名所好きの', 'Landmark-loving'], exp: ['体験重視の', 'Hands-on'], cities: ['都市を渡る', 'Roaming'], far: ['遠くへ飛ぶ', 'Far-flying'], rail: ['鉄道好きの', 'Rail-riding'], long: ['じっくり滞在する', 'Slow-travel'], group: ['みんなで楽しむ', 'Social'], stay: ['宿にこだわる', 'Stay-savvy'], spend: ['ご褒美派の', 'Treat-yourself'], plan: ['計画上手な', 'Well-planned'], memo: ['記録好きの', 'Story-keeping'] };
@@ -640,20 +642,27 @@ document.querySelectorAll('.slot input').forEach(function(inp){inp.onchange=func
       const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
       if (!/^[0-9a-z]{15}[0-3]$/.test(code)) return page(res, 404, { title: 'Not found', L, body: '<div class="wrap"><div class="card">Not found</div></div>' });
       const v = [...code.slice(0, 15)].map((ch) => Math.round((B36.indexOf(ch) / 35) * 100));
-      const type = dnaType(v, L === 'ja');
-      const HU = [18, 42, 200, 8, 160, 280, 225, 250, 120, 30, 330, 190, 48, 265, 350];
-      const seg = 960 / 15;
-      const bars = v.flatMap((x, i) => {
-        const n = 1 + Math.floor(x / 22);
-        const th = Math.max(2, (seg * (0.25 + (x / 100) * 0.55)) / n);
-        const gap = (seg - th * n) / (n + 1);
-        return Array.from({ length: n }, (_, j) => `<rect x="${(i * seg + gap + j * (th + gap)).toFixed(1)}" y="0" width="${th.toFixed(1)}" height="200" rx="3" fill="hsl(${HU[i]},78%,${44 + Math.round((1 - x / 100) * 22)}%)"/>`);
+      // 16タイプ（アプリの src/dnaTypes.ts と同じ計算。表とキャラクターは dna-types.json）
+      const DT = dnaTypesData();
+      const g = (k) => v[DNA_K.indexOf(k)] ?? 50;
+      const avg = (xs) => xs.reduce((s2, x) => s2 + x, 0) / xs.length;
+      const ax = [avg([g('cities'), g('far'), 100 - g('long'), g('rail') * 0.5 + 25]), avg([g('early'), g('packed'), g('sights'), g('exp')]), avg([g('plan'), g('plan'), g('packed'), g('memo')]), Math.min(100, g('group') * 1.6)].map((x) => Math.round(Math.max(0, Math.min(100, x))));
+      const c4 = ax.map((x, i) => (x >= 50 ? DT.letters[i][0] : DT.letters[i][1])).join('');
+      const T = DT.types[c4];
+      const F = DT.families[c4.slice(0, 2)];
+      const pk = (o) => o[L] || o.en;
+      const name = pk(T.name);
+      const type = `${c4} ${name}`;
+      const axRows = ax.map((x, i) => {
+        const left = x >= 50;
+        const pct = left ? x : 100 - x;
+        const nm = (j) => esc(pk(DT.axes[i].l[j]));
+        return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:${left ? F.color : '#9A93A3'};font-weight:${left ? 900 : 600}">${DT.letters[i][0]} · ${nm(0)}</span><span style="color:${!left ? F.color : '#9A93A3'};font-weight:${!left ? 900 : 600}">${nm(1)} · ${DT.letters[i][1]}</span></div><div style="height:12px;border-radius:6px;background:#fff;margin-top:5px;display:flex;justify-content:${left ? 'flex-start' : 'flex-end'}"><div style="width:${pct}%;background:${F.color};border-radius:6px"></div></div><div class="meta" style="text-align:${left ? 'left' : 'right'};margin-top:3px">${pct}%</div></div>`;
       }).join('');
-      const rows = v.map((x, i) => `<div style="display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;margin:6px 0"><b style="font-size:14px">${esc(L === 'ja' ? DNA_AXES[i][0] : DNA_AXES[i][1])}</b><div style="height:9px;border-radius:5px;background:#E8E5DF"><div style="width:${Math.max(3, x)}%;height:9px;border-radius:5px;background:hsl(${HU[i]},70%,52%)"></div></div><span class="meta" style="text-align:right">${x}</span></div>`).join('');
       const deep = `tripfold://dna?c=${code}`;
-      const body = `<section style="background:#15171C;color:#fff;padding:48px 0 36px"><div class="wrap"><div class="k">TRAVEL DNA</div><h1 style="color:#fff">${jp(type)}</h1><p style="opacity:.8;margin:6px 0 20px">${L === 'ja' ? jp('友達の旅のタイプです。あなたもTripfoldで自分の旅のDNAを調べて、相性を見てみませんか。') : 'Your friend’s travel type. Find yours in Tripfold and see how you match.'}</p><svg viewBox="0 0 960 200" style="width:100%;height:auto;display:block">${bars}</svg><p class="meta" style="letter-spacing:.2em;margin-top:10px">${code.toUpperCase()}</p><div class="btns" style="margin-top:18px"><a class="btn" href="${deep}">${L === 'ja' ? 'アプリで相性を見る' : 'Compare in the app'}</a><a class="btn w" href="${APP_STORE}">${esc(W[L].getApp)}</a></div></div></section>
-<div class="wrap" style="padding-top:24px">${rows}<div class="card" style="margin-top:20px"><b>${L === 'ja' ? '旅のDNAとは' : 'What is Travel DNA?'}</b><p style="margin:6px 0 0">${L === 'ja' ? jp('Tripfoldに入れた旅（予定の時間・種類・移動・日数・人数など）から、旅の仕方を15の軸で表したものです。分析は端末の中で行われ、このページには数値だけが含まれます。') : 'Fifteen measures of how you travel, worked out on your phone from the trips in Tripfold. This page only contains the numbers.'}</p></div></div>`;
-      return page(res, 200, { title: `${type} | Travel DNA | Tripfold`, desc: L === 'ja' ? `旅のタイプは「${type}」。あなたも旅のDNAを調べて、相性を見てみませんか。` : `Travel type: ${type}. Find yours and compare.`, canonical: `/dna/${code}`, L, body, index: false, image: '/assets/paris.jpg' });
+      const body = `<section style="background:${F.soft};padding:40px 0 30px;border-top:8px solid ${F.color}"><div class="wrap"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:230px"><div class="k" style="color:${F.color}">TRAVEL TYPE</div><div style="font-size:64px;font-weight:900;letter-spacing:.06em;color:${F.color};line-height:1.05">${c4}</div><h1 style="margin:4px 0 8px">${esc(name)}</h1><span style="display:inline-block;background:${F.color};color:#fff;border-radius:20px;padding:5px 14px;font-weight:800;font-size:14px">${esc(pk(F.name))}</span><p style="margin:14px 0 0;font-size:17px">${L === 'ja' ? jp(pk(T.line)) : esc(pk(T.line))}</p></div><div style="width:170px">${DT.chars[c4]}</div></div>${axRows}<p style="margin:16px 0 0;opacity:.8">${L === 'ja' ? jp('友達の旅のタイプです。あなたもTripfoldで自分のタイプを調べて、相性を見てみませんか。') : 'Your friend’s travel type. Find yours in Tripfold and see how you match.'}</p><div class="btns" style="margin-top:16px"><a class="btn" href="${deep}">${L === 'ja' ? 'アプリで相性を見る' : 'Compare in the app'}</a><a class="btn w" href="${APP_STORE}">${esc(W[L].getApp)}</a></div></div></section>
+<div class="wrap" style="padding-top:24px"><h2>${L === 'ja' ? '16の旅タイプ' : 'All 16 travel types'}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${Object.keys(DT.types).map((k) => { const f2 = DT.families[k.slice(0, 2)]; return `<div style="background:${f2.soft};border-radius:14px;padding:10px;${k === c4 ? `outline:3px solid ${f2.color}` : ''}"><div style="height:110px">${DT.chars[k].replace('<svg ', '<svg style="height:110px;width:100%" ')}</div><b style="color:${f2.color}">${k}</b><div style="font-weight:800">${esc(pk(DT.types[k].name))}</div></div>`; }).join('')}</div><div class="card" style="margin-top:20px"><b>${L === 'ja' ? '旅タイプとは' : 'What is a travel type?'}</b><p style="margin:6px 0 0">${L === 'ja' ? jp('Tripfoldに入れた旅（予定の時間・種類・移動・日数・人数など）から、周遊か滞在か・アクティブかのんびりか・計画派か気まま派か・みんなでかひとりか、の4つで旅の仕方を表したものです。分析は端末の中で行われ、このページには数値だけが含まれます。') : 'Four letters for how you travel — hopping or staying, go-go or chill, planner or improviser, together or solo — worked out on your phone from your trips in Tripfold. This page only contains the numbers.'}</p></div></div>`;
+      return page(res, 200, { title: `${type} | Travel type | Tripfold`, desc: L === 'ja' ? `旅のタイプは「${c4} ${name}」。あなたも旅のタイプを調べて、相性を見てみませんか。` : `Travel type: ${c4} ${name}. Find yours and compare.`, canonical: `/dna/${code}`, L, body, index: false, image: '/assets/paris.jpg' });
     }
     // 公式しおりの点検（重複・遠すぎる移動・観光地らしくない名前・写真なし など）。数と例だけを返す
     if (p === '/v1/gen/audit' && req.method === 'GET') {
