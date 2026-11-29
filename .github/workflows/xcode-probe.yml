@@ -1,0 +1,12 @@
+name: xcode-probe
+on: workflow_dispatch
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-27, macos-latest, macos-26-xlarge]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - run: sw_vers; ls -d /Applications/Xcode*.app; xcodebuild -version; xcodebuild -showsdks | grep -i iphoneos
