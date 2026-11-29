@@ -1,0 +1,50 @@
+stations ['RJCC', 'RJTT', 'RJAA', 'RJOO', 'RJFF', 'ROAH', 'RJSS', 'RJCK']
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJCC obs 24047 fc 24048 pairs 192376
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJTT obs 24048 fc 24048 pairs 192384
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJAA obs 24048 fc 24048 pairs 192384
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJOO obs 24047 fc 24048 pairs 192188
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJFF obs 24047 fc 24048 pairs 192376
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+ROAH obs 24047 fc 24048 pairs 192376
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJSS obs 17445 fc 24048 pairs 139560
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJCK obs 24033 fc 24048 pairs 192220
+train 803584 test 682280
+temperature_2m 1 {"ecmwf_ifs025": 1.676, "gfs_seamless": 1.835, "icon_seamless": 1.587, "ukmo_seamless": 1.558, "mean_of_models": 1.335, "skylab_blend": 1.218, "skylab_gbm": 1.211}
+temperature_2m 2 {"ecmwf_ifs025": 1.797, "gfs_seamless": 1.948, "icon_seamless": 1.699, "ukmo_seamless": 1.698, "mean_of_models": 1.426, "skylab_blend": 1.315, "skylab_gbm": 1.322}
+temperature_2m 3 {"ecmwf_ifs025": 1.91, "gfs_seamless": 2.087, "icon_seamless": 1.816, "ukmo_seamless": 1.843, "mean_of_models": 1.541, "skylab_blend": 1.439, "skylab_gbm": 1.452}
+temperature_2m 5 {"ecmwf_ifs025": 2.146, "gfs_seamless": 2.41, "icon_seamless": 2.187, "ukmo_seamless": 2.2, "mean_of_models": 1.805, "skylab_blend": 1.732, "skylab_gbm": 1.795}
+temperature_2m all {"ecmwf_ifs025": 1.89, "gfs_seamless": 2.081, "icon_seamless": 1.836, "ukmo_seamless": 1.833, "mean_of_models": 1.537, "skylab_blend": 1.439, "skylab_gbm": 1.449}
+wind_speed_10m 1 {"ecmwf_ifs025": 2.158, "gfs_seamless": 1.922, "icon_seamless": 2.165, "ukmo_seamless": 1.963, "mean_of_models": 1.854, "skylab_blend": 1.469, "skylab_gbm": 1.437}
+wind_speed_10m 2 {"ecmwf_ifs025": 2.218, "gfs_seamless": 2.035, "icon_seamless": 2.259, "ukmo_seamless": 2.066, "mean_of_models": 1.926, "skylab_blend": 1.558, "skylab_gbm": 1.532}
+wind_speed_10m 3 {"ecmwf_ifs025": 2.325, "gfs_seamless": 2.156, "icon_seamless": 2.366, "ukmo_seamless": 2.169, "mean_of_models": 2.015, "skylab_blend": 1.657, "skylab_gbm": 1.647}
+wind_speed_10m 5 {"ecmwf_ifs025": 2.52, "gfs_seamless": 2.477, "icon_seamless": 2.617, "ukmo_seamless": 2.382, "mean_of_models": 2.203, "skylab_blend": 1.887, "skylab_gbm": 1.892}
+wind_speed_10m all {"ecmwf_ifs025": 2.309, "gfs_seamless": 2.158, "icon_seamless": 2.358, "ukmo_seamless": 2.146, "mean_of_models": 2.004, "skylab_blend": 1.65, "skylab_gbm": 1.637}
+per_station 8
+cloud lead 1 {"test_n": 81193, "brier_calibrated": 0.1513, "brier_raw_cloudcover": 0.1532, "brier_climatology": 0.2445, "climatology": 0.4079}
+cloud lead 2 {"test_n": 81193, "brier_calibrated": 0.1608, "brier_raw_cloudcover": 0.1626, "brier_climatology": 0.2445, "climatology": 0.4079}
+cloud lead 3 {"test_n": 81193, "brier_calibrated": 0.1701, "brier_raw_cloudcover": 0.1724, "brier_climatology": 0.2445, "climatology": 0.4079}
+cloud lead 5 {"test_n": 81193, "brier_calibrated": 0.1886, "brier_raw_cloudcover": 0.1925, "brier_climatology": 0.2445, "climatology": 0.4079}
