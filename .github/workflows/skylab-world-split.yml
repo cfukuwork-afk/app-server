@@ -2,6 +2,8 @@ name: skylab-world-split
 # 地域ごとに分けて並行に学習・検証する（1つのジョブが長すぎて時間切れになるのを防ぐ）
 on:
   workflow_dispatch:
+    inputs:
+      regions: {description: 'uk,japan,nordic,arctic_na から選ぶ', default: 'uk,japan,nordic,arctic_na'}
 permissions:
   contents: write
 jobs:
@@ -14,18 +16,22 @@ jobs:
       matrix:
         include:
           - {name: uk,     nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
-          - {name: japan,  nets: JP__ASOS, st: 'RJTT,RJAA,RJCC,RJOO,RJFF,ROAH,RJSS,RJCK'}
+          - {name: japan,  nets: JP__ASOS, st: 'RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK'}
           - {name: nordic, nets: 'FI__ASOS,NO__ASOS,SE__ASOS,IS__ASOS', st: 'EFHK,EFRO,EFIV,EFKT,EFOU,ENTC,ENGM,ENBO,ESNQ,ESSA,BIRK,BIKF'}
           - {name: arctic_na, nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
     steps:
       - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
       - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
         with: {python-version: '3.12'}
       - run: pip install scikit-learn numpy
+        if: contains(inputs.regions, matrix.name)
       - name: train and verify
+        if: contains(inputs.regions, matrix.name)
         run: cd skylab-train && OUT=out_${{ matrix.name }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python backfill_train.py 2>&1 | tee log_${{ matrix.name }}.txt
       - name: save
-        if: always()
+        if: always() && contains(inputs.regions, matrix.name)
         run: |
           d=skylab-train/results/world/${{ matrix.name }}; mkdir -p $d
           cd skylab-train
