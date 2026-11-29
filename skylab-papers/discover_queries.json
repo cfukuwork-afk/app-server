@@ -1,1 +1,20 @@
-["cloud cover forecast", "total cloud cover", "cloud fraction forecast", "cloud nowcasting", "satellite cloud mask", "cloud motion vector", "whole sky imager", "ground-based cloud observation", "low cloud forecast", "cirrus cloud forecast", "contrail cirrus", "cloud base height", "cloud type classification", "himawari-8", "geostationary satellite nowcasting", "precipitation nowcasting", "radar nowcasting", "radar echo extrapolation", "optical flow precipitation", "convective initiation nowcasting", "seamless precipitation forecast", "probabilistic precipitation forecast", "shower precipitation forecast", "precipitation ensemble postprocessing", "precipitation forecast verification", "radiation fog", "fog forecast", "valley fog", "sea fog forecast", "fog detection satellite", "visibility forecast", "low visibility forecast", "ensemble model output statistics", "statistical postprocessing", "forecast calibration", "reliability diagram", "brier score", "proper scoring rule", "probabilistic forecast verification", "forecast combination weather", "multi-model ensemble weather", "quantile regression forest", "isotonic regression", "conformal prediction", "concept drift", "machine learning weather forecasting", "deep learning weather prediction", "weather foundation model", "statistical downscaling machine learning", "personal weather stations", "crowdsourced weather data"]
+[
+ "sunset colour prediction",
+ "twilight sky colour clouds",
+ "sunset brilliance aerosol",
+ "red sky at sunset cloud base",
+ "afterglow twilight clouds",
+ "aurora visibility ground observations",
+ "all-sky camera aurora detection",
+ "aurora citizen science reports",
+ "auroral oval equatorward boundary",
+ "ovation prime validation",
+ "aurora nowcast solar wind",
+ "machine learning aurora prediction",
+ "rainbow occurrence observation",
+ "sun halo occurrence statistics",
+ "noctilucent cloud occurrence",
+ "sky brightness night measurement",
+ "cloud nowcasting satellite deep learning",
+ "probabilistic cloud forecast calibration"
+]
