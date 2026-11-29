@@ -1,12 +1,18 @@
 name: xcode-probe
-on: workflow_dispatch
+# 月に1回、GitHub の Mac に Xcode 27（iOS 27 SDK）が来たかを確かめる
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 1 * *'
 jobs:
   probe:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-27, macos-latest, macos-26-xlarge]
+        os: [macos-26, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
+      - run: |
+          if ls -d /Applications/Xcode_27*.app >/dev/null 2>&1; then echo "::notice::Xcode 27 が使えます"; else echo "::warning::まだ Xcode 27 はありません"; fi
       - run: sw_vers; ls -d /Applications/Xcode*.app; xcodebuild -version; xcodebuild -showsdks | grep -i iphoneos
