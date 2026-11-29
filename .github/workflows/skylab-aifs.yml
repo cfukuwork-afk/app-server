@@ -22,7 +22,7 @@ jobs:
             n=$(curl -s "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.2&longitude=0.1&hourly=temperature_2m_previous_day1&models=$m&start_date=2025-03-01&end_date=2025-03-02" | python3 -c "import sys,json;j=json.load(sys.stdin);h=j.get('hourly',{});print(sum(v is not None for k,v2 in h.items() if k!='time' for v in v2))" 2>/dev/null || echo 0)
             echo "$m $n"; if [ "${n:-0}" -gt 0 ]; then echo "m=$m" >> $GITHUB_OUTPUT; break; fi
           done
-      - run: cd skylab-train && OUT=out_aifs START=2025-03-01 MODELS=ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless,${{ steps.probe.outputs.m }} python backfill_train.py
+      - run: cd skylab-train && OUT=out_aifs START=2025-03-01 REQUIRE=${{ steps.probe.outputs.m }} MODELS=ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless,${{ steps.probe.outputs.m }} python backfill_train.py
         if: steps.probe.outputs.m != ''
       - run: cd skylab-train && OUT=out_base START=2025-03-01 REQUIRE=${{ steps.probe.outputs.m }} python backfill_train.py
         if: steps.probe.outputs.m != ''
