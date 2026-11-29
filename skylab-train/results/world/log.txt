@@ -1,0 +1,171 @@
+stations ['EGSC', 'EGLL', 'EGPH', 'EGPB', 'EGCC', 'EGGD', 'EGAA', 'EGPD', 'EGBB', 'EGNT', 'EGHH', 'EGPK', 'RJTT', 'RJAA', 'RJCC', 'RJOO', 'RJFF', 'ROAH', 'RJSS', 'RJCK', 'EFHK', 'EFRO', 'EFIV', 'EFKT', 'EFOU', 'ENTC', 'ENGM', 'ENBO', 'ESNQ', 'ESSA', 'BIRK', 'BIKF', 'PAFA', 'PANC', 'CYZF']
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out>
+EGSC obs 7598 fc 24048 pairs 60784
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGLL obs 24039 fc 24048 pairs 192300
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out>
+EGPH obs 23795 fc 24048 pairs 190352
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d The read operation timed out
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGPB obs 23870 fc 24048 pairs 190944
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+EGCC obs 24037 fc 24048 pairs 192288
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.3827&longitude=-2.7191&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.3827&longitude=-2.7191&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGGD obs 24039 fc 24048 pairs 192296
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGAA obs 23861 fc 24048 pairs 190880
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=57.2049&longitude=-2.2053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=57.2049&longitude=-2.2053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=57.2049&longitude=-2.2053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGPD obs 24043 fc 24048 pairs 192336
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGBB obs 23809 fc 24048 pairs 190460
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d The read operation timed out
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d The read operation timed out
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGNT obs 23483 fc 24048 pairs 187848
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGHH obs 17825 fc 24048 pairs 142600
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.5094&longitude=-4.5867&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.5094&longitude=-4.5867&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EGPK obs 23791 fc 24048 pairs 190320
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJTT obs 24048 fc 24048 pairs 192384
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJAA obs 24048 fc 24048 pairs 192384
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+skip RJCC Expecting value: line 1 column 1 (char 0)
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJOO obs 24047 fc 24048 pairs 192188
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJFF obs 24047 fc 24048 pairs 192376
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+ROAH obs 24047 fc 24048 pairs 192376
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJSS obs 17445 fc 24048 pairs 139560
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out>
+RJCK obs 24033 fc 24048 pairs 192220
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EFHK obs 24040 fc 24048 pairs 192312
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=66.5584&longitude=25.8321&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=66.5584&longitude=25.8321&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=66.5584&longitude=25.8321&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=66.5584&longitude=25.8321&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EFRO obs 24040 fc 24048 pairs 192312
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=68.6073&longitude=27.4053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=68.6073&longitude=27.4053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EFIV obs 24037 fc 24048 pairs 192288
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.701&longitude=24.8468&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.701&longitude=24.8468&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.701&longitude=24.8468&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.701&longitude=24.8468&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out>
+EFKT obs 24039 fc 24048 pairs 192280
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.9301&longitude=25.3546&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.9301&longitude=25.3546&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.9301&longitude=25.3546&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.9301&longitude=25.3546&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+EFOU obs 24044 fc 24048 pairs 192344
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=69.6767&longitude=18.9131&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=69.6767&longitude=18.9131&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+ENTC obs 23758 fc 24048 pairs 190012
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.2064&longitude=11.08&hourly=temperature_2m_previous_day <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.2064&longitude=11.08&hourly=temperature_2m_previous_day <urlopen error _ssl.c:994: The handshake operation timed out>
+ENGM obs 23954 fc 24048 pairs 191596
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.2667&longitude=14.3667&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.2667&longitude=14.3667&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.2667&longitude=14.3667&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.2667&longitude=14.3667&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.2667&longitude=14.3667&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out>
+ENBO obs 23836 fc 24048 pairs 190668
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.8228&longitude=20.34&hourly=temperature_2m_previous_day <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.8228&longitude=20.34&hourly=temperature_2m_previous_day HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.8228&longitude=20.34&hourly=temperature_2m_previous_day HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.8228&longitude=20.34&hourly=temperature_2m_previous_day HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.8228&longitude=20.34&hourly=temperature_2m_previous_day HTTP Error 429: Too Many Requests
+skip ESNQ failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=67.8228&longitude=20.34&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2026-05-20&end_date=2026-08-17&wind_speed_unit=ms&timezone=GMT
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.6264&longitude=17.9508&hourly=temperature_2m_previous_d HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.6264&longitude=17.9508&hourly=temperature_2m_previous_d HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.6264&longitude=17.9508&hourly=temperature_2m_previous_d HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.6264&longitude=17.9508&hourly=temperature_2m_previous_d HTTP Error 429: Too Many Requests
+skip ESSA failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.6264&longitude=17.9508&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2024-03-01&end_date=2024-05-29&wind_speed_unit=ms&timezone=GMT
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.1284&longitude=-21.9407&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.1284&longitude=-21.9407&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.1284&longitude=-21.9407&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.1284&longitude=-21.9407&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+skip BIRK failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.1284&longitude=-21.9407&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2024-03-01&end_date=2024-05-29&wind_speed_unit=ms&timezone=GMT
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=63.9747&longitude=-22.5876&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=63.9747&longitude=-22.5876&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=63.9747&longitude=-22.5876&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=63.9747&longitude=-22.5876&hourly=temperature_2m_previous_ HTTP Error 429: Too Many Requests
+skip BIKF failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=63.9747&longitude=-22.5876&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2024-03-01&end_date=2024-05-29&wind_speed_unit=ms&timezone=GMT
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+skip PAFA failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=64.8039&longitude=-147.8761&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2024-03-01&end_date=2024-05-29&wind_speed_unit=ms&timezone=GMT
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=61.1697&longitude=-150.0261&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=61.1697&longitude=-150.0261&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=61.1697&longitude=-150.0261&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=61.1697&longitude=-150.0261&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+skip PANC failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=61.1697&longitude=-150.0261&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2024-03-01&end_date=2024-05-29&wind_speed_unit=ms&timezone=GMT
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=62.4628&longitude=-114.4403&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=62.4628&longitude=-114.4403&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=62.4628&longitude=-114.4403&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=62.4628&longitude=-114.4403&hourly=temperature_2m_previous HTTP Error 429: Too Many Requests
+skip CYZF failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=62.4628&longitude=-114.4403&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2024-03-01&end_date=2024-05-29&wind_speed_unit=ms&timezone=GMT
+train 2694036 test 2246672
+temperature_2m 1 {"ecmwf_ifs025": 1.746, "gfs_seamless": 2.066, "icon_seamless": 1.522, "ukmo_seamless": 2.013, "mean_of_models": 1.481, "skylab_blend": 1.332, "skylab_gbm": 1.384}
+temperature_2m 2 {"ecmwf_ifs025": 1.884, "gfs_seamless": 2.208, "icon_seamless": 1.698, "ukmo_seamless": 2.166, "mean_of_models": 1.598, "skylab_blend": 1.468, "skylab_gbm": 1.523}
+temperature_2m 3 {"ecmwf_ifs025": 2.026, "gfs_seamless": 2.382, "icon_seamless": 1.89, "ukmo_seamless": 2.341, "mean_of_models": 1.731, "skylab_blend": 1.609, "skylab_gbm": 1.652}
+temperature_2m 5 {"ecmwf_ifs025": 2.502, "gfs_seamless": 2.849, "icon_seamless": 2.608, "ukmo_seamless": 3.015, "mean_of_models": 2.194, "skylab_blend": 2.093, "skylab_gbm": 2.225}
+temperature_2m all {"ecmwf_ifs025": 2.059, "gfs_seamless": 2.394, "icon_seamless": 1.972, "ukmo_seamless": 2.4, "mean_of_models": 1.772, "skylab_blend": 1.652, "skylab_gbm": 1.723}
+wind_speed_10m 1 {"ecmwf_ifs025": 1.915, "gfs_seamless": 1.908, "icon_seamless": 1.841, "ukmo_seamless": 1.848, "mean_of_models": 1.647, "skylab_blend": 1.391, "skylab_gbm": 1.348}
+wind_speed_10m 2 {"ecmwf_ifs025": 1.99, "gfs_seamless": 2.038, "icon_seamless": 1.964, "ukmo_seamless": 1.977, "mean_of_models": 1.735, "skylab_blend": 1.487, "skylab_gbm": 1.451}
+wind_speed_10m 3 {"ecmwf_ifs025": 2.126, "gfs_seamless": 2.21, "icon_seamless": 2.131, "ukmo_seamless": 2.115, "mean_of_models": 1.853, "skylab_blend": 1.619, "skylab_gbm": 1.598}
+wind_speed_10m 5 {"ecmwf_ifs025": 2.434, "gfs_seamless": 2.627, "icon_seamless": 2.605, "ukmo_seamless": 2.514, "mean_of_models": 2.154, "skylab_blend": 1.962, "skylab_gbm": 1.959}
+wind_speed_10m all {"ecmwf_ifs025": 2.126, "gfs_seamless": 2.212, "icon_seamless": 2.155, "ukmo_seamless": 2.121, "mean_of_models": 1.857, "skylab_blend": 1.629, "skylab_gbm": 1.599}
+per_station 27
+cloud lead 1 {"test_n": 231523, "brier_calibrated": 0.1918, "brier_raw_cloudcover": 0.2223, "brier_climatology": 0.2462, "climatology": 0.4388}
+cloud lead 2 {"test_n": 231523, "brier_calibrated": 0.1994, "brier_raw_cloudcover": 0.2314, "brier_climatology": 0.2462, "climatology": 0.4388}
+cloud lead 3 {"test_n": 231523, "brier_calibrated": 0.2043, "brier_raw_cloudcover": 0.2359, "brier_climatology": 0.2462, "climatology": 0.4388}
+cloud lead 5 {"test_n": 231523, "brier_calibrated": 0.2155, "brier_raw_cloudcover": 0.2461, "brier_climatology": 0.2462, "climatology": 0.4388}
