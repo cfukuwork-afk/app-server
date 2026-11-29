@@ -1,0 +1,218 @@
+{
+ "EFHK": {
+  "lat": 60.3172,
+  "lon": 24.9633,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.459,
+   "mean_rmse": 1.435,
+   "skylab_rmse": 1.372,
+   "n_test": 10867
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.236,
+   "mean_rmse": 1.265,
+   "skylab_rmse": 0.986,
+   "n_test": 10867
+  }
+ },
+ "EFRO": {
+  "lat": 66.5584,
+  "lon": 25.8321,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.906,
+   "mean_rmse": 1.832,
+   "skylab_rmse": 1.627,
+   "n_test": 10867
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.571,
+   "mean_rmse": 1.653,
+   "skylab_rmse": 1.124,
+   "n_test": 10867
+  }
+ },
+ "EFIV": {
+  "lat": 68.6073,
+  "lon": 27.4053,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 2.305,
+   "mean_rmse": 2.42,
+   "skylab_rmse": 2.24,
+   "n_test": 10867
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.445,
+   "mean_rmse": 1.345,
+   "skylab_rmse": 1.268,
+   "n_test": 10867
+  }
+ },
+ "EFKT": {
+  "lat": 67.701,
+  "lon": 24.8468,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 2.39,
+   "mean_rmse": 2.297,
+   "skylab_rmse": 2.198,
+   "n_test": 10866
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.231,
+   "mean_rmse": 1.146,
+   "skylab_rmse": 1.051,
+   "n_test": 10866
+  }
+ },
+ "EFOU": {
+  "lat": 64.9301,
+  "lon": 25.3546,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.74,
+   "mean_rmse": 1.758,
+   "skylab_rmse": 1.63,
+   "n_test": 10868
+  },
+  "wind_speed_10m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.103,
+   "mean_rmse": 1.124,
+   "skylab_rmse": 1.036,
+   "n_test": 10868
+  }
+ },
+ "ENTC": {
+  "lat": 69.6767,
+  "lon": 18.9131,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.466,
+   "mean_rmse": 2.483,
+   "skylab_rmse": 1.467,
+   "n_test": 10711
+  },
+  "wind_speed_10m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 2.745,
+   "mean_rmse": 2.685,
+   "skylab_rmse": 2.196,
+   "n_test": 10709
+  }
+ },
+ "ENGM": {
+  "lat": 60.2064,
+  "lon": 11.08,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.474,
+   "mean_rmse": 1.604,
+   "skylab_rmse": 1.426,
+   "n_test": 10820
+  },
+  "wind_speed_10m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.453,
+   "mean_rmse": 1.438,
+   "skylab_rmse": 1.221,
+   "n_test": 10820
+  }
+ },
+ "ENBO": {
+  "lat": 67.2667,
+  "lon": 14.3667,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.485,
+   "mean_rmse": 1.41,
+   "skylab_rmse": 1.232,
+   "n_test": 10763
+  },
+  "wind_speed_10m": {
+   "best_single": "ukmo_seamless",
+   "best_single_rmse": 2.781,
+   "mean_rmse": 2.669,
+   "skylab_rmse": 1.956,
+   "n_test": 10763
+  }
+ },
+ "ESNQ": {
+  "lat": 67.8228,
+  "lon": 20.34,
+  "temperature_2m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 2.08,
+   "mean_rmse": 1.997,
+   "skylab_rmse": 1.969,
+   "n_test": 10714
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.717,
+   "mean_rmse": 1.655,
+   "skylab_rmse": 1.527,
+   "n_test": 10721
+  }
+ },
+ "ESSA": {
+  "lat": 59.6264,
+  "lon": 17.9508,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.623,
+   "mean_rmse": 1.58,
+   "skylab_rmse": 1.323,
+   "n_test": 10803
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.278,
+   "mean_rmse": 1.444,
+   "skylab_rmse": 0.985,
+   "n_test": 10803
+  }
+ },
+ "BIRK": {
+  "lat": 64.1284,
+  "lon": -21.9407,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.37,
+   "mean_rmse": 1.403,
+   "skylab_rmse": 1.144,
+   "n_test": 10836
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 1.829,
+   "mean_rmse": 1.711,
+   "skylab_rmse": 1.607,
+   "n_test": 10854
+  }
+ },
+ "BIKF": {
+  "lat": 63.9747,
+  "lon": -22.5876,
+  "temperature_2m": {
+   "best_single": "icon_seamless",
+   "best_single_rmse": 1.028,
+   "mean_rmse": 0.938,
+   "skylab_rmse": 0.921,
+   "n_test": 10860
+  },
+  "wind_speed_10m": {
+   "best_single": "ecmwf_ifs025",
+   "best_single_rmse": 2.146,
+   "mean_rmse": 1.951,
+   "skylab_rmse": 1.64,
+   "n_test": 10860
+  }
+ }
+}
