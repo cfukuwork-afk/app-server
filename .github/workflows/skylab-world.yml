@@ -1,0 +1,33 @@
+name: skylab-world
+# 地域を広げた学習・検証：英国＋日本・北欧・アイスランド・アラスカ・カナダ北部（オーロラと旅行先）
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 * * 1'   # 毎週月曜（データが増えた分で学習し直す）
+permissions:
+  contents: write
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - name: train and verify
+        run: |
+          cd skylab-train
+          OUT=out_world NETWORKS=GB__ASOS,JP__ASOS,FI__ASOS,NO__ASOS,SE__ASOS,IS__ASOS,AK_ASOS,CA_NT_ASOS \
+          STATIONS=EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK,RJTT,RJAA,RJCC,RJOO,RJFF,ROAH,RJSS,RJCK,EFHK,EFRO,EFIV,EFKT,EFOU,ENTC,ENGM,ENBO,ESNQ,ESSA,BIRK,BIKF,PAFA,PANC,CYZF \
+          python backfill_train.py 2>&1 | tee out_world_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p skylab-train/results/world
+          cd skylab-train
+          for f in skill.json cloud_calibration.json per_station.json; do [ -f out_world/$f ] && cp out_world/$f results/world/$f; done
+          [ -f out_world_log.txt ] && grep -v '^$' out_world_log.txt | tail -200 > results/world/log.txt
+          cd ..
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/world && git commit -m "SkyLab world training" && git pull --rebase && git push || true

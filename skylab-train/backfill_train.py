@@ -44,8 +44,15 @@ def cached(name, url):
     b = get(url); open(p, 'wb').write(b); return b
 
 # 観測点の座標（IEM のメタデータ）
-meta = json.loads(cached('GB__ASOS.json', 'https://mesonet.agron.iastate.edu/geojson/network/GB__ASOS.geojson'))
-coords = {f['properties']['sid']: f['geometry']['coordinates'] for f in meta['features']}
+# NETWORKS：IEM の観測網（国ごと）。複数指定で世界の空港をまとめて扱う
+NETWORKS = os.environ.get('NETWORKS', 'GB__ASOS').split(',')
+coords = {}
+for nw in NETWORKS:
+    try:
+        meta = json.loads(cached(f'{nw}.json', f'https://mesonet.agron.iastate.edu/geojson/network/{nw}.geojson'))
+        coords.update({f['properties']['sid']: f['geometry']['coordinates'] for f in meta['features']})
+    except Exception as e:
+        say('network skip', nw, e)
 STATIONS = [s for s in STATIONS if s in coords]
 say('stations', STATIONS)
 
@@ -177,6 +184,23 @@ for v in VARS:
         result['by'][f'{v}|lead{l}'] = ev
         say(v, l, json.dumps({k: round(x['rmse'], 3) for k, x in ev.items()}))
 json.dump(result, open(OUT + '/skill.json', 'w'), indent=1)
+
+# ---- 地点ごとの成績（翌日の気温・風）：どこで効いて、どこで効かないかを見る
+per = {}
+for st in STATIONS:
+    for v in VARS:
+        tr = [r for r in train if r['var'] == v and r['lead'] == 1 and r['st'] == st]
+        te = [r for r in test if r['var'] == v and r['lead'] == 1 and r['st'] == st]
+        if len(tr) < 500 or len(te) < 200:
+            continue
+        b = Blender(shrink_n=200).fit(Sample(key(r), r['f'], r['y']) for r in tr)
+        ev = evaluate(b, [Sample(key(r), r['f'], r['y']) for r in te])
+        singles = {m: x['rmse'] for m, x in ev.items() if m in MODELS}
+        best = min(singles, key=singles.get) if singles else None
+        per.setdefault(st, {'lat': coords[st][1], 'lon': coords[st][0]})[v] = {'best_single': best, 'best_single_rmse': round(singles[best], 3) if best else None,
+            'mean_rmse': round(ev['mean_of_models']['rmse'], 3), 'skylab_rmse': round(ev['skylab_blend']['rmse'], 3), 'n_test': len(te)}
+json.dump(per, open(OUT + '/per_station.json', 'w'), indent=1)
+say('per_station', len(per))
 
 # ---- 雲：予報（4モデル平均の雲量）→「晴れ間あり」の確率の較正表。学習期間で作り、検証期間で Brier スコアを比べる
 def brier(ps, ys):
