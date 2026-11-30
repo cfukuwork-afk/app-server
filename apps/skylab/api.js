@@ -163,6 +163,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
     for (const u of Object.values(users)) {
       if (!u.token || u.aurora === false) continue;
       if (u.lastAlert && now - u.lastAlert < 10 * 3600e3) continue;
+      if (inQuiet(u, now)) continue; // 通知を止める時間帯（本人の設定）。終わったあとにまだ見えれば送る
       if (sunAlt(u.lat, u.lon, now) > -10) continue;
       const a = auroraAt(u.lat, u.lon);
       if (!a || a.visible_max < (u.threshold || 10)) continue;
@@ -175,9 +176,17 @@ module.exports = function makeApi(DATA, POINTS = []) {
       if (cloud != null && cloud > 60) continue;
       u.lastAlert = now;
       const M = AURORA_MSG[u.lang] || AURORA_MSG.en;
-      msgs.push({ to: u.token, sound: 'default', title: M.title, body: M.body(dirName(a.visible_dir, u.lang), cloud ?? '?'), data: { t: 'aurora' } });
+      msgs.push({ to: u.token, sound: 'default', title: M.title, body: M.body(dirName(a.visible_dir, u.lang), cloud ?? '?'), data: { t: 'aurora', k: 'aurora' }, categoryId: 'sky' });
     }
     if (msgs.length) { saveUsers(); pushFn(msgs); }
+  }
+  // 本人の時間帯で、通知を止める時間（[from, to)、日をまたいでもよい）に入っているか
+  function inQuiet(u, now) {
+    if (!u.quiet || u.quiet[0] === u.quiet[1]) return false;
+    let h;
+    try { h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: u.tz || 'UTC' }).format(new Date(now))); } catch { return false; }
+    const [f, t] = u.quiet;
+    return f < t ? h >= f && h < t : h >= f || h < t;
   }
   function dirName(d, lang) {
     const D = DIRS[lang] || DIRS.en;
@@ -282,7 +291,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
       const lat = num(b?.lat, -90, 90), lon = num(b?.lon, -180, 180);
       if (!id || lat == null || lon == null) return send(res, 400, { error: 'bad' });
       const prev = users[id] || {};
-      users[id] = { ...prev, token: typeof b.token === 'string' ? b.token.slice(0, 200) : prev.token || null, lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, lang: LANGS.includes(b.lang) ? b.lang : 'en', aurora: b.aurora !== false, threshold: num(b.threshold, 1, 100) || 10, at: new Date().toISOString() };
+      users[id] = { ...prev, token: typeof b.token === 'string' ? b.token.slice(0, 200) : prev.token || null, lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, lang: LANGS.includes(b.lang) ? b.lang : 'en', aurora: b.aurora !== false, threshold: num(b.threshold, 1, 100) || 10, quiet: Array.isArray(b.quiet) && b.quiet.length === 2 && b.quiet.every((h) => Number.isInteger(h) && h >= 0 && h < 24) ? b.quiet : null, tz: typeof b.tz === 'string' && /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){0,2}$/.test(b.tz) ? b.tz : null, at: new Date().toISOString() };
       saveUsers();
       return send(res, 200, { ok: true });
     }
