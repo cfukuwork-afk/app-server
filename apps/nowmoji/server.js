@@ -171,12 +171,18 @@ function latestOf(g, viewer) {
   for (let i = list.length - 1; i >= 0; i--) {
     const p = list[i];
     if (out[p.from] || blocked.has(p.from) || !g.members.includes(p.from)) continue;
-    out[p.from] = postOut(p);
+    out[p.from] = postOut(p, viewer);
     if (Object.keys(out).length >= g.members.length) break;
   }
   return out;
 }
-const postOut = (p) => ({ id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at });
+// リアクション（顔文字8種類。番号で持つので、自由な文字は入らない）
+const REACTS = ['(≧▽≦)', '(°o°)', '( ´∀`)b', '(๑´ڡ`๑)', '(´；ω；`)', '(っ˘ω˘ς)', '٩(ˊᗜˋ*)و', '(｡•́︿•̀｡)'];
+const reOut = (p, viewer) => {
+  const bl = new Set(viewer?.blocked || []);
+  return Object.entries(p.re || {}).filter(([uid, r]) => !bl.has(uid) && db.users[uid] && REACTS[r]).map(([uid, r]) => ({ u: uid, r }));
+};
+const postOut = (p, viewer) => ({ id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at, re: reOut(p, viewer) });
 function groupOut(g, viewer) {
   return { id: g.id, name: g.name, code: g.code, owner: g.owner, members: g.members.map((id) => pub(db.users[id])), latest: latestOf(g, viewer), createdAt: g.createdAt, muted: (viewer?.muted || []).includes(g.id) };
 }
@@ -193,16 +199,16 @@ function syncOut(u) {
 /* ---------- ウィジェット用の中身（ウィジェット自身が定期的に取りに来る。アプリを開いていなくても名前の変更なども反映される） ---------- */
 // アプリの src/widgetSync.ts と同じ形にする。画像は "art:<気分>"（端末にある絵）か "remote:/img/..."（ウィジェットが取りに行く）
 const WT = {
-  ja: { you: 'あなた', empty: 'アプリでグループを作ろう', hint: 'まだ誰も送っていません', noPost: 'まだ気分が届いていません', noPostMe: 'タップして気分を送ろう', doodle: '落書きが届きました', stamp: 'イラストが届きました', group: 'グループ' },
-  en: { you: 'You', empty: 'Make a group in the app', hint: 'No one has posted yet', noPost: 'No mood yet', noPostMe: 'Tap to share your mood', doodle: 'Sent a doodle', stamp: 'Sent a picture', group: 'Group' },
-  ko: { you: '나', empty: '앱에서 그룹을 만들어요', hint: '아직 아무도 보내지 않았어요', noPost: '아직 기분이 오지 않았어요', noPostMe: '탭해서 기분을 보내요', doodle: '낙서가 왔어요', stamp: '일러스트가 왔어요', group: '그룹' },
-  'zh-Hans': { you: '你', empty: '在应用里创建群组吧', hint: '还没有人发送', noPost: '还没有收到心情', noPostMe: '点按发送心情', doodle: '发来了涂鸦', stamp: '发来了插画', group: '群组' },
-  'zh-Hant': { you: '你', empty: '在 App 裡建立群組吧', hint: '還沒有人傳送', noPost: '還沒有收到心情', noPostMe: '點一下傳送心情', doodle: '傳來了塗鴉', stamp: '傳來了插畫', group: '群組' },
-  es: { you: 'Tú', empty: 'Crea un grupo en la app', hint: 'Nadie ha publicado aún', noPost: 'Aún sin ánimo', noPostMe: 'Toca para compartir tu ánimo', doodle: 'Envió un garabato', stamp: 'Envió una imagen', group: 'Grupo' },
-  fr: { you: 'Vous', empty: 'Créez un groupe dans l’app', hint: 'Personne n’a encore publié', noPost: 'Pas encore d’humeur', noPostMe: 'Touchez pour partager votre humeur', doodle: 'A envoyé un gribouillis', stamp: 'A envoyé une image', group: 'Groupe' },
-  de: { you: 'Du', empty: 'Erstelle eine Gruppe in der App', hint: 'Noch hat niemand gepostet', noPost: 'Noch keine Stimmung', noPostMe: 'Tippen, um deine Stimmung zu teilen', doodle: 'Hat eine Kritzelei geschickt', stamp: 'Hat ein Bild geschickt', group: 'Gruppe' },
-  it: { you: 'Tu', empty: 'Crea un gruppo nell’app', hint: 'Nessuno ha ancora pubblicato', noPost: 'Ancora nessun umore', noPostMe: 'Tocca per condividere il tuo umore', doodle: 'Ha inviato uno scarabocchio', stamp: 'Ha inviato un’immagine', group: 'Gruppo' },
-  pt: { you: 'Você', empty: 'Crie um grupo no app', hint: 'Ninguém postou ainda', noPost: 'Nenhum humor ainda', noPostMe: 'Toque para compartilhar seu humor', doodle: 'Enviou um rabisco', stamp: 'Enviou uma imagem', group: 'Grupo' },
+  ja: { reacted: (n, k) => `${n}が ${k} を送りました`, you: 'あなた', empty: 'アプリでグループを作ろう', hint: 'まだ誰も送っていません', noPost: 'まだ気分が届いていません', noPostMe: 'タップして気分を送ろう', doodle: '落書きが届きました', stamp: 'イラストが届きました', group: 'グループ' },
+  en: { reacted: (n, k) => `${n} reacted ${k}`, you: 'You', empty: 'Make a group in the app', hint: 'No one has posted yet', noPost: 'No mood yet', noPostMe: 'Tap to share your mood', doodle: 'Sent a doodle', stamp: 'Sent a picture', group: 'Group' },
+  ko: { reacted: (n, k) => `${n} 님이 ${k} 을(를) 보냈어요`, you: '나', empty: '앱에서 그룹을 만들어요', hint: '아직 아무도 보내지 않았어요', noPost: '아직 기분이 오지 않았어요', noPostMe: '탭해서 기분을 보내요', doodle: '낙서가 왔어요', stamp: '일러스트가 왔어요', group: '그룹' },
+  'zh-Hans': { reacted: (n, k) => `${n} 回应了 ${k}`, you: '你', empty: '在应用里创建群组吧', hint: '还没有人发送', noPost: '还没有收到心情', noPostMe: '点按发送心情', doodle: '发来了涂鸦', stamp: '发来了插画', group: '群组' },
+  'zh-Hant': { reacted: (n, k) => `${n} 回應了 ${k}`, you: '你', empty: '在 App 裡建立群組吧', hint: '還沒有人傳送', noPost: '還沒有收到心情', noPostMe: '點一下傳送心情', doodle: '傳來了塗鴉', stamp: '傳來了插畫', group: '群組' },
+  es: { reacted: (n, k) => `${n} reaccionó ${k}`, you: 'Tú', empty: 'Crea un grupo en la app', hint: 'Nadie ha publicado aún', noPost: 'Aún sin ánimo', noPostMe: 'Toca para compartir tu ánimo', doodle: 'Envió un garabato', stamp: 'Envió una imagen', group: 'Grupo' },
+  fr: { reacted: (n, k) => `${n} a réagi ${k}`, you: 'Vous', empty: 'Créez un groupe dans l’app', hint: 'Personne n’a encore publié', noPost: 'Pas encore d’humeur', noPostMe: 'Touchez pour partager votre humeur', doodle: 'A envoyé un gribouillis', stamp: 'A envoyé une image', group: 'Groupe' },
+  de: { reacted: (n, k) => `${n} hat mit ${k} reagiert`, you: 'Du', empty: 'Erstelle eine Gruppe in der App', hint: 'Noch hat niemand gepostet', noPost: 'Noch keine Stimmung', noPostMe: 'Tippen, um deine Stimmung zu teilen', doodle: 'Hat eine Kritzelei geschickt', stamp: 'Hat ein Bild geschickt', group: 'Gruppe' },
+  it: { reacted: (n, k) => `${n} ha reagito ${k}`, you: 'Tu', empty: 'Crea un gruppo nell’app', hint: 'Nessuno ha ancora pubblicato', noPost: 'Ancora nessun umore', noPostMe: 'Tocca per condividere il tuo umore', doodle: 'Ha inviato uno scarabocchio', stamp: 'Ha inviato un’immagine', group: 'Gruppo' },
+  pt: { reacted: (n, k) => `${n} reagiu ${k}`, you: 'Você', empty: 'Crie um grupo no app', hint: 'Ninguém postou ainda', noPost: 'Nenhum humor ainda', noPostMe: 'Toque para compartilhar seu humor', doodle: 'Enviou um rabisco', stamp: 'Enviou uma imagem', group: 'Grupo' },
 };
 function tintHex(hex, a = 0.17) {
   const mm = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -487,14 +493,38 @@ async function api(req, res, p, ip) {
       indexPost(post);
       touch();
       notify(post, g, u);
-      return json(res, 200, { post: postOut(post), ...syncOut(u) });
+      return json(res, 200, { post: postOut(post, u), ...syncOut(u) });
+    }
+    // リアクション：{ post, r }（r = -1 で取り消し）。自分の投稿には付けない
+    if (sub === '/react' && method === 'POST') {
+      if (limited('react:' + u.id, 300, 3600e3)) throw fail(429, 'slow_down');
+      const b = await readJson(req);
+      const p = db.posts.find((x) => x.id === b.post && x.g === g.id);
+      if (!p) throw fail(404, 'post');
+      if (p.from === u.id) throw fail(400, 'own');
+      const r = Number(b.r);
+      const prev = p.re?.[u.id];
+      if (r === -1) {
+        if (p.re) delete p.re[u.id];
+      } else if (Number.isInteger(r) && REACTS[r]) {
+        p.re = { ...(p.re || {}), [u.id]: r };
+      } else throw fail(400, 'r');
+      touch();
+      bump([p.from]);
+      // 投稿した人に知らせる（新しく付けた・変えたときだけ。通知を切ったグループ・一時オフ・ブロック中は送らない）
+      const a = db.users[p.from];
+      if (r !== -1 && prev !== r && a?.pushToken && !(a.blocked || []).includes(u.id) && !(a.muted || []).includes(g.id) && !(a.quietUntil && a.quietUntil > now())) {
+        const L = WT[langOf(a.lang)];
+        fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify([{ to: a.pushToken, title: g.members.length > 2 ? g.name : 'Nowmoji', body: L.reacted(u.name, REACTS[r]), sound: 'default', data: { t: 'react', g: g.id } }]), signal: AbortSignal.timeout(10000) }).catch(() => {});
+      }
+      return json(res, 200, syncOut(u));
     }
     if (sub === '/history' && method === 'GET') {
       const q = new URL(req.url, 'http://x').searchParams;
       const from = Number(q.get('from')) || 0;
       const to = Number(q.get('to')) || now() + 1;
       const blocked = new Set(u.blocked || []);
-      const list = (byGroup.get(g.id) || []).filter((x) => x.at >= from && x.at < to && !blocked.has(x.from)).slice(-500).map(postOut);
+      const list = (byGroup.get(g.id) || []).filter((x) => x.at >= from && x.at < to && !blocked.has(x.from)).slice(-500).map((x) => postOut(x, u));
       // カレンダーの点は、端末の時差（tz：分）での日付で打つ（日本の朝0〜9時の投稿が前の日にならないように）
       const tz = Math.max(-840, Math.min(840, Number(q.get('tz')) || 0));
       const days = {};
