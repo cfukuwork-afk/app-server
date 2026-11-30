@@ -103,6 +103,7 @@ function clean(trip) {
   const t = { ...(trip || {}) };
   delete t.share;
   delete t.myId;
+  delete t.bin; // 端末だけの「最近消された支出」
   return t;
 }
 function mergeTrip(server, incoming) {
@@ -112,8 +113,13 @@ function mergeTrip(server, incoming) {
   const out = { ...a };
   // 消した記録（どちらかで消したものは消す。ただし消した後に直されたものは残す）
   const tomb = { ...(a.tomb || {}) };
-  for (const [id, at] of Object.entries(b.tomb || {})) tomb[id] = Math.max(tomb[id] || 0, Number(at) || 0);
+  const tombBy = { ...(a.tombBy || {}) };
+  for (const [id, at] of Object.entries(b.tomb || {})) {
+    if ((Number(at) || 0) >= (tomb[id] || 0) && b.tombBy && typeof b.tombBy[id] === 'string') tombBy[id] = b.tombBy[id].slice(0, 40);
+    tomb[id] = Math.max(tomb[id] || 0, Number(at) || 0);
+  }
   out.tomb = tomb;
+  if (Object.keys(tombBy).length) out.tombBy = tombBy; // 消した人（だれが消したかを共有メンバーに見せる）
   for (const key of COLLECTIONS) {
     const map = new Map();
     const order = [];
