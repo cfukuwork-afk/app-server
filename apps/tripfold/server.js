@@ -23,7 +23,7 @@ const MAX_PHOTOS_PER_TRIP = 500;
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/;
 const COLLECTIONS = ['bookings', 'expenses', 'checklist', 'members', 'wishes', 'inbox'];
-const META = ['name', 'emoji', 'cover', 'budget'];
+const META = ['name', 'emoji', 'cover', 'budget', 'settledAt'];
 
 /* ---------- 小さな道具 ---------- */
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, x-pub-key' };
@@ -486,10 +486,12 @@ async function webAdd(req, res, code, url, ip) {
     }
     const among = (f.among || []).filter((id) => t.members.some((m) => m.id === id));
     addedId = 'w' + crypto.randomBytes(6).toString('hex');
+    const before = { ...t, expenses: [...t.expenses] };
     t.expenses.unshift({ id: addedId, title: one(f, 'title').slice(0, 60) || '—', cat: 'etc', amount: Math.round(amount * 100) / 100, currency: cur, date: new Date(at).toISOString().slice(0, 10), paidBy: who, ...(among.length && among.length < t.members.length ? { splitWith: among } : {}), u: at });
     doc.rev += 1;
     doc.updatedAt = at;
     await writeAtomic(tripFile(code), JSON.stringify(doc));
+    tfPush.changed(code, doc, before, t, who).catch(() => {});
   });
   if (!addedId) return back('&err=1');
   res.writeHead(303, { Location: `/s/${code}?c=${base}&ok=1#add`, 'Set-Cookie': setCookieIds(code, [...cookieIds(req, code), addedId]), 'Cache-Control': 'no-store' });
@@ -518,6 +520,7 @@ async function webDel(req, res, code, url) {
 }
 
 /* ---------- 受付 ---------- */
+const tfPush = require('./push')({ DATA, tripFile, loadDoc, withLock, writeAtomic, settleTrip, ratesFor, fmt });
 const wbb = require('./wbb')({ DATA, send, readBody, limited });
 const stats = require('./stats')({ DATA });
 const pub = require('./public-trips')({ DATA, send, readJson, limited, APP_STORE, PORT });
@@ -655,10 +658,13 @@ const server = http.createServer(async (req, res) => {
           const merged = mergeTrip(doc.trip, body.trip);
           const changed = JSON.stringify(merged) !== JSON.stringify(doc.trip);
           if (changed) {
+            const before = doc.trip;
             doc.trip = merged;
             doc.rev += 1;
             doc.updatedAt = now();
             await writeAtomic(tripFile(code), JSON.stringify(doc));
+            // ほかのメンバーに知らせる（支出の追加・入力し終わった）
+            tfPush.changed(code, doc, before, merged, typeof body.from === 'string' ? body.from : '').catch(() => {});
           }
           return send(res, 200, { rev: doc.rev, trip: doc.trip });
         });
@@ -671,6 +677,16 @@ const server = http.createServer(async (req, res) => {
         });
         return send(res, 200, { ok: true });
       }
+    }
+
+    // 通知の受け取り先を登録
+    m = p.match(/^\/v1\/trips\/([^/]+)\/push$/);
+    if (m && req.method === 'POST') {
+      const code = normCode(m[1]);
+      if (!CODE_RE.test(code)) return send(res, 400, { error: 'bad code' });
+      if (limited(ip, 'push', 60, 60 * 60 * 1000)) return send(res, 429, { error: 'too many' });
+      const r = await tfPush.register(code, await readJson(req));
+      return send(res, r.error ? (r.error === 'not found' ? 404 : 400) : 200, r);
     }
 
     // 写真を送る
