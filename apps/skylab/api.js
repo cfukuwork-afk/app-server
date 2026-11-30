@@ -108,6 +108,58 @@ module.exports = function makeApi(DATA, POINTS = []) {
     return { overhead: over, visible_max: best.v, visible_km: best.km, visible_dir: best.dir, reach_km: Math.round(reach), observed: ovation.obs, valid: ovation.fc };
   }
 
+  // ---- いまの空（実況）：世界の空港の最新の観測（METAR）。aviationweather.gov（米国政府）のまとめファイルを20分ごとに読む
+  // 予報は「計算」なので、今まさに雨・霧・空一面の雲かは観測で上書きする（アプリ側で今〜3時間先に混ぜる）
+  const zlib = require('node:zlib');
+  let METARS = []; // { id, lat, lon, at, wx, sky: [{ c, ft }], vis_m, auto }
+  let metarAt = 0;
+  async function loadMetars() {
+    try {
+      const r = await fetch('https://aviationweather.gov/data/cache/metars.cache.csv.gz', { signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error('metar ' + r.status);
+      const lines = zlib.gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8').split('\n');
+      const hi = lines.findIndex((l) => l.startsWith('raw_text,'));
+      if (hi < 0) return;
+      const head = lines[hi].split(',');
+      const ix = (n) => head.indexOf(n);
+      const iId = ix('station_id'), iT = ix('observation_time'), iLa = ix('latitude'), iLo = ix('longitude'), iWx = ix('wx_string'), iVis = ix('visibility_statute_mi'), iRaw = ix('raw_text');
+      const iSky = head.map((h, i) => (h === 'sky_cover' ? i : -1)).filter((i) => i >= 0);
+      const out = [];
+      for (const l of lines.slice(hi + 1)) {
+        const c = l.split(',');
+        const lat = Number(c[iLa]), lon = Number(c[iLo]), at = Date.parse(c[iT]);
+        if (!c[iId] || !Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(at)) continue;
+        const sky = iSky.map((i) => ({ c: c[i], ft: Number(c[i + 1]) || null })).filter((x) => x.c);
+        const vis = c[iVis] ? parseFloat(String(c[iVis]).replace('+', '')) : NaN;
+        out.push({ id: c[iId], lat, lon, at, wx: c[iWx] || '', sky, vis_m: Number.isFinite(vis) ? Math.round(vis * 1609) : null, auto: / AUTO /.test(c[iRaw] || '') });
+      }
+      if (out.length > 500) { METARS = out; metarAt = Date.now(); }
+    } catch (e) {
+      console.error('metars', e.message);
+    }
+  }
+  loadMetars();
+  setInterval(loadMetars, 20 * 60e3).unref();
+  const COVER = { SKC: 0, CLR: 0, NSC: 0, NCD: 0, CAVOK: 0, FEW: 19, SCT: 44, BKN: 75, OVC: 100, OVX: 100 };
+  /** いちばん近い空港の観測（50km以内・2時間以内）。雲の量（%）・雨・霧も読み取って返す */
+  function obsNear(lat, lon) {
+    let best = null, bd = 50;
+    const now = Date.now();
+    for (const m of METARS) {
+      if (Math.abs(m.lat - lat) > 0.6 || now - m.at > 2 * 3600e3) continue;
+      const km = dist(lat, lon, m.lat, m.lon);
+      if (km < bd) { bd = km; best = m; }
+    }
+    if (!best) return null;
+    const wx = best.wx.split(/\s+/).filter(Boolean);
+    const precip = wx.some((w) => /(RA|DZ|SN|SG|PL|GR|GS|UP|TS)/.test(w.replace(/^(\+|-|VC)/, '')) && !/^VC/.test(w));
+    const fog = wx.some((w) => /FG/.test(w) && !/^VC/.test(w)) || (best.vis_m != null && best.vis_m < 1000);
+    const cloud = best.sky.length ? Math.max(...best.sky.map((x) => COVER[x.c] ?? 0)) : null;
+    // 自動の観測で「低い雲なし」（CLR・NCD）は、高い雲は見ていない
+    const clearLow = best.sky.some((x) => ['CLR', 'NCD'].includes(x.c));
+    return { id: best.id, km: Math.round(bd), at: new Date(best.at).toISOString(), wx: best.wx, cloud, clearLow, precip, fog, vis_m: best.vis_m, sky: best.sky.slice(0, 4) };
+  }
+
   // ---- 予報（Open-Meteo、3モデル）：0.1度の格子で30分キャッシュ
   const cache = new Map();
   let wBlockUntil = 0;
@@ -242,7 +294,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
       if (lat == null || lon == null) return send(res, 400, { error: 'lat/lon' });
       let w = null, err = null;
       try { w = await weather(lat, lon); } catch (e) { err = String(e.message); }
-      return send(res, 200, { lat, lon, issued_at: new Date().toISOString(), engine: S.ENGINE_VERSION, weather: w, weather_error: err, aurora: auroraAt(lat, lon), kp_forecast: kpf, calibration: calibration(), note: 'blend=simple mean (not yet validated)' });
+      return send(res, 200, { lat, lon, issued_at: new Date().toISOString(), engine: S.ENGINE_VERSION, weather: w, weather_error: err, obs: obsNear(lat, lon), aurora: auroraAt(lat, lon), kp_forecast: kpf, calibration: calibration(), note: 'blend=simple mean (not yet validated)' });
     }
     if (p === '/api/report' && req.method === 'POST') {
       const b = await body(req);
