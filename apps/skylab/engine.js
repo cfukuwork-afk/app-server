@@ -3036,7 +3036,7 @@ var NodeEventKind;
 })(NodeEventKind || (NodeEventKind = {}));
 
 // ../../../tabi-shiori/skylab/src/sky.ts
-var ENGINE_VERSION = "sky-1.3.0";
+var ENGINE_VERSION = "sky-1.3.1";
 function pClear(cloud, leadH, cal) {
   if (cloud == null || !isFinite(cloud)) return { p: null, calibrated: false };
   cloud = Math.max(0, Math.min(100, cloud));
@@ -3048,7 +3048,7 @@ function pClear(cloud, leadH, cal) {
     const row = tab.find((r) => cloud >= r.lo && cloud < r.hi) || tab[Math.min(tab.length - 1, Math.floor(cloud / 10))];
     if (row && isFinite(row.p)) return { p: Math.max(0, Math.min(1, row.p)), calibrated: true };
   }
-  return { p: Math.max(0, Math.min(1, 1 - cloud / 100)), calibrated: false };
+  return { p: Math.max(0, Math.min(0.95, 1 - cloud / 100)), calibrated: false };
 }
 var obsOf = (lat, lon) => new Observer(lat, lon, 0);
 function sunPos(lat, lon, d) {
@@ -3353,7 +3353,7 @@ var clamp01 = (x) => Math.max(0, Math.min(1, x));
 function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
   const cal = d.calibration ?? null;
   for (const it of items) {
-    const at = it.peak || it.start;
+    const at = it.peak || it.start || (it.key === "aurora" && it.level > 0 ? now : void 0);
     if (!at) {
       it.p = it.level === 0 ? 0 : null;
       it.conf = "low";
