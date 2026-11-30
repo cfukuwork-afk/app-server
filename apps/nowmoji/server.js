@@ -23,7 +23,7 @@ const ADMIN_FILE = path.join(DATA, 'admin.json');
 const CONF_FILE = path.join(__dirname, 'store.json'); // App Store の住所など（公開してよい値だけ）
 
 const MAX_MEMBERS = 5; // 自分を入れて5人
-const FREE_GROUPS = 30; // 今は無料だけで出す（グループ数の上限は下の too_many の 30）
+const FREE_GROUPS = 2;
 const MOODS = {
   sleepy: { ja: 'ねむい', en: 'Sleepy', ko: '졸려', 'zh-Hans': '困了', 'zh-Hant': '想睡', es: 'Con sueño', fr: 'Fatigué', de: 'Müde', it: 'Ho sonno', pt: 'Com sono', kao: '(´-ω-`)zz' },
   miss: { ja: '会いたい', en: 'Miss you', ko: '보고 싶어', 'zh-Hans': '想见你', 'zh-Hant': '想見你', es: 'Te extraño', fr: 'Tu me manques', de: 'Vermisse dich', it: 'Mi manchi', pt: 'Saudade', kao: '(っ´ω`c)♡' },
