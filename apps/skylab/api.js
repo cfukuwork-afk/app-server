@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const recentReports = new Map(); // 報告の重複を防ぐ（利用者|現象 → 最後に受け取った時刻）
 const S = require('./engine.js'); // tabi-shiori/skylab/src/sky.ts を esbuild でまとめたもの（アプリと同じ判定）
 
 // オーロラ通知の文面（アプリと同じ10言語。中国語は zh＝簡体字で送る）
@@ -239,6 +240,12 @@ module.exports = function makeApi(DATA, POINTS = []) {
       const lat = num(b?.lat, -90, 90), lon = num(b?.lon, -180, 180);
       const OUT = ['seen', 'looked_not_seen', 'clouded', 'not_observed'];
       if (!b || !PHENOMENA.includes(b.phenomenon) || !OUT.includes(b.outcome) || lat == null || lon == null) return send(res, 400, { error: 'bad report' });
+      // 同じ人が同じ現象・同じ答えを10分以内にもう一度報告したら（2度押し・通信のやり直し）、1件として扱う（学習のデータが重複しないように）
+      const dk = String(b.user || '').slice(0, 40) + '|' + b.phenomenon + '|' + b.outcome;
+      const prev = recentReports.get(dk);
+      if (b.user && prev && Date.now() - prev < 10 * 60e3) return send(res, 200, { ok: true, duplicate: true });
+      if (b.user) recentReports.set(dk, Date.now());
+      if (recentReports.size > 20000) recentReports.clear();
       // 報告の時点でサーバーが持っている入力（その地点の予報の写し・オーロラ予報）を、上書きせずに一緒に残す
       const k = lat.toFixed(1) + ',' + lon.toFixed(1);
       const c = cache.get(k);
