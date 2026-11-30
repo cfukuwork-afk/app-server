@@ -47,7 +47,9 @@ const rid = (n = 9) => crypto.randomBytes(n).toString('base64url').replace(/[^A-
 const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
 const newCode = () => Array.from(crypto.randomBytes(8), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
 const now = () => Date.now();
-const chars = (s) => [...String(s ?? '')];
+// 見た目の1文字ずつに分ける（👨‍👩‍👧‍👦 や 👍🏽、🇯🇵 を1文字として数え、途中で切らない）
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const chars = (s) => (SEG ? [...SEG.segment(String(s ?? ''))].map((x) => x.segment) : [...String(s ?? '')]);
 const clip = (s, n) => chars(s).slice(0, n).join('').replace(/[\u0000-\u001f\u007f‪-‮⁦-⁩]/g, '').trim();
 
 const buckets = new Map();
