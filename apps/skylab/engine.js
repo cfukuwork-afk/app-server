@@ -17,11 +17,12 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// src/sky.ts
+// ../../../tabi-shiori/skylab/src/sky.ts
 var sky_exports = {};
 __export(sky_exports, {
   ENGINE_VERSION: () => ENGINE_VERSION,
   SHOWERS: () => SHOWERS,
+  applyObs: () => applyObs,
   aurora: () => aurora,
   compass: () => compass,
   eclipses: () => eclipses,
@@ -30,8 +31,10 @@ __export(sky_exports, {
   moonInfo: () => moonInfo,
   moonPos: () => moonPos,
   nightSky: () => nightSky,
+  obsKind: () => obsKind,
   pClear: () => pClear,
   rainbow: () => rainbow,
+  skyCloud: () => skyCloud,
   stars: () => stars,
   sunPos: () => sunPos,
   today: () => today,
@@ -39,7 +42,7 @@ __export(sky_exports, {
 });
 module.exports = __toCommonJS(sky_exports);
 
-// node_modules/astronomy-engine/esm/astronomy.js
+// ../../../tabi-shiori/skylab/node_modules/astronomy-engine/esm/astronomy.js
 var C_AUDAY = 173.1446326846693;
 var KM_PER_AU = 14959787069098932e-8;
 var DEG2RAD = 0.017453292519943295;
@@ -3032,8 +3035,8 @@ var NodeEventKind;
   NodeEventKind2[NodeEventKind2["Descending"] = -1] = "Descending";
 })(NodeEventKind || (NodeEventKind = {}));
 
-// src/sky.ts
-var ENGINE_VERSION = "sky-1.1.0";
+// ../../../tabi-shiori/skylab/src/sky.ts
+var ENGINE_VERSION = "sky-1.3.0";
 function pClear(cloud, leadH, cal) {
   if (cloud == null || !isFinite(cloud)) return { p: null, calibrated: false };
   cloud = Math.max(0, Math.min(100, cloud));
@@ -3078,6 +3081,42 @@ function hourAt(w, d) {
   return bd <= 45 * 6e4 ? best : null;
 }
 var m = (v) => v ? v.mean : null;
+function skyCloud(h) {
+  const base = modelCloud(h);
+  if (h.obs && h.obs.w > 0) return base == null ? h.obs.c : h.obs.w * h.obs.c + (1 - h.obs.w) * base;
+  return base;
+}
+function modelCloud(h) {
+  const c = h.cloud_cover;
+  if (!c) return null;
+  const rain = Math.max(m(h.precipitation) ?? 0, m(h.showers) ?? 0);
+  const rainMax = Math.max(h.precipitation?.max ?? 0, h.showers?.max ?? 0);
+  if (rain >= 0.1 || rainMax >= 0.5) return 100;
+  return c.max - c.min > 40 ? (c.mean + c.max) / 2 : c.mean;
+}
+function applyObs(d) {
+  const o = d.obs;
+  if (!o || !d.weather) return d;
+  const at = Date.parse(o.at);
+  if (!isFinite(at)) return d;
+  const hours = d.weather.hours.map((h) => {
+    const lead = (Date.parse(h.t) - at) / 36e5;
+    if (lead < -1 || lead > 3) return h;
+    const w = lead <= 1 ? 1 : Math.max(0, 1 - (lead - 1) / 2);
+    const base = modelCloud(h);
+    const c = o.precip || o.fog ? 100 : o.clearLow && (o.cloud ?? 0) === 0 ? (base ?? 50) * 0.6 : o.cloud ?? base;
+    return c == null ? h : { ...h, obs: { c, w } };
+  });
+  return { ...d, weather: { ...d.weather, hours } };
+}
+function obsKind(o) {
+  const w = o.wx.split(/\s+/).filter((x) => x && !x.startsWith("VC"));
+  const has = (re) => w.some((x) => re.test(x));
+  const wx = has(/TS/) ? "thunder" : has(/SN|SG|PL/) ? "snow" : has(/SH/) ? "showers" : has(/DZ/) ? "drizzle" : has(/RA/) ? "rain" : has(/FG/) || o.vis_m != null && o.vis_m < 1e3 ? "fog" : has(/BR|HZ/) ? "mist" : null;
+  const c = o.cloud;
+  const sky = c == null ? null : c === 0 ? o.clearLow ? "noLow" : "clear" : c <= 19 ? "few" : c <= 44 ? "partly" : c <= 75 ? "mostly" : "overcast";
+  return { wx, sky };
+}
 function glow(kind, lat, lon, w, now) {
   const dir = kind === "sunset" ? -1 : 1;
   const t0 = crossing(lat, lon, dir, now, -0.833);
@@ -3105,7 +3144,7 @@ function goldenBlue(lat, lon, w, now) {
     if (end.getTime() > now.getTime()) {
       const mid = new Date((cur.start.getTime() + end.getTime()) / 2);
       const h = hourAt(w, mid);
-      const c = h ? m(h.cloud_cover) : null;
+      const c = h ? skyCloud(h) : null;
       out.push({ key: cur.key, level: c == null ? -1 : c < 40 ? 3 : c < 75 ? 2 : 1, exp: false, start: cur.start, end, peak: mid, dir: sunPos(lat, lon, mid).az, facts: [], extra: { cloud: c } });
     }
     cur = null;
@@ -3168,7 +3207,7 @@ function stars(lat, lon, w, now) {
     if (sunPos(lat, lon, t).alt > -18) continue;
     const mp = moonPos(lat, lon, t);
     const h = hourAt(w, t);
-    res.push({ t, cloud: h ? m(h.cloud_cover) : null, moonUp: mp.alt > 0, moonFrac: mp.frac });
+    res.push({ t, cloud: h ? skyCloud(h) : null, moonUp: mp.alt > 0, moonFrac: mp.frac });
   }
   const score = (r) => r.cloud == null ? -1 : r.cloud < 20 ? 3 : r.cloud < 50 ? 2 : 1;
   const night = res.filter((r) => r.t.getTime() < now.getTime() + 20 * 36e5);
@@ -3213,7 +3252,7 @@ function aurora(lat, lon, d, now) {
   const a = d.aurora;
   const darkNow = sunPos(lat, lon, now).alt < -10;
   const h = hourAt(d.weather, now);
-  const cloud = h ? m(h.cloud_cover) : null;
+  const cloud = h ? skyCloud(h) : null;
   const tonightKp = (d.kp_forecast || []).filter((k) => Date.parse(k.t) >= now.getTime() - 3 * 36e5 && Date.parse(k.t) <= now.getTime() + 24 * 36e5);
   const maxKp = tonightKp.length ? Math.max(...tonightKp.map((k) => k.kp)) : null;
   it.extra = { ovation: a?.visible_max ?? null, overhead: a?.overhead ?? null, km: a?.visible_km, cloud, darkNow, maxKp, valid: a?.valid };
@@ -3323,7 +3362,7 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
     }
     const h = hourAt(d.weather, at);
     const leadH = Math.max(0, (at.getTime() - now.getTime()) / 36e5);
-    const cloud = h ? m(h.cloud_cover) : null;
+    const cloud = h ? skyCloud(h) : null;
     const pc = pClear(cloud, leadH, cal);
     const confOf = (base) => pc.calibrated ? base : "low";
     const F = [];
@@ -3401,6 +3440,7 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
 0 && (module.exports = {
   ENGINE_VERSION,
   SHOWERS,
+  applyObs,
   aurora,
   compass,
   eclipses,
@@ -3409,8 +3449,10 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
   moonInfo,
   moonPos,
   nightSky,
+  obsKind,
   pClear,
   rainbow,
+  skyCloud,
   stars,
   sunPos,
   today,

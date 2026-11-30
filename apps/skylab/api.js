@@ -222,8 +222,10 @@ module.exports = function makeApi(DATA, POINTS = []) {
       let cloud = null;
       try {
         const w = await weather(u.lat, u.lon);
-        const h = w.hours.find((x) => Math.abs(Date.parse(x.t) - now) < 3600e3);
-        cloud = h?.cloud_cover?.mean;
+        // 予報に近くの空港の観測（いまの空）を混ぜてから、雲の量を見る（雨・霧なら送らない）
+        const wo = S.applyObs({ weather: w, obs: obsNear(u.lat, u.lon) }).weather;
+        const h = wo.hours.find((x) => Math.abs(Date.parse(x.t) - now) < 3600e3);
+        cloud = h ? Math.round(S.skyCloud(h)) : null;
       } catch {}
       if (cloud != null && cloud > 60) continue;
       u.lastAlert = now;
@@ -267,10 +269,11 @@ module.exports = function makeApi(DATA, POINTS = []) {
     for (const pt of POINTS) {
       try {
         const w = await weather(pt.lat, pt.lon);
-        const d = { weather: w, aurora: auroraAt(pt.lat, pt.lon), kp_forecast: kpf, calibration: calibration() };
-        const items = S.withProb(S.today(pt.lat, pt.lon, d, issued).concat(S.goldenBlue(pt.lat, pt.lon, w, issued)), pt.lat, pt.lon, d, issued);
+        const obs = obsNear(pt.lat, pt.lon);
+        const d = S.applyObs({ weather: w, aurora: auroraAt(pt.lat, pt.lon), kp_forecast: kpf, calibration: calibration(), obs });
+        const items = S.withProb(S.today(pt.lat, pt.lon, d, issued).concat(S.goldenBlue(pt.lat, pt.lon, d.weather, issued)), pt.lat, pt.lon, d, issued);
         const rec = { issued_at: issued.toISOString(), engine: S.ENGINE_VERSION, point: pt.id, lat: pt.lat, lon: pt.lon,
-          inputs: { weather_retrieved_at: w.retrieved_at, models: w.models, hours: w.hours.filter((h) => Date.parse(h.t) <= issued.getTime() + 36 * 3600e3), aurora: d.aurora, kp: kpf },
+          inputs: { weather_retrieved_at: w.retrieved_at, models: w.models, hours: w.hours.filter((h) => Date.parse(h.t) <= issued.getTime() + 36 * 3600e3), aurora: d.aurora, kp: kpf, obs },
           outputs: items };
         fs.appendFileSync(file, JSON.stringify(rec) + '\n');
       } catch (e) { fs.appendFileSync(file, JSON.stringify({ issued_at: issued.toISOString(), point: pt.id, error: String(e.message || e) }) + '\n'); }
