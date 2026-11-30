@@ -182,7 +182,7 @@ function groupOut(g, viewer) {
 }
 function syncOut(u) {
   return {
-    me: { id: u.id, name: u.name, color: u.color, lang: u.lang, plus: !!u.plus },
+    me: { id: u.id, name: u.name, color: u.color, lang: u.lang, plus: !!u.plus, quietUntil: u.quietUntil && u.quietUntil > now() ? u.quietUntil : 0 },
     groups: myGroups(u).sort((a, b) => a.createdAt - b.createdAt).map((g) => groupOut(g, u)),
     blocked: (u.blocked || []).map((id) => pub(db.users[id])).filter((x) => x.id),
     serverTime: now(),
@@ -274,7 +274,8 @@ async function notify(p, g, from) {
     // w：ウィジェット書き換え用（端末の通知拡張が、アプリを起動せずにロック画面のウィジェットを更新する）
     const w = { g: g.id, u: from.id, k: p.kind === 'kao' ? p.kao || (p.mood && MOODS[p.mood]?.kao) || '' : p.kind === 'art' ? MOODS[p.mood]?.kao || '' : '', w: p.word || '', at: p.at, m: p.kind === 'art' ? p.mood : undefined, img: (p.kind === 'doodle' || p.kind === 'stamp') && p.img ? '/img/' + p.img : undefined };
     // 通知を切ったグループも、ウィジェットは更新したいので、音も表示もない静かな通知だけ送る
-    if ((u.muted || []).includes(g.id)) {
+    // 通知を一時オフ（1時間・3時間など）中も同じく静かな通知だけ
+    if ((u.muted || []).includes(g.id) || (u.quietUntil && u.quietUntil > now())) {
       msgs.push({ to: u.pushToken, _contentAvailable: true, priority: 'normal', data: { t: 'post', g: g.id, from: from.id, w } });
       continue;
     }
@@ -386,6 +387,11 @@ async function api(req, res, p, ip) {
       u.pushToken = t;
     }
     if (typeof b.plus === 'boolean') u.plus = b.plus;
+    // 通知を一時オフ：quietMin 分（0で解除、最長24時間）
+    if (b.quietMin !== undefined) {
+      const m = Math.max(0, Math.min(1440, Math.round(Number(b.quietMin) || 0)));
+      u.quietUntil = m ? now() + m * 60e3 : 0;
+    }
     touch();
     return json(res, 200, syncOut(u));
   }
