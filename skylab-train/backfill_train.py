@@ -132,7 +132,11 @@ for st in STATIONS:
                 fs = {m: fv.get((v, l, m)) for m in MODELS}
                 if sum(x is not None for x in fs.values()) < 2:
                     continue
-                rows.append(dict(st=st, t=t, var=v, lead=l, f=fs, y=O[t][ov])); n += 1
+                # cm・wm：同じリードの各モデルの雲量・風速の平均（発行時点で分かる値。H-T5 の「晴れて風の弱い夜」の判定に使う）
+                cs = [fv.get((CLOUD, l, m)) for m in MODELS]; cs = [x for x in cs if x is not None]
+                ws = [fv.get(('wind_speed_10m', l, m)) for m in MODELS]; ws = [x for x in ws if x is not None]
+                rows.append(dict(st=st, t=t, var=v, lead=l, f=fs, y=O[t][ov],
+                                 cm=sum(cs) / len(cs) if cs else None, wm=sum(ws) / len(ws) if ws else None)); n += 1
         if 'clearish' in O[t]:
             for l in LEADS:
                 if REQUIRE and fv.get((CLOUD, l, REQUIRE)) is None:
