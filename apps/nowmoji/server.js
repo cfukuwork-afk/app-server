@@ -178,7 +178,7 @@ function latestOf(g, viewer) {
 }
 const postOut = (p) => ({ id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at });
 function groupOut(g, viewer) {
-  return { id: g.id, name: g.name, code: g.code, owner: g.owner, members: g.members.map((id) => pub(db.users[id])), latest: latestOf(g, viewer), createdAt: g.createdAt };
+  return { id: g.id, name: g.name, code: g.code, owner: g.owner, members: g.members.map((id) => pub(db.users[id])), latest: latestOf(g, viewer), createdAt: g.createdAt, muted: (viewer?.muted || []).includes(g.id) };
 }
 function syncOut(u) {
   return {
@@ -269,10 +269,15 @@ async function notify(p, g, from) {
   for (const id of g.members) {
     if (id === from.id) continue;
     const u = db.users[id];
-    if (!u || !u.pushToken || (u.blocked || []).includes(from.id) || (u.muted || []).includes(g.id)) continue;
+    if (!u || !u.pushToken || (u.blocked || []).includes(from.id)) continue;
     const body = [moodText(p, u.lang), p.word].filter(Boolean).join('  ');
     // w：ウィジェット書き換え用（端末の通知拡張が、アプリを起動せずにロック画面のウィジェットを更新する）
     const w = { g: g.id, u: from.id, k: p.kind === 'kao' ? p.kao || (p.mood && MOODS[p.mood]?.kao) || '' : p.kind === 'art' ? MOODS[p.mood]?.kao || '' : '', w: p.word || '', at: p.at, m: p.kind === 'art' ? p.mood : undefined, img: (p.kind === 'doodle' || p.kind === 'stamp') && p.img ? '/img/' + p.img : undefined };
+    // 通知を切ったグループも、ウィジェットは更新したいので、音も表示もない静かな通知だけ送る
+    if ((u.muted || []).includes(g.id)) {
+      msgs.push({ to: u.pushToken, _contentAvailable: true, priority: 'normal', data: { t: 'post', g: g.id, from: from.id, w } });
+      continue;
+    }
     msgs.push({ to: u.pushToken, title: from.name, subtitle: g.members.length > 2 ? g.name : undefined, body, sound: 'default', mutableContent: true, _contentAvailable: true, priority: 'high', data: { t: 'post', g: g.id, from: from.id, w } });
   }
   for (let i = 0; i < msgs.length; i += 90) {
@@ -454,7 +459,7 @@ async function api(req, res, p, ip) {
       u.muted = (u.muted || []).filter((x) => x !== g.id);
       if (b.mute) u.muted.push(g.id);
       touch();
-      return json(res, 200, { ok: true });
+      return json(res, 200, syncOut(u));
     }
     if (sub === '/posts' && method === 'POST') {
       if (limited('post:' + u.id, 120, 3600e3)) throw fail(429, 'slow_down');
@@ -484,8 +489,10 @@ async function api(req, res, p, ip) {
       const to = Number(q.get('to')) || now() + 1;
       const blocked = new Set(u.blocked || []);
       const list = (byGroup.get(g.id) || []).filter((x) => x.at >= from && x.at < to && !blocked.has(x.from)).slice(-500).map(postOut);
+      // カレンダーの点は、端末の時差（tz：分）での日付で打つ（日本の朝0〜9時の投稿が前の日にならないように）
+      const tz = Math.max(-840, Math.min(840, Number(q.get('tz')) || 0));
       const days = {};
-      for (const x of byGroup.get(g.id) || []) if (!blocked.has(x.from)) days[new Date(x.at).toISOString().slice(0, 10)] = 1;
+      for (const x of byGroup.get(g.id) || []) if (!blocked.has(x.from)) days[new Date(x.at + tz * 60e3).toISOString().slice(0, 10)] = 1;
       return json(res, 200, { posts: list, days: Object.keys(days), users: Object.fromEntries([...new Set(list.map((x) => x.from))].map((id) => [id, pub(db.users[id])])) });
     }
   }
