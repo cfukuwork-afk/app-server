@@ -169,6 +169,9 @@ for L in LEADS:
     # B_recal：それぞれ較正 → 平均 → もう一度較正（平均すると確率が 0.5 側へ縮むため。IMPROVER も最後に較正し直す）
     ir2 = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(np.nanmean(Mtr_s, 1), ytr)
     P['B_station_recal'] = ir2.predict(np.nanmean(Mte_s, 1))
+    # B_global_recal：地点を使わない版（アプリは空港以外の任意の地点で使うため、地点別の表が無くても使えるか）
+    ir3 = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(np.nanmean(Mtr, 1), ytr)
+    P['B_global_recal'] = ir3.predict(np.nanmean(Mte, 1))
     # C：較正済みの各モデルの対数オッズをロジスティック回帰で重み付け（欠けは他の平均で埋める）
     def lfeat(M):
         mu = np.nanmean(M, 1, keepdims=True)
@@ -201,7 +204,7 @@ for L in LEADS:
         if k != base:
             d['diff_vs_A'] = round(float(se.mean() - se0.mean()), 4)
             d['ci95'] = boot_ci(se, se0, day)
-        if k in ('A_mean_then_cal', 'B_cal_then_mean', 'B_station_recal', 'C_stack_station', 'D_gbm'):
+        if k in ('A_mean_then_cal', 'B_cal_then_mean', 'B_station_recal', 'B_global_recal', 'C_stack_station', 'D_gbm'):
             d['reliability'] = reliability(p, yte)
         res['methods'][k] = d
     result['by_lead'][str(L)] = res
@@ -212,7 +215,7 @@ for L in LEADS:
             if m.sum() < 300:
                 continue
             o = {'n': int(m.sum())}
-            for k in ('climatology', 'A_mean_then_cal', 'A_station', 'B_cal_then_mean', 'B_station', 'B_station_recal', 'C_stack_station', 'D_gbm', 'best_single_cal'):
+            for k in ('climatology', 'A_mean_then_cal', 'A_station', 'B_cal_then_mean', 'B_station', 'B_station_recal', 'B_global_recal', 'C_stack_station', 'D_gbm', 'best_single_cal'):
                 if k in P:
                     o[k] = round(float(np.mean((P[k][m] - yte[m]) ** 2)), 4)
             result['per_station_lead1'][st] = o
