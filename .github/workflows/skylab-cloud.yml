@@ -40,7 +40,7 @@ jobs:
         if: always() && contains(inputs.regions, matrix.name)
         run: |
           d=skylab-train/results/cloud/${{ matrix.name }}; mkdir -p $d
-          [ -f skylab-train/out/cloud_exp.json ] && cp skylab-train/out/regime.json $d/
+          [ -f skylab-train/out/cloud_exp.json ] && cp skylab-train/out/cloud_exp.json $d/
           [ -f skylab-train/log_${{ matrix.name }}.txt ] && tail -300 skylab-train/log_${{ matrix.name }}.txt > $d/log.txt
           git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
           git add skylab-train/results/cloud && git commit -m "SkyLab cloud experiment ${{ matrix.name }}" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
