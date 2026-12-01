@@ -279,6 +279,68 @@
       ]
      ]
     },
+    "B_global_recal": {
+     "brier": 0.2104,
+     "MCB": 0.0034,
+     "DSC": 0.0416,
+     "UNC": 0.2486,
+     "BSS_vs_climatology": 0.1506,
+     "diff_vs_A": -0.0022,
+     "ci95": [
+      -0.003,
+      -0.0015
+     ],
+     "reliability": [
+      [
+       0.2,
+       33892,
+       0.239,
+       0.315
+      ],
+      [
+       0.3,
+       8593,
+       0.366,
+       0.44
+      ],
+      [
+       0.4,
+       16161,
+       0.453,
+       0.488
+      ],
+      [
+       0.5,
+       17571,
+       0.557,
+       0.598
+      ],
+      [
+       0.6,
+       10099,
+       0.656,
+       0.715
+      ],
+      [
+       0.7,
+       8320,
+       0.752,
+       0.796
+      ],
+      [
+       0.8,
+       5865,
+       0.854,
+       0.88
+      ],
+      [
+       0.9,
+       5173,
+       0.954,
+       0.96
+      ]
+     ]
+    },
     "C_stack_station": {
      "brier": 0.2077,
      "MCB": 0.0044,
@@ -670,6 +732,68 @@
       ]
      ]
     },
+    "B_global_recal": {
+     "brier": 0.2165,
+     "MCB": 0.003,
+     "DSC": 0.0351,
+     "UNC": 0.2486,
+     "BSS_vs_climatology": 0.1258,
+     "diff_vs_A": -0.0029,
+     "ci95": [
+      -0.0036,
+      -0.0022
+     ],
+     "reliability": [
+      [
+       0.2,
+       32677,
+       0.271,
+       0.329
+      ],
+      [
+       0.3,
+       1045,
+       0.316,
+       0.358
+      ],
+      [
+       0.4,
+       27329,
+       0.445,
+       0.492
+      ],
+      [
+       0.5,
+       20885,
+       0.56,
+       0.615
+      ],
+      [
+       0.6,
+       8878,
+       0.66,
+       0.731
+      ],
+      [
+       0.7,
+       7275,
+       0.76,
+       0.811
+      ],
+      [
+       0.8,
+       4962,
+       0.867,
+       0.898
+      ],
+      [
+       0.9,
+       2623,
+       0.951,
+       0.965
+      ]
+     ]
+    },
     "C_stack_station": {
      "brier": 0.2157,
      "MCB": 0.0046,
@@ -1043,6 +1167,68 @@
       ]
      ]
     },
+    "B_global_recal": {
+     "brier": 0.2202,
+     "MCB": 0.0027,
+     "DSC": 0.0311,
+     "UNC": 0.2486,
+     "BSS_vs_climatology": 0.1109,
+     "diff_vs_A": -0.0028,
+     "ci95": [
+      -0.0036,
+      -0.0021
+     ],
+     "reliability": [
+      [
+       0.2,
+       26612,
+       0.281,
+       0.33
+      ],
+      [
+       0.3,
+       14458,
+       0.364,
+       0.429
+      ],
+      [
+       0.4,
+       18398,
+       0.457,
+       0.501
+      ],
+      [
+       0.5,
+       20488,
+       0.55,
+       0.603
+      ],
+      [
+       0.6,
+       10605,
+       0.649,
+       0.708
+      ],
+      [
+       0.7,
+       6196,
+       0.742,
+       0.78
+      ],
+      [
+       0.8,
+       5977,
+       0.829,
+       0.858
+      ],
+      [
+       0.9,
+       2940,
+       0.933,
+       0.945
+      ]
+     ]
+    },
     "C_stack_station": {
      "brier": 0.2185,
      "MCB": 0.0034,
@@ -1410,6 +1596,62 @@
       ]
      ]
     },
+    "B_global_recal": {
+     "brier": 0.2301,
+     "MCB": 0.0029,
+     "DSC": 0.0214,
+     "UNC": 0.2486,
+     "BSS_vs_climatology": 0.0709,
+     "diff_vs_A": -0.002,
+     "ci95": [
+      -0.0026,
+      -0.0013
+     ],
+     "reliability": [
+      [
+       0.3,
+       26191,
+       0.344,
+       0.362
+      ],
+      [
+       0.4,
+       35967,
+       0.449,
+       0.493
+      ],
+      [
+       0.5,
+       24673,
+       0.553,
+       0.611
+      ],
+      [
+       0.6,
+       9613,
+       0.64,
+       0.721
+      ],
+      [
+       0.7,
+       6233,
+       0.736,
+       0.794
+      ],
+      [
+       0.8,
+       2666,
+       0.838,
+       0.866
+      ],
+      [
+       0.9,
+       331,
+       0.925,
+       0.915
+      ]
+     ]
+    },
     "C_stack_station": {
      "brier": 0.2288,
      "MCB": 0.0027,
@@ -1558,6 +1800,7 @@
    "B_cal_then_mean": 0.2269,
    "B_station": 0.2268,
    "B_station_recal": 0.23,
+   "B_global_recal": 0.2321,
    "C_stack_station": 0.23,
    "D_gbm": 0.2398,
    "best_single_cal": 0.2324
@@ -1570,6 +1813,7 @@
    "B_cal_then_mean": 0.2154,
    "B_station": 0.2004,
    "B_station_recal": 0.1975,
+   "B_global_recal": 0.2052,
    "C_stack_station": 0.196,
    "D_gbm": 0.2021,
    "best_single_cal": 0.2263
@@ -1582,6 +1826,7 @@
    "B_cal_then_mean": 0.2069,
    "B_station": 0.2064,
    "B_station_recal": 0.2029,
+   "B_global_recal": 0.2052,
    "C_stack_station": 0.2036,
    "D_gbm": 0.2184,
    "best_single_cal": 0.2123
@@ -1594,6 +1839,7 @@
    "B_cal_then_mean": 0.2004,
    "B_station": 0.1979,
    "B_station_recal": 0.1959,
+   "B_global_recal": 0.193,
    "C_stack_station": 0.1944,
    "D_gbm": 0.1986,
    "best_single_cal": 0.2027
@@ -1606,6 +1852,7 @@
    "B_cal_then_mean": 0.2119,
    "B_station": 0.2063,
    "B_station_recal": 0.2011,
+   "B_global_recal": 0.2095,
    "C_stack_station": 0.2027,
    "D_gbm": 0.212,
    "best_single_cal": 0.2156
@@ -1618,6 +1865,7 @@
    "B_cal_then_mean": 0.1925,
    "B_station": 0.1881,
    "B_station_recal": 0.1814,
+   "B_global_recal": 0.1859,
    "C_stack_station": 0.1824,
    "D_gbm": 0.1863,
    "best_single_cal": 0.1938
@@ -1630,6 +1878,7 @@
    "B_cal_then_mean": 0.2225,
    "B_station": 0.2148,
    "B_station_recal": 0.2088,
+   "B_global_recal": 0.2255,
    "C_stack_station": 0.211,
    "D_gbm": 0.2271,
    "best_single_cal": 0.2287
@@ -1642,6 +1891,7 @@
    "B_cal_then_mean": 0.2174,
    "B_station": 0.2183,
    "B_station_recal": 0.2151,
+   "B_global_recal": 0.2139,
    "C_stack_station": 0.2139,
    "D_gbm": 0.2113,
    "best_single_cal": 0.2242
@@ -1654,6 +1904,7 @@
    "B_cal_then_mean": 0.2114,
    "B_station": 0.2114,
    "B_station_recal": 0.2055,
+   "B_global_recal": 0.2077,
    "C_stack_station": 0.2013,
    "D_gbm": 0.2107,
    "best_single_cal": 0.2184
@@ -1666,6 +1917,7 @@
    "B_cal_then_mean": 0.2254,
    "B_station": 0.2321,
    "B_station_recal": 0.2391,
+   "B_global_recal": 0.2278,
    "C_stack_station": 0.2379,
    "D_gbm": 0.2417,
    "best_single_cal": 0.235
@@ -1678,6 +1930,7 @@
    "B_cal_then_mean": 0.2155,
    "B_station": 0.2142,
    "B_station_recal": 0.2137,
+   "B_global_recal": 0.2111,
    "C_stack_station": 0.2155,
    "D_gbm": 0.2216,
    "best_single_cal": 0.2197
@@ -1690,6 +1943,7 @@
    "B_cal_then_mean": 0.2211,
    "B_station": 0.2128,
    "B_station_recal": 0.2064,
+   "B_global_recal": 0.2214,
    "C_stack_station": 0.2015,
    "D_gbm": 0.2111,
    "best_single_cal": 0.2252
