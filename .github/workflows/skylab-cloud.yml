@@ -1,0 +1,46 @@
+name: skylab-cloud
+# 実験：H-C2（各モデルを較正してから混ぜる）・雲の GBM・H-V1（CORP 分解と Brier の差の信頼区間）
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: 'uk,nordic_arctic,arctic_na,japan から選ぶ', default: 'uk,nordic_arctic,arctic_na,japan'}
+permissions:
+  contents: write
+jobs:
+  region:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {name: uk,            ck: skylab-cache-v1,          nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
+          - {name: nordic_arctic, ck: skylab-cache-nordicarc,   nets: 'FI__ASOS,NO__ASOS,SE__ASOS', st: 'EFIV,EFKT,EFRO,ESNQ,ENTC'}
+          - {name: arctic_na,     ck: skylab-cache-arcticna,    nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
+          - {name: japan,         ck: skylab-cache-japan,       nets: JP__ASOS, st: 'RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: experiment
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && OUT=out REGION=${{ matrix.name }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud.py 2>&1 | tee log_${{ matrix.name }}.txt
+      - name: save
+        if: always() && contains(inputs.regions, matrix.name)
+        run: |
+          d=skylab-train/results/cloud/${{ matrix.name }}; mkdir -p $d
+          [ -f skylab-train/out/cloud_exp.json ] && cp skylab-train/out/regime.json $d/
+          [ -f skylab-train/log_${{ matrix.name }}.txt ] && tail -300 skylab-train/log_${{ matrix.name }}.txt > $d/log.txt
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/cloud && git commit -m "SkyLab cloud experiment ${{ matrix.name }}" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
