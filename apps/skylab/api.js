@@ -186,6 +186,8 @@ module.exports = function makeApi(DATA, POINTS = []) {
       for (const v of VARS) {
         const xs = MODELS.map((m) => H[v + '_' + m]?.[i]).filter((x) => x != null);
         o[v] = xs.length ? { mean: Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10, min: Math.min(...xs), max: Math.max(...xs), n: xs.length } : null;
+        // 雲量はモデルごとの値も持つ（晴れ間の確率をモデル別の表で較正するため。sky-1.5.0〜）
+        if (v === 'cloud_cover' && o[v]) o[v].by = Object.fromEntries(MODELS.map((m) => [m, H[v + '_' + m]?.[i]]).filter((e) => e[1] != null));
       }
       return o;
     }).filter((o) => { const x = Date.parse(o.t); return x >= from && x <= lim; });

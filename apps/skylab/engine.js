@@ -3037,17 +3037,54 @@ var NodeEventKind;
 })(NodeEventKind || (NodeEventKind = {}));
 
 // ../../../tabi-shiori/skylab/src/sky.ts
-var ENGINE_VERSION = "sky-1.4.0";
-function pClear(cloud, leadH, cal) {
+var ENGINE_VERSION = "sky-1.5.0";
+var nearestLead = (leads, leadH) => {
+  const day = Math.max(1, Math.round(leadH / 24));
+  return leads.map(Number).sort((a, b) => a - b).reduce((a, b) => Math.abs(b - day) < Math.abs(a - day) ? b : a);
+};
+var tabP = (tab, x) => (tab.find((r) => x >= r.lo && x < r.hi) || tab[Math.min(tab.length - 1, Math.floor(x / 10))])?.p;
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  let i = 1;
+  while (xs[i] < x) i++;
+  return xs[i] === xs[i - 1] ? ys[i] : ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+}
+function regionOf(cal, lat, lon) {
+  if (!cal?.regional || lat == null || lon == null) return null;
+  let best = null, bd = Infinity;
+  const r = Math.PI / 180;
+  for (const [g, reg] of Object.entries(cal.regional.regions)) {
+    for (const [lo, la] of Object.values(reg.stations)) {
+      const c = Math.sin(lat * r) * Math.sin(la * r) + Math.cos(lat * r) * Math.cos(la * r) * Math.cos((lon - lo) * r);
+      const km = 6371 * Math.acos(Math.max(-1, Math.min(1, c)));
+      if (km < bd) {
+        bd = km;
+        best = g;
+      }
+    }
+  }
+  return best && bd <= cal.regional.radius_km ? cal.regional.regions[best] : null;
+}
+function pClear(cloud, leadH, cal, h, lat, lon) {
   if (cloud == null || !isFinite(cloud)) return { p: null, calibrated: false };
   cloud = Math.max(0, Math.min(100, cloud));
-  const leads = cal ? Object.keys(cal.by_lead).map(Number).sort((a, b) => a - b) : [];
+  const reg = regionOf(cal, lat, lon);
+  if (reg) {
+    const R = reg.by_lead[String(nearestLead(Object.keys(reg.by_lead), leadH))];
+    const by = h?.cloud_cover?.by;
+    const plain = h && by && !(h.obs && h.obs.w > 0) && modelCloud(h) !== 100;
+    if (R && plain) {
+      const ps = Object.entries(R.models).map(([m2, tab]) => by[m2] == null ? null : tab[Math.min(9, Math.max(0, Math.floor(by[m2] / 10)))]).filter((x) => x != null);
+      if (ps.length >= 2) return { p: Math.max(0, Math.min(1, interp(R.recal.x, R.recal.y, ps.reduce((a, b) => a + b, 0) / ps.length))), calibrated: true };
+    }
+    const p = R ? tabP(R.fallback, cloud) : void 0;
+    if (p != null && isFinite(p)) return { p: Math.max(0, Math.min(1, p)), calibrated: true };
+  }
+  const leads = cal ? Object.keys(cal.by_lead) : [];
   if (leads.length) {
-    const day = Math.max(1, Math.round(leadH / 24));
-    const L = leads.reduce((a, b) => Math.abs(b - day) < Math.abs(a - day) ? b : a);
-    const tab = cal.by_lead[String(L)]?.table || [];
-    const row = tab.find((r) => cloud >= r.lo && cloud < r.hi) || tab[Math.min(tab.length - 1, Math.floor(cloud / 10))];
-    if (row && isFinite(row.p)) return { p: Math.max(0, Math.min(1, row.p)), calibrated: true };
+    const p = tabP(cal.by_lead[String(nearestLead(leads, leadH))]?.table || [], cloud);
+    if (p != null && isFinite(p)) return { p: Math.max(0, Math.min(1, p)), calibrated: true };
   }
   return { p: Math.max(0, Math.min(0.95, 1 - cloud / 100)), calibrated: false };
 }
@@ -3336,7 +3373,7 @@ function meteorNight(lat, lon, w, now, cal = null) {
     const rate = s.zhr * act * Math.sin(alt * Math.PI / 180) * moon;
     const h = hourAt(w, t);
     const cloud = h ? skyCloud(h) : null;
-    const pc = pClear(cloud, (t.getTime() - now.getTime()) / 36e5, cal).p;
+    const pc = pClear(cloud, (t.getTime() - now.getTime()) / 36e5, cal, h, lat, lon).p;
     hours.push({ t, rate: Math.round(rate), vis: pc == null ? null : Math.round(rate * pc), cloud });
   }
   if (!hours.length) return null;
@@ -3403,7 +3440,7 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
     const h = hourAt(d.weather, at);
     const leadH = Math.max(0, (at.getTime() - now.getTime()) / 36e5);
     const cloud = h ? skyCloud(h) : null;
-    const pc = pClear(cloud, leadH, cal);
+    const pc = pClear(cloud, leadH, cal, h, lat, lon);
     const confOf = (base) => pc.calibrated ? base : "low";
     const F = [];
     if (pc.p != null) F.push({ key: "clear", v: pc.p });
