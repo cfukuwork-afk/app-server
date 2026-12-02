@@ -1,0 +1,62 @@
+name: skylab-cloud-pool
+# 実験：晴れ間の確率を「全地域まとめた表」で作り、アプリと同じ 3 モデル（ECMWF・ICON・GFS）で比べる（H-C2 のエンジン組み込み前の確認）
+# 1) 地域ごとに雲の行を書き出す（既存のキャッシュを使う） 2) 全部まとめて比較し results/cloud_pool に保存
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: 'uk,nordic_arctic,arctic_na,japan から選ぶ', default: 'uk,nordic_arctic,arctic_na,japan'}
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {name: uk,            ck: skylab-cache-v1,          nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
+          - {name: nordic_arctic, ck: skylab-cache-nordicarc,   nets: 'FI__ASOS,NO__ASOS,SE__ASOS', st: 'EFIV,EFKT,EFRO,ESNQ,ENTC'}
+          - {name: arctic_na,     ck: skylab-cache-arcticna,    nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
+          - {name: japan,         ck: skylab-cache-japan,       nets: JP__ASOS, st: 'RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && MODE=dump OUT=out REGION=${{ matrix.name }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'crow-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 14}
+  pool:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'crow-*'}
+      - name: pool
+        run: cd skylab-train && MODE=pool DUMPS=dumps OUT=out python experiment_cloud_pool.py 2>&1 | tee pool_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/cloud_pool; mkdir -p $d
+          cp skylab-train/out/cloud_pool.json skylab-train/out/cloud_pool_calibration.json $d/ 2>/dev/null || true
+          tail -200 skylab-train/pool_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/cloud_pool && git commit -m "SkyLab cloud pooled calibration experiment" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
