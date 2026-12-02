@@ -182,7 +182,7 @@ const reOut = (p, viewer) => {
   const bl = new Set(viewer?.blocked || []);
   return Object.entries(p.re || {}).filter(([uid, r]) => !bl.has(uid) && db.users[uid] && REACTS[r]).map(([uid, r]) => ({ u: uid, r }));
 };
-const postOut = (p, viewer) => ({ id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at, re: reOut(p, viewer) });
+const postOut = (p, viewer) => ({ id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at, ...(p.fu ? { fu: p.fu } : {}), re: reOut(p, viewer) });
 function groupOut(g, viewer) {
   return { id: g.id, name: g.name, code: g.code, owner: g.owner, members: g.members.map((id) => pub(db.users[id])), latest: latestOf(g, viewer), createdAt: g.createdAt, muted: (viewer?.muted || []).includes(g.id) };
 }
@@ -489,6 +489,9 @@ async function api(req, res, p, ip) {
       }
       const word = clip(b.word, 20);
       if (word) post.word = word;
+      // 作業中：何分作業するか（5〜240分）。終わる時刻を持たせ、友だちの画面とウィジェットに残り時間を出す
+      const fm = Math.round(Number(b.focus) || 0);
+      if ((kind === 'kao' || kind === 'art') && fm >= 5 && fm <= 240) post.fu = post.at + fm * 60e3;
       db.posts.push(post);
       indexPost(post);
       touch();
