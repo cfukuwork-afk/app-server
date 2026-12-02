@@ -1,6 +1,6 @@
 // Nowmoji（親しい人のロック画面に、いまの気分を顔文字で置いておく）— 外部ライブラリなし・Node.js 22
 //  - 匿名アカウント（端末ごと）。名前だけ決めて使う
-//  - グループ（自分を入れて5人まで）・招待コード・名前の変更・退出
+//  - グループ（自分を入れて10人まで）・招待コード・名前の変更・退出
 //  - 投稿（顔文字・キャラの絵・落書き・画像スタンプ＋ひとこと）。ウィジェットは各人の最新だけ、履歴はカレンダーで
 //  - ブロック・通報・データ削除、届いたら通知（Expo のプッシュ）
 //  - 招待ページ /j/<code>、利用規約 /terms、プライバシー /privacy、管理画面 /admin（最初に開いた人がパスワードを決める）
@@ -22,7 +22,7 @@ const SECRET = fs.readFileSync(SECRET_FILE, 'utf8').trim();
 const ADMIN_FILE = path.join(DATA, 'admin.json');
 const CONF_FILE = path.join(__dirname, 'store.json'); // App Store の住所など（公開してよい値だけ）
 
-const MAX_MEMBERS = 5; // 自分を入れて5人
+const MAX_MEMBERS = 10; // 自分を入れて10人（クラスの仲良しグループがまるごと入れる数）
 const FREE_GROUPS = 2;
 const MOODS = {
   sleepy: { ja: 'ねむい', en: 'Sleepy', ko: '졸려', 'zh-Hans': '困了', 'zh-Hant': '想睡', es: 'Con sueño', fr: 'Fatigué', de: 'Müde', it: 'Ho sonno', pt: 'Com sono', kao: '(´-ω-`)zz' },
@@ -182,7 +182,16 @@ const reOut = (p, viewer) => {
   const bl = new Set(viewer?.blocked || []);
   return Object.entries(p.re || {}).filter(([uid, r]) => !bl.has(uid) && db.users[uid] && REACTS[r]).map(([uid, r]) => ({ u: uid, r }));
 };
-const postOut = (p, viewer) => ({ id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at, ...(p.fu ? { fu: p.fu } : {}), re: reOut(p, viewer) });
+// ひとこと返信：投稿した本人には全員分、返した人には自分の分だけを見せる（ほかのメンバーには見えない）
+const rpOut = (p, viewer) => {
+  if (!p.rp || !viewer) return [];
+  const bl = new Set(viewer.blocked || []);
+  return Object.entries(p.rp).filter(([uid]) => (viewer.id === p.from || uid === viewer.id) && !bl.has(uid) && db.users[uid]).map(([uid, x]) => ({ u: uid, t: x.t, at: x.at }));
+};
+const postOut = (p, viewer) => {
+  const rp = rpOut(p, viewer);
+  return { id: p.id, g: p.g, from: p.from, kind: p.kind, mood: p.mood || null, kao: p.kao || null, word: p.word || '', img: p.img ? '/img/' + p.img : null, at: p.at, ...(p.fu ? { fu: p.fu } : {}), re: reOut(p, viewer), ...(rp.length ? { rp } : {}) };
+};
 function groupOut(g, viewer) {
   return { id: g.id, name: g.name, code: g.code, owner: g.owner, members: g.members.map((id) => pub(db.users[id])), latest: latestOf(g, viewer), createdAt: g.createdAt, muted: (viewer?.muted || []).includes(g.id) };
 }
@@ -552,6 +561,28 @@ async function api(req, res, p, ip) {
       }
       return json(res, 200, syncOut(u));
     }
+    // ひとこと返信：{ post, text }（20文字まで・投稿した本人にだけ届く。空文字で取り消し）。チャットにはしない
+    if (sub === '/reply' && method === 'POST') {
+      if (limited('reply:' + u.id, 120, 3600e3)) throw fail(429, 'slow_down');
+      const b = await readJson(req);
+      const p = db.posts.find((x) => x.id === b.post && x.g === g.id);
+      if (!p) throw fail(404, 'post');
+      if (p.from === u.id) throw fail(400, 'own');
+      const text = clip(b.text, 20);
+      const had = p.rp?.[u.id]?.t;
+      if (!text) {
+        if (p.rp) delete p.rp[u.id];
+      } else {
+        p.rp = { ...(p.rp || {}), [u.id]: { t: text, at: now() } };
+      }
+      touch();
+      bump([p.from]);
+      const a = db.users[p.from];
+      if (text && text !== had && a?.pushToken && !(a.blocked || []).includes(u.id) && !(a.muted || []).includes(g.id) && !(a.quietUntil && a.quietUntil > now())) {
+        fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify([{ to: a.pushToken, title: u.name, subtitle: g.members.length > 2 ? g.name : undefined, body: '↩︎ ' + text, sound: 'default', data: { t: 'reply', g: g.id, post: p.id } }]), signal: AbortSignal.timeout(10000) }).catch(() => {});
+      }
+      return json(res, 200, { post: postOut(p, u), ...syncOut(u) });
+    }
     if (sub === '/history' && method === 'GET') {
       const q = new URL(req.url, 'http://x').searchParams;
       const from = Number(q.get('from')) || 0;
@@ -620,7 +651,7 @@ function invitePage(req, q, code) {
   const store = conf.appStoreUrl || 'https://apps.apple.com/search?term=Nowmoji';
   const ja = lang === 'ja';
   if (!g) return shell(lang, 'Nowmoji', `<div class="card"><h1>${ja ? 'この招待は使えません' : 'This invite is no longer valid'}</h1><p>${ja ? 'グループが無くなったか、招待コードが変わりました。招待した人にもう一度送ってもらってください。' : 'The group was removed or the code changed. Ask your friend to send a new invite.'}</p></div>`);
-  return shell(lang, 'Nowmoji', `<div class="card"><p>${ja ? 'Nowmoji で' : 'You’re invited to'}</p><h1>「${esc(g.name)}」${ja ? 'に招待されています' : ''}</h1><p class="small">${ja ? `いま ${g.members.length}人（最大5人）` : `${g.members.length} of 5 people`}</p>
+  return shell(lang, 'Nowmoji', `<div class="card"><p>${ja ? 'Nowmoji で' : 'You’re invited to'}</p><h1>「${esc(g.name)}」${ja ? 'に招待されています' : ''}</h1><p class="small">${ja ? `いま ${g.members.length}人（最大${MAX_MEMBERS}人）` : `${g.members.length} of ${MAX_MEMBERS} people`}</p>
 <a class="btn" href="nowmoji://join/${esc(code)}">${ja ? 'アプリで参加する' : 'Join in the app'}</a><a class="btn sub" href="${esc(store)}">${ja ? 'アプリを入手する' : 'Get the app'}</a>
 <p class="small" style="margin-top:22px">${ja ? 'アプリを入れたあと、この画面に戻って「アプリで参加する」を押すか、アプリで下のコードを入力してください。' : 'After installing, come back and tap “Join in the app”, or enter this code in the app.'}</p><div class="code">${esc(code)}</div></div>`);
 }
