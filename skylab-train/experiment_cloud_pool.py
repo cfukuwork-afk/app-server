@@ -5,6 +5,7 @@
   cur      ：いまアプリが使っている calibration.json（英国 12 空港・4 モデル平均で作った表）を 3 モデル平均に当てる
   A3_pool  ：3 モデル平均 → 10% 刻みの表（全地域の学習期間をまとめて作る）
   B_pool   ：各モデルを 10% 刻みの表で較正 → 平均 → 等張回帰で再較正（全地域まとめて作る）
+  *_region：同じ方式を「その地域の学習期間だけ」で作る（アプリで地域ごとの表を使う場合）
   *_loro   ：同じ方式を「その地域を除いた地域」だけで作る（見たことのない地域での成績＝世界のどこでも通用するか）
 
 MODE=dump：backfill_train.py の取得・突き合わせを使い、雲の行（地点・時刻・リード・晴れ間の有無・各モデルの雲量）を書き出す
@@ -33,7 +34,7 @@ if MODE == 'dump':
     region = os.environ.get('REGION', 'region')
     rows = [[r['st'], r['t'].isoformat(), r['lead'], r['y']] + [r['fm'].get(m) for m in APP_MODELS] for r in G['crow']]
     with gzip.open(os.path.join(OUT, f'crow_{region}.json.gz'), 'wt') as f:
-        json.dump({'region': region, 'models': APP_MODELS, 'split': G['SPLIT'], 'start': G['START'], 'end': G['END'], 'rows': rows}, f)
+        json.dump({'region': region, 'models': APP_MODELS, 'coords': {st: G['coords'][st][:2] for st in G['STATIONS']}, 'split': G['SPLIT'], 'start': G['START'], 'end': G['END'], 'rows': rows}, f)
     G['say']('dumped', region, len(rows))
     sys.exit(0)
 
@@ -144,7 +145,7 @@ for L in leads:
     allX = np.vstack([trX[g] for g in regions]); allY = np.concatenate([trY[g] for g in regions])
     pool = {k: Method(k, allX, allY) for k in ('A3', 'B')}
     res = {'n_train_pooled': int(len(allY)), 'regions': {}}
-    allp = {k: [] for k in ('cur', 'A3_pool', 'B_pool', 'A3_loro', 'B_loro', 'climatology')}; ally = []; allday = []
+    allp = {k: [] for k in ('cur', 'A3_pool', 'B_pool', 'A3_loro', 'B_loro', 'A3_region', 'B_region', 'climatology')}; ally = []; allday = []
     for g in regions:
         a = A[g]; te = a['test']
         if te.sum() < 1000:
@@ -154,6 +155,10 @@ for L in leads:
         P = {'cur': cur_predict(Xte, L),
              'A3_pool': pool['A3'].predict(Xte), 'B_pool': pool['B'].predict(Xte),
              'A3_loro': Method('A3', oX, oY).predict(Xte), 'B_loro': Method('B', oX, oY).predict(Xte)}
+        regm = {k: Method(k, trX[g], trY[g]) for k in ('A3', 'B')}
+        P['A3_region'] = regm['A3'].predict(Xte); P['B_region'] = regm['B'].predict(Xte)
+        export.setdefault('regions_tables', {}).setdefault(g, {'stations': D[g].get('coords', {}), 'by_lead': {}})['by_lead'][str(L)] = dict(
+            regm['B'].export(), fallback=regm['A3'].export()['table'], n_train=int(len(trY[g])))
         # 平年値（その地域の学習期間の晴れ間の割合、地点×月）
         trst = a['st'][~te]; trm = np.array([datetime.fromordinal(int(x)).month for x in a['day'][~te]])
         tem = np.array([datetime.fromordinal(int(x)).month for x in day]); g0 = trY[g].mean(); clim = {}
@@ -167,6 +172,9 @@ for L in leads:
             d = corp(p, yte)
             if k != 'cur':
                 d['diff_vs_cur'] = round(float(se.mean() - se0.mean()), 4); d['ci95_vs_cur'] = boot_ci(se, se0, day)
+            if k == 'B_region':
+                d['diff_vs_A3_region'] = round(float(se.mean() - ((P['A3_region'] - yte) ** 2).mean()), 4)
+                d['ci95_vs_A3_region'] = boot_ci(se, (P['A3_region'] - yte) ** 2, day)
             if k.startswith('B'):
                 d['diff_vs_A3_pool'] = round(float(se.mean() - seA.mean()), 4); d['ci95_vs_A3_pool'] = boot_ci(se, seA, day)
             r['methods'][k] = d
