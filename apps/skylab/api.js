@@ -123,6 +123,8 @@ module.exports = function makeApi(DATA, POINTS = []) {
       const head = lines[hi].split(',');
       const ix = (n) => head.indexOf(n);
       const iId = ix('station_id'), iT = ix('observation_time'), iLa = ix('latitude'), iLo = ix('longitude'), iWx = ix('wx_string'), iVis = ix('visibility_statute_mi'), iRaw = ix('raw_text');
+      const iTc = ix('temp_c'), iTd = ix('dewpoint_c'), iWs = ix('wind_speed_kt'), iWd = ix('wind_dir_degrees'), iWg = ix('wind_gust_kt'), iP = ix('sea_level_pressure_mb'), iAlt = ix('altim_in_hg');
+      const nOrNull = (x) => (x === undefined || x === '' ? null : Number.isFinite(Number(x)) ? Number(x) : null);
       const iSky = head.map((h, i) => (h === 'sky_cover' ? i : -1)).filter((i) => i >= 0);
       const out = [];
       for (const l of lines.slice(hi + 1)) {
@@ -131,7 +133,10 @@ module.exports = function makeApi(DATA, POINTS = []) {
         if (!c[iId] || !Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(at)) continue;
         const sky = iSky.map((i) => ({ c: c[i], ft: Number(c[i + 1]) || null })).filter((x) => x.c);
         const vis = c[iVis] ? parseFloat(String(c[iVis]).replace('+', '')) : NaN;
-        out.push({ id: c[iId], lat, lon, at, wx: c[iWx] || '', sky, vis_m: Number.isFinite(vis) ? Math.round(vis * 1609) : null, auto: / AUTO /.test(c[iRaw] || '') });
+        const kt = nOrNull(c[iWs]), gk = nOrNull(c[iWg]), slp = nOrNull(c[iP]), alt = nOrNull(c[iAlt]);
+        // 気温・露点・風・気圧（答え合わせ用。風は m/s、気圧は hPa。海面気圧がなければ高度計の値から）
+        const met = { t: nOrNull(c[iTc]), td: nOrNull(c[iTd]), ws: kt == null ? null : Math.round(kt * 0.5144 * 10) / 10, wd: nOrNull(c[iWd]), wg: gk == null ? null : Math.round(gk * 0.5144 * 10) / 10, p: slp ?? (alt == null ? null : Math.round(alt * 33.8639 * 10) / 10) };
+        out.push({ id: c[iId], lat, lon, at, wx: c[iWx] || '', sky, vis_m: Number.isFinite(vis) ? Math.round(vis * 1609) : null, auto: / AUTO /.test(c[iRaw] || ''), met });
       }
       if (out.length > 500) { METARS = out; metarAt = Date.now(); }
     } catch (e) {
@@ -157,14 +162,16 @@ module.exports = function makeApi(DATA, POINTS = []) {
     const cloud = best.sky.length ? Math.max(...best.sky.map((x) => COVER[x.c] ?? 0)) : null;
     // 自動の観測で「低い雲なし」（CLR・NCD）は、高い雲は見ていない
     const clearLow = best.sky.some((x) => ['CLR', 'NCD'].includes(x.c));
-    return { id: best.id, km: Math.round(bd), at: new Date(best.at).toISOString(), wx: best.wx, cloud, clearLow, precip, fog, vis_m: best.vis_m, sky: best.sky.slice(0, 4) };
+    return { id: best.id, km: Math.round(bd), at: new Date(best.at).toISOString(), wx: best.wx, cloud, clearLow, precip, fog, vis_m: best.vis_m, sky: best.sky.slice(0, 4), met: best.met };
   }
 
   // ---- 予報（Open-Meteo、3モデル）：0.1度の格子で30分キャッシュ
   const cache = new Map();
   let wBlockUntil = 0;
   const MODELS = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless'];
-  const VARS = ['cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation', 'showers', 'visibility', 'temperature_2m'];
+  const VARS = ['cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation', 'showers', 'visibility', 'temperature_2m', 'dew_point_2m', 'wind_speed_10m', 'pressure_msl'];
+  // モデルごとの値も残す変数（晴れ間の較正と、気温・風の混ぜ方の研究用。予報の記録に入り、後から観測と答え合わせする）
+  const BY = new Set(['cloud_cover', 'temperature_2m', 'dew_point_2m', 'wind_speed_10m']);
   async function weather(lat, lon) {
     const k = lat.toFixed(1) + ',' + lon.toFixed(1);
     const c = cache.get(k);
@@ -187,7 +194,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
         const xs = MODELS.map((m) => H[v + '_' + m]?.[i]).filter((x) => x != null);
         o[v] = xs.length ? { mean: Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10, min: Math.min(...xs), max: Math.max(...xs), n: xs.length } : null;
         // 雲量はモデルごとの値も持つ（晴れ間の確率をモデル別の表で較正するため。sky-1.5.0〜）
-        if (v === 'cloud_cover' && o[v]) o[v].by = Object.fromEntries(MODELS.map((m) => [m, H[v + '_' + m]?.[i]]).filter((e) => e[1] != null));
+        if (BY.has(v) && o[v]) o[v].by = Object.fromEntries(MODELS.map((m) => [m, H[v + '_' + m]?.[i]]).filter((e) => e[1] != null));
       }
       return o;
     }).filter((o) => { const x = Date.parse(o.t); return x >= from && x <= lim; });
