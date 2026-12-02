@@ -365,8 +365,38 @@ async function api(req, res, p, ip) {
     return json(res, 200, { uid: u.id, token, ...syncOut(u) });
   }
 
+  // 引き継ぎコードで、新しい端末に同じアカウントを戻す（古い端末はログアウトになる）
+  if (p === '/v1/transfer/claim' && method === 'POST') {
+    if (limited('xfer:' + ip, 10, 3600e3)) throw fail(429, 'slow_down');
+    const b = await readJson(req);
+    const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 10) throw fail(400, 'code');
+    const h = hash(code);
+    const t = now();
+    const owner = Object.values(db.users).find((x) => x.xfer && x.xfer.h === h && x.xfer.exp > t && !x.banned);
+    if (!owner) throw fail(404, 'code');
+    const token = rid(24);
+    owner.tokenHash = hash(token);
+    owner.pushToken = null;
+    delete owner.xfer;
+    owner.seen = t;
+    touch();
+    return json(res, 200, { uid: owner.id, token, ...syncOut(owner) });
+  }
+
   const u = auth(req);
   if (limited('u:' + u.id, 600, 3600e3)) throw fail(429, 'slow_down');
+
+  // 引き継ぎコードを発行（24時間有効。新しく発行すると前のコードは使えなくなる）
+  if (p === '/v1/transfer' && method === 'POST') {
+    if (limited('xfermk:' + u.id, 20, 3600e3)) throw fail(429, 'slow_down');
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = crypto.randomBytes(10);
+    const code = Array.from(bytes, (x) => A[x % A.length]).join('');
+    u.xfer = { h: hash(code), exp: now() + 24 * 3600e3 };
+    touch();
+    return json(res, 200, { code, exp: u.xfer.exp });
+  }
 
   if (p === '/v1/sync' && method === 'GET') return json(res, 200, syncOut(u));
   if (p === '/v1/widget' && method === 'GET') {
