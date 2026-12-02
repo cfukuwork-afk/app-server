@@ -27,6 +27,7 @@ __export(sky_exports, {
   compass: () => compass,
   eclipses: () => eclipses,
   goldenBlue: () => goldenBlue,
+  meteorNight: () => meteorNight,
   meteorShowers: () => meteorShowers,
   moonInfo: () => moonInfo,
   moonPos: () => moonPos,
@@ -3036,7 +3037,7 @@ var NodeEventKind;
 })(NodeEventKind || (NodeEventKind = {}));
 
 // ../../../tabi-shiori/skylab/src/sky.ts
-var ENGINE_VERSION = "sky-1.3.1";
+var ENGINE_VERSION = "sky-1.4.0";
 function pClear(cloud, leadH, cal) {
   if (cloud == null || !isFinite(cloud)) return { p: null, calibrated: false };
   cloud = Math.max(0, Math.min(100, cloud));
@@ -3302,8 +3303,8 @@ var SHOWERS = [
 function meteorShowers(lat, lon, now) {
   const o = obsOf(lat, lon);
   return SHOWERS.map((s) => {
-    let peak = null;
-    for (let k = 0; k < 5 && !peak; k++) peak = SearchSunLongitude(s.lam, new Date(now.getTime() - (2 - k) * 864e5), 380)?.date ?? null;
+    let peak = SearchSunLongitude(s.lam, new Date(now.getTime() - 40 * 864e5), 400)?.date ?? null;
+    if (peak && peak.getTime() < now.getTime() - 2 * 864e5) peak = SearchSunLongitude(s.lam, new Date(peak.getTime() + 300 * 864e5), 120)?.date ?? null;
     if (!peak) return null;
     let best = { t: peak, alt: -90 };
     for (let k = -14; k <= 14; k++) {
@@ -3316,6 +3317,43 @@ function meteorShowers(lat, lon, now) {
     const rate = best.alt > 0 ? Math.round(s.zhr * Math.sin(best.alt * Math.PI / 180)) : 0;
     return { ...s, peak, best: best.t, radiantAlt: best.alt, rate, moonFrac: mp.frac, moonUp: mp.alt > 0 };
   }).filter((x) => !!x).sort((a, b) => a.peak.getTime() - b.peak.getTime());
+}
+function meteorNight(lat, lon, w, now, cal = null) {
+  const o = obsOf(lat, lon);
+  const s = meteorShowers(lat, lon, now).find((x) => x.zhr >= 15 && x.peak.getTime() > now.getTime() - 36 * 36e5 && x.peak.getTime() < now.getTime() + 60 * 36e5);
+  if (!s) return null;
+  const hours = [];
+  const t0 = Math.ceil(now.getTime() / 36e5) * 36e5;
+  for (let k = 0; k < 48; k++) {
+    const t = new Date(t0 + k * 36e5);
+    if (sunPos(lat, lon, t).alt > -12) continue;
+    const alt = Horizon(t, o, s.ra / 15, s.dec, "normal").altitude;
+    if (alt < 5) continue;
+    const days = Math.abs(t.getTime() - s.peak.getTime()) / 864e5;
+    const act = Math.max(0.1, 1 - days / 2.5);
+    const mp2 = moonPos(lat, lon, t);
+    const moon = mp2.alt > 0 ? 1 - 0.6 * mp2.frac : 1;
+    const rate = s.zhr * act * Math.sin(alt * Math.PI / 180) * moon;
+    const h = hourAt(w, t);
+    const cloud = h ? skyCloud(h) : null;
+    const pc = pClear(cloud, (t.getTime() - now.getTime()) / 36e5, cal).p;
+    hours.push({ t, rate: Math.round(rate), vis: pc == null ? null : Math.round(rate * pc), cloud });
+  }
+  if (!hours.length) return null;
+  const best = [...hours].sort((a, b) => (b.vis ?? b.rate * 0.5) - (a.vis ?? a.rate * 0.5))[0];
+  const v = best.vis ?? 0;
+  const mp = moonPos(lat, lon, best.t);
+  return {
+    key: "meteor",
+    exp: false,
+    facts: [],
+    level: best.vis == null ? -1 : v >= 30 ? 3 : v >= 10 ? 2 : v > 0 ? 1 : 0,
+    start: hours[0].t,
+    peak: best.t,
+    end: new Date(hours[hours.length - 1].t.getTime() + 36e5),
+    dir: Horizon(best.t, o, s.ra / 15, s.dec, "normal").azimuth,
+    extra: { shower: s, rate: best.rate, vis: best.vis, moonDark: mp.alt > 0 ? 1 - mp.frac : 1, hours }
+  };
 }
 function eclipses(lat, lon, now) {
   const out = [];
@@ -3342,6 +3380,8 @@ function today(lat, lon, d, now = /* @__PURE__ */ new Date()) {
   items.push(aurora(lat, lon, d, now));
   const sr = glow("sunrise", lat, lon, d.weather, now);
   if (sr) items.push(sr);
+  const mt = meteorNight(lat, lon, d.weather, now, d.calibration ?? null);
+  if (mt) items.push(mt);
   return items;
 }
 function compass(deg, ja) {
@@ -3386,6 +3426,11 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
         it.conf = confOf("mid");
         break;
       }
+      case "meteor":
+        F.push({ key: "moon", v: it.extra?.moonDark ?? 1 });
+        it.p = it.level === 0 ? 0 : pc.p;
+        it.conf = confOf("mid");
+        break;
       case "goldenhour":
       case "bluehour":
         it.p = pc.p;
@@ -3445,6 +3490,7 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
   compass,
   eclipses,
   goldenBlue,
+  meteorNight,
   meteorShowers,
   moonInfo,
   moonPos,
