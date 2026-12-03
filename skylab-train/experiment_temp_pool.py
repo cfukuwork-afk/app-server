@@ -92,6 +92,7 @@ if MODE == 'dump':
 # ---------------- pool ----------------
 import numpy as np
 
+os.makedirs(OUT, exist_ok=True)
 D = {}
 for p in sorted(glob.glob(os.environ.get('DUMPS', 'dumps') + '/**/trow_*.json.gz', recursive=True)):
     d = json.load(gzip.open(p, 'rt'))
