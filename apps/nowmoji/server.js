@@ -1,4 +1,4 @@
-// Nowmoji（親しい人のロック画面に、いまの気分を顔文字で置いておく）— 外部ライブラリなし・Node.js 22
+// Moodpeek（親しい人のロック画面に、いまの気分を顔文字で置いておく）— 外部ライブラリなし・Node.js 22
 //  - 匿名アカウント（端末ごと）。名前だけ決めて使う
 //  - グループ（自分を入れて10人まで）・招待コード・名前の変更・退出
 //  - 投稿（顔文字・キャラの絵・落書き・画像スタンプ＋ひとこと）。ウィジェットは各人の最新だけ、履歴はカレンダーで
@@ -557,7 +557,7 @@ async function api(req, res, p, ip) {
       const a = db.users[p.from];
       if (r !== -1 && prev !== r && a?.pushToken && !(a.blocked || []).includes(u.id) && !(a.muted || []).includes(g.id) && !(a.quietUntil && a.quietUntil > now())) {
         const L = WT[langOf(a.lang)];
-        fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify([{ to: a.pushToken, title: g.members.length > 2 ? g.name : 'Nowmoji', body: L.reacted(u.name, REACTS[r]), sound: 'default', data: { t: 'react', g: g.id } }]), signal: AbortSignal.timeout(10000) }).catch(() => {});
+        fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify([{ to: a.pushToken, title: g.members.length > 2 ? g.name : 'Moodpeek', body: L.reacted(u.name, REACTS[r]), sound: 'default', data: { t: 'react', g: g.id } }]), signal: AbortSignal.timeout(10000) }).catch(() => {});
       }
       return json(res, 200, syncOut(u));
     }
@@ -642,52 +642,52 @@ function storeConf() {
 }
 const pageLang = (req, q) => (q.get('lang') === 'ja' || (!q.get('lang') && /^ja\b/i.test(String(req.headers['accept-language'] || ''))) ? 'ja' : 'en');
 const CSS = `*{box-sizing:border-box}body{margin:0;font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:#2B2633;background:#FFF6EE}main{max-width:720px;margin:0 auto;padding:32px 20px 60px}h1{font-size:26px;line-height:1.3;margin:0 0 6px}h2{font-size:18px;margin:28px 0 6px}a{color:#E8604C}.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-bottom:24px}.logo img{width:40px;height:40px;border-radius:10px}.card{background:#fff;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 6px 24px rgba(232,96,76,.12)}.btn{display:inline-block;margin:8px 4px 0;padding:14px 22px;border-radius:999px;background:#2B2633;color:#fff;text-decoration:none;font-weight:800}.btn.sub{background:#F3ECE2;color:#2B2633}.code{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.12em;background:#FFF1E6;border-radius:12px;padding:8px 14px;display:inline-block;margin:10px 0}.small{font-size:13px;color:#8A8396}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:top}`;
-const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main><div class="logo"><img src="/icon.png" alt="">Nowmoji</div>${body}</main></body></html>`;
+const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main><div class="logo"><img src="/icon.png" alt="">Moodpeek</div>${body}</main></body></html>`;
 
 function invitePage(req, q, code) {
   const lang = pageLang(req, q);
   const g = Object.values(db.groups).find((x) => x.code === code);
   const conf = storeConf();
-  const store = conf.appStoreUrl || 'https://apps.apple.com/search?term=Nowmoji';
+  const store = conf.appStoreUrl || 'https://apps.apple.com/search?term=Moodpeek';
   const ja = lang === 'ja';
-  if (!g) return shell(lang, 'Nowmoji', `<div class="card"><h1>${ja ? 'この招待は使えません' : 'This invite is no longer valid'}</h1><p>${ja ? 'グループが無くなったか、招待コードが変わりました。招待した人にもう一度送ってもらってください。' : 'The group was removed or the code changed. Ask your friend to send a new invite.'}</p></div>`);
-  return shell(lang, 'Nowmoji', `<div class="card"><p>${ja ? 'Nowmoji で' : 'You’re invited to'}</p><h1>「${esc(g.name)}」${ja ? 'に招待されています' : ''}</h1><p class="small">${ja ? `いま ${g.members.length}人（最大${MAX_MEMBERS}人）` : `${g.members.length} of ${MAX_MEMBERS} people`}</p>
+  if (!g) return shell(lang, 'Moodpeek', `<div class="card"><h1>${ja ? 'この招待は使えません' : 'This invite is no longer valid'}</h1><p>${ja ? 'グループが無くなったか、招待コードが変わりました。招待した人にもう一度送ってもらってください。' : 'The group was removed or the code changed. Ask your friend to send a new invite.'}</p></div>`);
+  return shell(lang, 'Moodpeek', `<div class="card"><p>${ja ? 'Moodpeek で' : 'You’re invited to'}</p><h1>「${esc(g.name)}」${ja ? 'に招待されています' : ''}</h1><p class="small">${ja ? `いま ${g.members.length}人（最大${MAX_MEMBERS}人）` : `${g.members.length} of ${MAX_MEMBERS} people`}</p>
 <a class="btn" href="nowmoji://join/${esc(code)}">${ja ? 'アプリで参加する' : 'Join in the app'}</a><a class="btn sub" href="${esc(store)}">${ja ? 'アプリを入手する' : 'Get the app'}</a>
 <p class="small" style="margin-top:22px">${ja ? 'アプリを入れたあと、この画面に戻って「アプリで参加する」を押すか、アプリで下のコードを入力してください。' : 'After installing, come back and tap “Join in the app”, or enter this code in the app.'}</p><div class="code">${esc(code)}</div></div>`);
 }
 
 const TERMS = {
   ja: `<h1>利用規約</h1><p class="small">最終更新：2026年11月26日</p>
-<p>この利用規約は、Nowmoji 運営者（以下「運営者」）が提供するアプリ「Nowmoji」（以下「本アプリ」）の利用条件を定めるものです。本アプリを使った時点で、この規約に同意したものとします。</p>
+<p>この利用規約は、Moodpeek 運営者（以下「運営者」）が提供するアプリ「Moodpeek」（以下「本アプリ」）の利用条件を定めるものです。本アプリを使った時点で、この規約に同意したものとします。</p>
 <h2>1. 本アプリについて</h2><p>本アプリは、招待した親しい人同士で、いまの気分（顔文字・イラスト・落書き・画像・ひとこと）を共有するためのものです。投稿は同じグループのメンバーにだけ表示されます。</p>
 <h2>2. 投稿の責任</h2><p>投稿した内容の責任は、投稿した人にあります。他人の権利（著作権・肖像権・プライバシーなど）を侵害するもの、法令に反するもの、暴力的・性的・差別的なもの、嫌がらせやいじめにあたるもの、なりすまし、迷惑行為となるものは投稿できません。</p>
 <h2>3. 通報とブロック</h2><p>不適切な投稿や利用者は、アプリの中から通報・ブロックできます。運営者は通報を受けた内容を確認し、24時間以内を目安に、投稿の削除や利用者の利用停止など必要な対応を行います。対応の結果を個別にお知らせしないことがあります。</p>
 <h2>4. 利用停止</h2><p>この規約に反する利用があった場合、運営者は予告なく投稿を削除し、利用を停止できます。</p>
-<h2>5. 有料プラン（Nowmoji Plus）</h2><p>Nowmoji Plus は App Store の自動更新サブスクリプションです。料金はアプリ内に表示します。期間の終わる24時間前までに解約しない限り自動で更新されます。解約は iPhone の「設定」→ 自分の名前 →「サブスクリプション」からできます。無料体験がある場合、体験期間中に解約しなければ有料期間に移ります。返金は Apple の規定に従います。</p>
+<h2>5. 有料プラン（Moodpeek Plus）</h2><p>Moodpeek Plus は App Store の自動更新サブスクリプションです。料金はアプリ内に表示します。期間の終わる24時間前までに解約しない限り自動で更新されます。解約は iPhone の「設定」→ 自分の名前 →「サブスクリプション」からできます。無料体験がある場合、体験期間中に解約しなければ有料期間に移ります。返金は Apple の規定に従います。</p>
 <h2>6. 免責</h2><p>運営者は、本アプリを提供し続けること、届くまでの時間、データが失われないことを保証しません。本アプリの利用によって生じた損害について、運営者に故意または重大な過失がある場合を除き、責任を負いません。</p>
 <h2>7. 変更</h2><p>運営者は、必要に応じてこの規約を変更できます。変更後に本アプリを使った場合、変更に同意したものとします。</p>
 <h2>8. お問い合わせ</h2><p><a href="/support?lang=ja">お問い合わせフォーム</a></p>`,
   en: `<h1>Terms of Use</h1><p class="small">Last updated: November 26, 2026</p>
-<p>These terms govern your use of the Nowmoji app (the “App”) provided by the Nowmoji operator (the “Operator”). By using the App you agree to these terms.</p>
+<p>These terms govern your use of the Moodpeek app (the “App”) provided by the Moodpeek operator (the “Operator”). By using the App you agree to these terms.</p>
 <h2>1. The App</h2><p>The App lets invited close friends share how they feel right now (kaomoji, illustrations, doodles, pictures and a short note). Posts are shown only to members of the same group.</p>
 <h2>2. Your posts</h2><p>You are responsible for what you post. You may not post anything that infringes others’ rights (copyright, likeness, privacy, etc.), breaks the law, is violent, sexual or discriminatory, harasses or bullies others, impersonates someone, or is spam. There is no tolerance for objectionable content or abusive users.</p>
 <h2>3. Reporting and blocking</h2><p>You can report or block any post or user from within the App. The Operator reviews reports and, typically within 24 hours, removes offending content and suspends users as needed.</p>
 <h2>4. Suspension</h2><p>If you break these terms, the Operator may remove your posts and suspend your use without notice.</p>
-<h2>5. Nowmoji Plus</h2><p>Nowmoji Plus is an auto-renewing App Store subscription. Prices are shown in the App. It renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in Settings → your name → Subscriptions. If a free trial is offered, it converts to a paid subscription unless cancelled during the trial. Refunds follow Apple’s policies. Apple’s standard EULA also applies: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</p>
+<h2>5. Moodpeek Plus</h2><p>Moodpeek Plus is an auto-renewing App Store subscription. Prices are shown in the App. It renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in Settings → your name → Subscriptions. If a free trial is offered, it converts to a paid subscription unless cancelled during the trial. Refunds follow Apple’s policies. Apple’s standard EULA also applies: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</p>
 <h2>6. Disclaimer</h2><p>The Operator does not guarantee uninterrupted service, delivery times or that data will never be lost, and is not liable for damages arising from use of the App except in cases of intent or gross negligence.</p>
 <h2>7. Changes</h2><p>The Operator may update these terms. Continued use after an update means you accept it.</p>
 <h2>8. Contact</h2><p><a href="/support?lang=en">Contact form</a></p>`,
 };
 const PRIVACY = {
   ja: `<h1>プライバシーポリシー</h1><p class="small">最終更新：2026年11月26日</p>
-<p>Nowmoji（以下「本アプリ」）は、必要最小限の情報だけを扱います。</p>
+<p>Moodpeek（以下「本アプリ」）は、必要最小限の情報だけを扱います。</p>
 <h2>扱う情報</h2><p>・あなたが決めた表示名、表示色、言語<br>・あなたが投稿した気分・ひとこと・落書き・画像と、その日時<br>・参加しているグループ、ブロックした相手、通報の内容<br>・通知を送るための端末の通知用トークン</p><p>電話番号、メールアドレス、連絡先、位置情報、広告ID は集めません。アカウントは端末ごとの匿名のものです。</p>
 <h2>使い道</h2><p>グループのメンバーに投稿を届けること、通知を送ること、通報への対応と不正利用の防止のためだけに使います。広告や第三者への販売には使いません。</p>
 <h2>外部サービス</h2><p>通知の送信に Expo（Expo Push Service）と Apple（APNs）を、データの保管にお借りしているサーバー（ConoHa）を使います。購入の処理は Apple が行い、本アプリは支払い情報を受け取りません。</p>
 <h2>保存期間と削除</h2><p>投稿は最長400日で自動的に消えます。アプリの「設定」→「データを削除」から、あなたのアカウントと投稿・画像をいつでもすべて削除できます。</p>
 <h2>お問い合わせ</h2><p><a href="/support?lang=ja">お問い合わせフォーム</a></p>`,
   en: `<h1>Privacy Policy</h1><p class="small">Last updated: November 26, 2026</p>
-<p>Nowmoji (the “App”) handles only the minimum information it needs.</p>
+<p>Moodpeek (the “App”) handles only the minimum information it needs.</p>
 <h2>What we handle</h2><p>• The display name, color and language you choose<br>• The moods, notes, doodles and pictures you post, and when<br>• The groups you are in, people you block, and reports you send<br>• Your device’s push notification token</p><p>We do not collect phone numbers, email addresses, contacts, location or advertising IDs. Accounts are anonymous and tied to your device.</p>
 <h2>How we use it</h2><p>Only to deliver your posts to your group, send notifications, handle reports and prevent abuse. Never for advertising, and never sold to third parties.</p>
 <h2>Services we use</h2><p>Expo (Expo Push Service) and Apple (APNs) to send notifications, and a rented server (ConoHa) to store data. Purchases are processed by Apple; the App never receives payment details.</p>
@@ -703,7 +703,7 @@ function isAdmin(req) {
   return Number(exp) > now() && sig === sign('admin.' + exp);
 }
 function adminLogin(msg, first) {
-  return shell('ja', '管理', `<h1>Nowmoji 管理</h1><p>${esc(msg)}</p><form method="post" action="/admin/login"><input type="password" name="pw" minlength="10" required autocomplete="${first ? 'new-password' : 'current-password'}" style="font-size:16px;padding:10px;border-radius:10px;border:1px solid #ddd"> <button class="btn">${first ? '決める' : 'ログイン'}</button></form>`);
+  return shell('ja', '管理', `<h1>Moodpeek 管理</h1><p>${esc(msg)}</p><form method="post" action="/admin/login"><input type="password" name="pw" minlength="10" required autocomplete="${first ? 'new-password' : 'current-password'}" style="font-size:16px;padding:10px;border-radius:10px;border:1px solid #ddd"> <button class="btn">${first ? '決める' : 'ログイン'}</button></form>`);
 }
 function adminPage() {
   const rows = db.reports.slice().reverse().slice(0, 200).map((r) => {
@@ -759,7 +759,7 @@ const server = http.createServer(async (req, res) => {
     if ((p === '/' || p === '/support') && req.method !== 'POST') {
       const lang = pageLang(req, url.searchParams);
       const ja = lang === 'ja';
-      return html(res, 200, shell(lang, 'Nowmoji', `<h1>${ja ? '親しい人のロック画面に、いまの気分を。' : 'Your mood, on your close friends’ lock screens.'}</h1><p>${ja ? '顔文字やイラストで、いまの気分を親しい人だけに届けるアプリです。届いた気分は相手のロック画面やホーム画面のウィジェットに表示されます。' : 'Share how you feel right now with kaomoji and cute illustrations, only with the people you invite. It shows up on their lock screen and home screen widgets.'}</p><h2>${ja ? 'お問い合わせ' : 'Contact'}</h2>${url.searchParams.get('sent') ? `<p><b>${ja ? '送信しました。ありがとうございます。' : 'Sent. Thank you!'}</b></p>` : ''}<form method="post" action="/support?lang=${lang}"><p><textarea name="msg" required maxlength="2000" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid #e3d9cd" placeholder="${ja ? '内容（返信が必要な場合は連絡先も書いてください）' : 'Your message (include a way to reach you if you need a reply)'}"></textarea></p><button class="btn">${ja ? '送信する' : 'Send'}</button></form><p><a href="/terms?lang=${lang}">${ja ? '利用規約' : 'Terms of Use'}</a> ・ <a href="/privacy?lang=${lang}">${ja ? 'プライバシーポリシー' : 'Privacy Policy'}</a></p>`));
+      return html(res, 200, shell(lang, 'Moodpeek', `<h1>${ja ? '親しい人のロック画面に、いまの気分を。' : 'Your mood, on your close friends’ lock screens.'}</h1><p>${ja ? '顔文字やイラストで、いまの気分を親しい人だけに届けるアプリです。届いた気分は相手のロック画面やホーム画面のウィジェットに表示されます。' : 'Share how you feel right now with kaomoji and cute illustrations, only with the people you invite. It shows up on their lock screen and home screen widgets.'}</p><h2>${ja ? 'お問い合わせ' : 'Contact'}</h2>${url.searchParams.get('sent') ? `<p><b>${ja ? '送信しました。ありがとうございます。' : 'Sent. Thank you!'}</b></p>` : ''}<form method="post" action="/support?lang=${lang}"><p><textarea name="msg" required maxlength="2000" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid #e3d9cd" placeholder="${ja ? '内容（返信が必要な場合は連絡先も書いてください）' : 'Your message (include a way to reach you if you need a reply)'}"></textarea></p><button class="btn">${ja ? '送信する' : 'Send'}</button></form><p><a href="/terms?lang=${lang}">${ja ? '利用規約' : 'Terms of Use'}</a> ・ <a href="/privacy?lang=${lang}">${ja ? 'プライバシーポリシー' : 'Privacy Policy'}</a></p>`));
     }
     if (p === '/support' && req.method === 'POST') {
       if (limited('sup:' + ip, 10, 3600e3)) return json(res, 429, { error: 'slow_down' });
