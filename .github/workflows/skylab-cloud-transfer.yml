@@ -1,0 +1,64 @@
+name: skylab-cloud-transfer
+# 実験（H-C3）：検証地域の外（欧州大陸・米国本土）で、晴れ間の確率の表はどれを使うべきか
+# 1) 地域ごとに雲の行を書き出す 2) 既知の 4 地域の表を新しい地域に当てて比べ results/cloud_transfer に保存
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: 'uk,nordic_arctic,arctic_na,japan,europe,us から選ぶ', default: 'uk,nordic_arctic,arctic_na,japan,europe,us'}
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {name: uk,            ck: skylab-cache-v1,          nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
+          - {name: nordic_arctic, ck: skylab-cache-nordicarc,   nets: 'FI__ASOS,NO__ASOS,SE__ASOS', st: 'EFIV,EFKT,EFRO,ESNQ,ENTC'}
+          - {name: arctic_na,     ck: skylab-cache-arcticna,    nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
+          - {name: japan,         ck: skylab-cache-japan,       nets: JP__ASOS, st: 'RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK'}
+          - {name: europe,        ck: skylab-cache-europe,      nets: 'FR__ASOS,DE__ASOS,ES__ASOS,IT__ASOS,NL__ASOS,PL__ASOS', st: 'LFPG,LFLL,LFML,LFBO,EDDF,EDDM,EDDH,EDDB,LEMD,LEBL,LIMC,LIRF,EHAM,EPWA'}
+          - {name: us,            ck: skylab-cache-us,          nets: 'WA_ASOS,CA_ASOS,AZ_ASOS,CO_ASOS,TX_ASOS,IL_ASOS,GA_ASOS,FL_ASOS,NY_ASOS,MA_ASOS,MN_ASOS', st: 'SEA,SFO,LAX,PHX,DEN,DFW,ORD,ATL,MIA,JFK,BOS,MSP,KSEA,KSFO,KLAX,KPHX,KDEN,KDFW,KORD,KATL,KMIA,KJFK,KBOS,KMSP'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && MODE=dump OUT=out REGION=${{ matrix.name }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'ctr-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 14}
+  pool:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'ctr-*'}
+      - name: pool
+        run: cd skylab-train && DUMPS=dumps OUT=out python experiment_cloud_transfer.py 2>&1 | tee pool_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/cloud_transfer; mkdir -p $d
+          cp skylab-train/out/cloud_transfer.json skylab-train/out/cloud_transfer_tables.json $d/ 2>/dev/null || true
+          tail -200 skylab-train/pool_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/cloud_transfer && git commit -m "SkyLab cloud transfer experiment (H-C3)" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
