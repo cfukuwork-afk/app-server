@@ -36,6 +36,7 @@ if MODE == 'dump':
     with gzip.open(os.path.join(OUT, f'crow_{region}.json.gz'), 'wt') as f:
         json.dump({'region': region, 'models': APP_MODELS, 'coords': {st: G['coords'][st][:2] for st in G['STATIONS']}, 'split': G['SPLIT'], 'start': G['START'], 'end': G['END'], 'rows': rows}, f)
     G['say']('dumped', region, len(rows))
+    G['say']('rawfix（CAVOK などを原文から判定した行）', G.get('RAWFIX'))
     sys.exit(0)
 
 import numpy as np

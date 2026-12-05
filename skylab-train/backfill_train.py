@@ -56,12 +56,30 @@ for nw in NETWORKS:
 STATIONS = [s for s in STATIONS if s in coords]
 say('stations', STATIONS)
 
+# OBS_RAW=1（既定）：METAR の原文も取り、skyc が空の行（CAVOK・NSC・NCD・SKC・CLR）を原文から判定する。0 で 2026-12-04 までの動き
+OBS_RAW = os.environ.get('OBS_RAW', '1') == '1'
+RAWFIX = {}
+_RM = None
+def raw_clearish(m):
+    """METAR 原文から晴れ間の有無。判定できなければ None"""
+    global _RM
+    import re
+    if _RM is None:
+        _RM = (re.compile(r'\b(BKN|OVC)(\d{3}|///)'), re.compile(r'\bVV(\d{3}|///)'), re.compile(r'\b(FEW|SCT)(\d{3}|///)'), re.compile(r'\b(CAVOK|NSC|NCD|SKC|CLR)\b'))
+    body = m.split(' RMK')[0].split(' TEMPO')[0].split(' BECMG')[0]
+    if _RM[0].search(body) or _RM[1].search(body):
+        return 0
+    if _RM[2].search(body) or _RM[3].search(body):
+        return 1
+    return None
+
 def obs(st):
     d0, d1 = datetime.fromisoformat(START), datetime.fromisoformat(END) + timedelta(days=1)
-    q = urllib.parse.urlencode([('station', st), ('data', 'tmpf'), ('data', 'sknt'), ('data', 'skyc1'), ('data', 'skyc2'), ('data', 'skyc3'), ('data', 'skyc4'), ('tz', 'Etc/UTC'), ('format', 'onlycomma'),
+    raw = [('data', 'metar')] if OBS_RAW else []
+    q = urllib.parse.urlencode([('station', st), ('data', 'tmpf'), ('data', 'sknt'), ('data', 'skyc1'), ('data', 'skyc2'), ('data', 'skyc3'), ('data', 'skyc4')] + raw + [('tz', 'Etc/UTC'), ('format', 'onlycomma'),
         ('latlon', 'no'), ('missing', 'empty'), ('trace', 'empty'), ('report_type', '3'), ('report_type', '4'),
         ('year1', d0.year), ('month1', d0.month), ('day1', d0.day), ('year2', d1.year), ('month2', d1.month), ('day2', d1.day)])
-    txt = cached(f'obsc_{st}_{END}.csv', 'https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?' + q).decode()
+    txt = cached(f'{"obsm" if OBS_RAW else "obsc"}_{st}_{END}.csv', 'https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?' + q).decode()
     best = {}  # 正時 → (時刻差分, 値)  正時の ±15 分以内で最も近い報告
     for r in csv.DictReader(io.StringIO(txt)):
         try:
@@ -80,6 +98,10 @@ def obs(st):
         sk = [r.get(f'skyc{i}') or '' for i in range(1, 5)]
         if any(sk):  # 雲の報告がある行だけ。BKN/OVC/VV（空の 5/8 以上）が一つもなければ「晴れ間あり」
             v['clearish'] = 0 if any(x.strip() in ('BKN', 'OVC', 'VV') for x in sk) else 1
+        elif OBS_RAW:  # 2026-12-05 修正：CAVOK・NSC などは IEM の skyc が空になり、晴れの報告が落ちていた（欧州で約半数）
+            c = raw_clearish(r.get('metar') or '')
+            if c is not None:
+                v['clearish'] = c; RAWFIX[st] = RAWFIX.get(st, 0) + 1
         if v and (h not in best or dm < best[h][0]):
             best[h] = (dm, v)
     return {h: v for h, (dm, v) in best.items()}
