@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       regions: {description: 'uk,nordic_arctic,arctic_na,japan,europe,us から選ぶ', default: 'uk,nordic_arctic,arctic_na,japan,europe,us'}
+      newregions: {description: '比べる（表を作る）地域。既知の地域も入れると、いまアプリにある表（deployed）とも比べる', default: 'europe,us'}
+      tag: {description: '結果の保存先 results/cloud_transfer<tag>', default: ''}
 permissions:
   contents: write
 jobs:
@@ -53,12 +55,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: skylab-train/dumps, pattern: 'ctr-*'}
       - name: pool
-        run: cd skylab-train && DUMPS=dumps OUT=out python experiment_cloud_transfer.py 2>&1 | tee pool_log.txt
+        run: cd skylab-train && NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_transfer.py 2>&1 | tee pool_log.txt
       - name: save
         if: always()
         run: |
-          d=skylab-train/results/cloud_transfer; mkdir -p $d
+          d=skylab-train/results/cloud_transfer${{ inputs.tag }}; mkdir -p $d
           cp skylab-train/out/cloud_transfer.json skylab-train/out/cloud_transfer_tables.json $d/ 2>/dev/null || true
           tail -200 skylab-train/pool_log.txt > $d/log.txt || true
           git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
-          git add skylab-train/results/cloud_transfer && git commit -m "SkyLab cloud transfer experiment (H-C3)" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
+          git add skylab-train/results/ && git commit -m "SkyLab cloud transfer experiment (H-C3)" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true

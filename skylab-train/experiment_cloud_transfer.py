@@ -91,6 +91,21 @@ def cur_predict(X, L):
     return apply_tab(ps, np.clip(np.nanmean(X, 1), 0, 100))
 
 
+DEP = (cur.get('regional') or {}).get('regions', {})
+
+
+def deployed_predict(g, X, L):
+    """いまアプリに入っている地域の表（calibration.json の regional）をそのまま当てる。なければ None"""
+    t = DEP.get(g, {}).get('by_lead', {}).get(str(L))
+    if not t:
+        return None
+    P = np.full(X.shape, np.nan)
+    for j, m in enumerate(APP_MODELS):
+        ok = ~np.isnan(X[:, j])
+        P[ok, j] = apply_tab(np.array(t['models'][m]), np.clip(X[ok, j], 0, 100))
+    return np.interp(np.nanmean(P, 1), t['recal']['x'], t['recal']['y'])
+
+
 def corp(p, y):
     pc = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(p, y).predict(p)
     bs = np.mean((p - y) ** 2); bsc = np.mean((pc - y) ** 2); unc = np.mean((y.mean() - y) ** 2)
@@ -143,6 +158,9 @@ for L in leads:
             if k.sum() > 1000:
                 loso[stte == s] = B(tr[g][0][k], tr[g][1][k]).predict(Xte[stte == s])
         P['B_loso'] = loso
+        dp = deployed_predict(g, Xte, L)
+        if dp is not None:
+            P['deployed'] = dp
         trm = np.array([datetime.fromordinal(int(x)).month for x in a['day'][~te]]); tem = np.array([datetime.fromordinal(int(x)).month for x in day])
         g0 = tr[g][1].mean(); clim = {}
         for s, mo, yy in zip(trst, trm, tr[g][1]):
@@ -162,10 +180,12 @@ for L in leads:
         for k in ('B_region', 'B_loso'):
             ok = ~np.isnan(P[k]); se = (P[k][ok] - yte[ok]) ** 2
             r['methods'][k]['ci95_vs_B_pool4'] = boot_ci(se, sep[ok], day[ok])
+            if 'deployed' in P:
+                r['methods'][k]['ci95_vs_deployed'] = boot_ci(se, (P['deployed'][ok] - yte[ok]) ** 2, day[ok])
         for s in np.unique(stte):
             m = (stte == s) & ~np.isnan(P['B_loso'])
             if m.sum() > 200:
-                r['stations'][s] = {'n': int(m.sum()), **{k: round(float(((P[k][m] - yte[m]) ** 2).mean()), 4) for k in ('cur', 'B_pool4', 'B_loso', 'B_region', 'climatology')},
+                r['stations'][s] = {'n': int(m.sum()), **{k: round(float(((P[k][m] - yte[m]) ** 2).mean()), 4) for k in ('cur', 'B_pool4', 'B_loso', 'B_region', 'climatology', 'deployed') if k in P},
                                     'ci95_loso_vs_cur': boot_ci((P['B_loso'][m] - yte[m]) ** 2, (P['cur'][m] - yte[m]) ** 2, day[m])}
         res[g] = r
         print('lead', L, g, json.dumps({k: (v['brier'], v.get('ci95_vs_cur')) for k, v in r['methods'].items()}))
