@@ -46,6 +46,8 @@ module.exports = function mail({ DATA, send, readJson, limited }) {
   async function deliver(tok, raw) {
     const m = parseMessage(raw);
     const item = { id: crypto.randomBytes(6).toString('hex'), at: Date.now(), from: m.from.slice(0, 200), subject: m.subject.slice(0, 300), text: m.text.slice(0, MAX_TEXT) };
+    if (m.pdfs && m.pdfs.length) item.pdf = m.pdfs;
+    if (m.schema) item.schema = m.schema;
     // Gmail の自動転送の確認メールは、確認用のリンクだけ取り出して渡す
     const conf = /forwarding-noreply@google\.com/i.test(m.from) ? (m.text.match(/https:\/\/mail(?:-settings)?\.google\.com\/mail\/[^\s<>"]+/) || [])[0] : undefined;
     if (conf) item.confirm = conf;
@@ -308,13 +310,14 @@ function partText(buf, depth = 0) {
   const type = ct.split(';')[0].trim().toLowerCase();
   if (type.startsWith('multipart/') && depth < 6) {
     const b = param(ct, 'boundary');
-    if (!b) return { plain: '', html: '' };
+    if (!b) return { plain: '', html: '', pdfs: [] };
     const parts = body.toString('latin1').split('--' + b);
-    const res = { plain: '', html: '' };
+    const res = { plain: '', html: '', pdfs: [] };
     for (const p of parts.slice(1)) {
       if (p.startsWith('--')) break;
       const sub = partText(Buffer.from(p.replace(/^\r?\n/, ''), 'latin1'), depth + 1);
       // alternative は最初に見つかったものを使い、mixed（転送など）は足していく
+      res.pdfs.push(...(sub.pdfs || []));
       if (type === 'multipart/alternative') {
         res.plain ||= sub.plain;
         res.html ||= sub.html;
@@ -327,14 +330,20 @@ function partText(buf, depth = 0) {
   }
   if (type === 'message/rfc822' && depth < 6) {
     const inner = parseMessage(body, depth + 1);
-    return { plain: `${inner.subject ? 'Subject: ' + inner.subject + '\n' : ''}${inner.text}`, html: '' };
+    return { plain: `${inner.subject ? 'Subject: ' + inner.subject + '\n' : ''}${inner.text}`, html: '', pdfs: inner.pdfs || [] };
   }
   const disp = (h['content-disposition'] || '').toLowerCase();
-  if (disp.startsWith('attachment') || !(type === 'text/plain' || type === 'text/html')) return { plain: '', html: '' };
   const enc = (h['content-transfer-encoding'] || '').toLowerCase();
+  // PDF の添付（e チケット・予約確認書）は取っておき、アプリの中で文字を読む
+  const fname = words(param(h['content-disposition'] || '', 'filename') || param(ct, 'name') || '');
+  if (type === 'application/pdf' || (/octet-stream/.test(type) && /\.pdf$/i.test(fname))) {
+    const data = enc === 'base64' ? body.toString('latin1').replace(/\s+/g, '') : body.toString('base64');
+    return { plain: '', html: '', pdfs: data.length <= 4 * 1024 * 1024 ? [{ name: (fname || 'ticket.pdf').slice(0, 80), data }] : [] };
+  }
+  if (disp.startsWith('attachment') || !(type === 'text/plain' || type === 'text/html')) return { plain: '', html: '', pdfs: [] };
   const bytes = enc === 'base64' ? Buffer.from(body.toString('latin1').replace(/\s+/g, ''), 'base64') : enc === 'quoted-printable' ? qp(body.toString('latin1')) : body;
   const txt = decodeBytes(bytes, param(ct, 'charset'));
-  return type === 'text/html' ? { plain: '', html: txt } : { plain: txt, html: '' };
+  return type === 'text/html' ? { plain: '', html: txt, pdfs: [] } : { plain: txt, html: '', pdfs: [] };
 }
 function parseMessage(raw, depth = 0) {
   const { head } = splitHead(raw);
@@ -342,8 +351,85 @@ function parseMessage(raw, depth = 0) {
   const t = partText(raw, depth);
   // HTMLの方が予約の表をきちんと持っていることが多いので、両方あれば長い方
   const fromHtml = t.html ? htmlText(t.html) : '';
+  // 予約メールに埋め込まれた機械向けの予約データ（schema.org の JSON-LD）。あれば本文の最後に付けて、アプリで正確に読む
+  const ld = t.html ? ldJson(t.html) : '';
   const plain = t.plain.replace(/\r\n/g, '\n').trim();
   const text = fromHtml.length > plain.length * 1.2 ? fromHtml : plain || fromHtml;
-  return { from: words(h['from']), subject: words(h['subject']), date: h['date'] || '', text };
+  return { from: words(h['from']), subject: words(h['subject']), date: h['date'] || '', text, schema: ld, pdfs: (t.pdfs || []).slice(0, 3) };
+}
+function ldJson(html) {
+  const out = [];
+  for (const m of html.matchAll(/<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const raw = m[1].replace(/&quot;/g, '"').trim();
+      let j;
+      try {
+        j = JSON.parse(raw);
+      } catch {
+        // よくある壊れ方を直す：最後の余分な「,」、配列の中で「}{」と続く、改行がそのまま
+        j = JSON.parse(raw.replace(/,\s*([}\]])/g, '$1').replace(/}\s*{/g, '},{').replace(/[\r\n\t]+/g, ' '));
+      }
+      (Array.isArray(j) ? j : [j]).forEach((x) => x && /Reservation$/.test(String(x['@type'] || '')) && out.push(x));
+    } catch {}
+  }
+  if (!out.length) for (const x of microdata(html)) if (/Reservation$/.test(String(x['@type'] || ''))) out.push(x);
+  return out.length ? JSON.stringify(out).slice(0, 20000) : '';
+}
+// 古い形の埋め込みデータ（itemscope / itemprop）を JSON-LD と同じ形にする。DOM を使わない簡単な読み方
+function microdata(html) {
+  const VOID = /^(meta|link|img|br|hr|input|source|area|base|col|wbr|time)$/i;
+  const attr = (tag, name) => {
+    const m = tag.match(new RegExp('\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i'));
+    return m ? m[1] ?? m[2] ?? m[3] : undefined;
+  };
+  const has = (tag, name) => new RegExp('\\s' + name + '(?=[\\s=>/])', 'i').test(tag);
+  const ent = (x) => x.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/\s+/g, ' ').trim();
+  const top = [];
+  const stack = []; // { tag, item?, prop?, text, owner }
+  const re = /<(\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g;
+  let m;
+  const cur = () => { for (let i = stack.length - 1; i >= 0; i--) if (stack[i].item) return stack[i].item; return null; };
+  const put = (item, prop, val) => {
+    if (!item || !prop) return;
+    for (const p of prop.split(/\s+/)) {
+      if (item[p] === undefined) item[p] = val;
+      else item[p] = [].concat(item[p], val);
+    }
+  };
+  while ((m = re.exec(html))) {
+    if (m[4] != null) { for (const fr of stack) if (fr.collect) fr.text += m[4]; continue; }
+    const close = m[1] === '/', name = m[2].toLowerCase(), tag = m[3] || '';
+    if (close) {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i].tag !== name) continue;
+        const fr = stack.splice(i)[0];
+        if (fr.item) { if (fr.prop) put(fr.owner, fr.prop, fr.item); else if (!fr.owner) top.push(fr.item); }
+        else if (fr.collect && fr.prop) put(fr.owner, fr.prop, ent(fr.text));
+        break;
+      }
+      continue;
+    }
+    const prop = attr(tag, 'itemprop');
+    const owner = cur();
+    if (has(tag, 'itemscope')) {
+      const type = (attr(tag, 'itemtype') || '').split('/').pop();
+      const item = { '@type': type };
+      if (VOID.test(name) || /\/\s*$/.test(tag)) { if (prop) put(owner, prop, item); else top.push(item); continue; }
+      stack.push({ tag: name, item, prop, owner });
+      continue;
+    }
+    if (prop) {
+      const v = attr(tag, 'content') ?? attr(tag, 'datetime') ?? (name === 'a' || name === 'link' ? attr(tag, 'href') : undefined) ?? (name === 'img' ? attr(tag, 'src') : undefined);
+      if (v != null) { put(owner, prop, ent(v)); if (!VOID.test(name) && !/\/\s*$/.test(tag)) stack.push({ tag: name }); continue; }
+      if (VOID.test(name)) continue;
+      stack.push({ tag: name, prop, owner, collect: true, text: '' });
+      continue;
+    }
+    if (!VOID.test(name) && !/\/\s*$/.test(tag)) stack.push({ tag: name });
+  }
+  while (stack.length) { const fr = stack.pop(); if (fr.item && !fr.prop && !fr.owner) top.push(fr.item); }
+  return top;
 }
 module.exports.parseMessage = parseMessage;
+module.exports.htmlText = htmlText;
+module.exports.ldJson = ldJson;
