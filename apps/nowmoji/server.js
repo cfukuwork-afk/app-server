@@ -679,17 +679,19 @@ const TERMS = {
 <h2>8. Contact</h2><p><a href="/support?lang=en">Contact form</a></p>`,
 };
 const PRIVACY = {
-  ja: `<h1>プライバシーポリシー</h1><p class="small">最終更新：2026年11月26日</p>
+  ja: `<h1>プライバシーポリシー</h1><p class="small">最終更新：2026年12月6日</p>
 <p>Moodpeek（以下「本アプリ」）は、必要最小限の情報だけを扱います。</p>
 <h2>扱う情報</h2><p>・あなたが決めた表示名、表示色、言語<br>・あなたが投稿した気分・ひとこと・落書き・画像と、その日時<br>・参加しているグループ、ブロックした相手、通報の内容<br>・通知を送るための端末の通知用トークン</p><p>電話番号、メールアドレス、連絡先、位置情報、広告ID は集めません。アカウントは端末ごとの匿名のものです。</p>
-<h2>使い道</h2><p>グループのメンバーに投稿を届けること、通知を送ること、通報への対応と不正利用の防止のためだけに使います。広告や第三者への販売には使いません。</p>
+<h2>使い道</h2><p>グループのメンバーに投稿を届けること、通知を送ること、通報への対応と不正利用の防止のためだけに使います。投稿の内容を広告に使ったり、第三者に販売したりしません。</p>
+<h2>広告と利用状況の記録</h2><p>無料版では、アプリの画面の下に Google AdMob の広告を表示します（Moodpeek Plus・ロック画面・ウィジェットには表示しません）。広告は個人に合わせない設定で配信し、Google は広告の配信・不正防止・効果測定のために端末の情報（IPアドレス・端末の種類など）を扱います。EU・英国などでは同意の画面を表示します。<br>また、アプリの改善のため、1日1回、端末内で作るランダムなID・インストール日・有料プランの利用の有無・アプリのバージョン・言語だけを送ります。位置・氏名・広告IDは含まず、IPアドレスは保存しません。</p>
 <h2>外部サービス</h2><p>通知の送信に Expo（Expo Push Service）と Apple（APNs）を、データの保管にお借りしているサーバー（ConoHa）を使います。購入の処理は Apple が行い、本アプリは支払い情報を受け取りません。</p>
 <h2>保存期間と削除</h2><p>投稿は最長400日で自動的に消えます。アプリの「設定」→「データを削除」から、あなたのアカウントと投稿・画像をいつでもすべて削除できます。</p>
 <h2>お問い合わせ</h2><p><a href="/support?lang=ja">お問い合わせフォーム</a></p>`,
-  en: `<h1>Privacy Policy</h1><p class="small">Last updated: November 26, 2026</p>
+  en: `<h1>Privacy Policy</h1><p class="small">Last updated: December 6, 2026</p>
 <p>Moodpeek (the “App”) handles only the minimum information it needs.</p>
 <h2>What we handle</h2><p>• The display name, color and language you choose<br>• The moods, notes, doodles and pictures you post, and when<br>• The groups you are in, people you block, and reports you send<br>• Your device’s push notification token</p><p>We do not collect phone numbers, email addresses, contacts, location or advertising IDs. Accounts are anonymous and tied to your device.</p>
-<h2>How we use it</h2><p>Only to deliver your posts to your group, send notifications, handle reports and prevent abuse. Never for advertising, and never sold to third parties.</p>
+<h2>How we use it</h2><p>Only to deliver your posts to your group, send notifications, handle reports and prevent abuse. Your posts are never used for advertising or sold to third parties.</p>
+<h2>Ads and usage records</h2><p>The free version shows Google AdMob banner ads at the bottom of app screens (never with Moodpeek Plus, on the lock screen or in widgets). Ads are non-personalized; Google processes device information such as IP address to serve ads, prevent fraud and measure performance. Users in the EU/UK see a consent form.<br>To improve the app, it sends once a day only a random in-app ID, the install date, whether you have a paid plan, the app version and language. No location, name or advertising ID is included, and IP addresses are not stored.</p>
 <h2>Services we use</h2><p>Expo (Expo Push Service) and Apple (APNs) to send notifications, and a rented server (ConoHa) to store data. Purchases are processed by Apple; the App never receives payment details.</p>
 <h2>Retention and deletion</h2><p>Posts are deleted automatically after at most 400 days. You can delete your account and all your posts and pictures at any time from Settings → Delete my data in the App.</p>
 <h2>Contact</h2><p><a href="/support?lang=en">Contact form</a></p>`,

@@ -522,7 +522,8 @@ async function webDel(req, res, code, url) {
 /* ---------- 受付 ---------- */
 const tfPush = require('./push')({ DATA, tripFile, loadDoc, withLock, writeAtomic, settleTrip, ratesFor, fmt });
 const wbb = require('./wbb')({ DATA, send, readBody, limited });
-const stats = require('./stats')({ DATA });
+const usage = require('./usage')({ DATA });
+const stats = require('./stats')({ DATA, extra: () => usage.html() });
 const pub = require('./public-trips')({ DATA, send, readJson, limited, APP_STORE, PORT });
 const mail = require('./mail')({ DATA, send, readJson, limited });
 
@@ -580,6 +581,7 @@ const server = http.createServer(async (req, res) => {
     stats.hit(req, p, ip);
     if (await mail.route(req, res, p, ip)) return;
     if (await stats.route(req, res, p, ip, limited)) return;
+    if (await usage.route(req, res, p, ip, limited)) return;
     // 検索エンジン向け（Search Console の所有確認・robots.txt）
     if (req.method === 'GET' && p === '/google0c47f106904d3106.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });

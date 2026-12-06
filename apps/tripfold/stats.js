@@ -13,7 +13,7 @@ const PAGE = /^\/($|t($|\/[0-9a-z]+$)|press\/[0-9a-z]+$|guides($|\/[a-z0-9-]+$)|
 // 予約リンクのクリック（どのサイトへ・どのしおりから）。ここにない名前は数えない
 const BRANDS = ['klook', 'kkday', 'gyg', 'airalo', 'rakuten', 'booking'];
 
-module.exports = function makeStats({ DATA }) {
+module.exports = function makeStats({ DATA, extra }) {
   const DIR = path.join(DATA, 'stats');
   fs.mkdirSync(DIR, { recursive: true });
   const PASS = path.join(DIR, 'pass.json');
@@ -132,7 +132,7 @@ module.exports = function makeStats({ DATA }) {
 <h2>予約リンクのクリック（合計 ${ctotal}）</h2><table>${top(clicks, 10) || '<tr><td>まだありません</td></tr>'}</table>
 <h2>クリックが多いしおり</h2><table>${top(clickFrom, 15) || '<tr><td>まだありません</td></tr>'}</table>
 <h2>どこから来たか</h2><table>${top(refs, 20) || '<tr><td>まだありません</td></tr>'}</table>
-<p style="color:#888;font-size:12px">ボット・検索エンジンの巡回は除いています。訪問者数は同じ日の同じ端末を1人として数えています。</p>`));
+<p style="color:#888;font-size:12px">ボット・検索エンジンの巡回は除いています。訪問者数は同じ日の同じ端末を1人として数えています。</p>${extra ? extra() : ''}`));
   }
 
   async function route(req, res, p, ip, limited) {
