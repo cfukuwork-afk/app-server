@@ -1,0 +1,70 @@
+name: skylab-cloud-global
+# 実験（H-C4）：地域の表がない場所（300km より外）で使う晴れ間の表。南半球・熱帯の空港を「見たことのない地域」として検証
+# 1) 地域ごとに雲の行を書き出す 2) 英国の表（今）と、全地域まとめた表（その地域を除いて作る）を比べ results/cloud_global に保存
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: '書き出す地域', default: 'uk,nordic_arctic,arctic_na,japan,europe,us,oceania,trop_asia,s_america,africa_me'}
+      newregions: {description: '見たことのない地域（採用条件の判定に使う）', default: 'oceania,trop_asia,s_america,africa_me'}
+      tag: {description: '結果の保存先 results/cloud_global<tag>', default: ''}
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {name: uk,            ck: skylab-cache-v1,          models: 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless', nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
+          - {name: nordic_arctic, ck: skylab-cache-nordicarc,   models: 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless', nets: 'FI__ASOS,NO__ASOS,SE__ASOS', st: 'EFIV,EFKT,EFRO,ESNQ,ENTC'}
+          - {name: arctic_na,     ck: skylab-cache-arcticna,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless', nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
+          - {name: japan,         ck: skylab-cache-japan,       models: 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless', nets: JP__ASOS, st: 'RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK'}
+          - {name: europe,        ck: skylab-cache-europe,      models: 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless', nets: 'FR__ASOS,DE__ASOS,ES__ASOS,IT__ASOS,NL__ASOS,PL__ASOS', st: 'LFPG,LFLL,LFML,LFBO,EDDF,EDDM,EDDH,EDDB,LEMD,LEBL,LIMC,LIRF,EHAM,EPWA'}
+          - {name: us,            ck: skylab-cache-us,          models: 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_seamless', nets: 'WA_ASOS,CA_ASOS,AZ_ASOS,CO_ASOS,TX_ASOS,IL_ASOS,GA_ASOS,FL_ASOS,NY_ASOS,MA_ASOS,MN_ASOS', st: 'SEA,SFO,LAX,PHX,DEN,DFW,ORD,ATL,MIA,JFK,BOS,MSP,KSEA,KSFO,KLAX,KPHX,KDEN,KDFW,KORD,KATL,KMIA,KJFK,KBOS,KMSP'}
+          - {name: oceania,       ck: skylab-cache-oceania,     models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', nets: 'AU__ASOS,NZ__ASOS', st: 'YSSY,YMML,YBBN,YPPH,YPAD,YPDN,YBCS,NZAA,NZCH,NZWN'}
+          - {name: trop_asia,     ck: skylab-cache-tropasia,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', nets: 'SG__ASOS,TH__ASOS,MY__ASOS,PH__ASOS,HK__ASOS,IN__ASOS,ID__ASOS,VN__ASOS', st: 'WSSS,VTBS,WMKK,RPLL,VHHH,VIDP,VABB,VOMM,WIII,VVTS'}
+          - {name: s_america,     ck: skylab-cache-samerica,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', nets: 'BR__ASOS,AR__ASOS,CL__ASOS,PE__ASOS,CO__ASOS', st: 'SBGR,SBGL,SBBR,SBPA,SAEZ,SACO,SCEL,SPJC,SKBO'}
+          - {name: africa_me,     ck: skylab-cache-africame,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', nets: 'ZA__ASOS,KE__ASOS,NG__ASOS,EG__ASOS,MA__ASOS,AE__ASOS,SN__ASOS', st: 'FAOR,FACT,FADN,HKJK,DNMM,HECA,GMMN,OMDB,GOBD'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && mkdir -p out/cache && MODE=dump OUT=out REGION=${{ matrix.name }} MODELS=${{ matrix.models }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'cgl-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 14}
+  pool:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'cgl-*'}
+      - name: pool
+        run: cd skylab-train && NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_global.py 2>&1 | tee pool_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/cloud_global${{ inputs.tag }}; mkdir -p $d
+          cp skylab-train/out/cloud_global.json skylab-train/out/cloud_global_tables.json $d/ 2>/dev/null || true
+          tail -200 skylab-train/pool_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/ && git commit -m "SkyLab cloud global experiment (H-C4)" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
