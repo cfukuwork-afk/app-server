@@ -51,6 +51,14 @@ module.exports = function makeApi(DATA, POINTS = []) {
   }
   fs.mkdirSync(PRED, { recursive: true });
   const REPORTS = path.join(DATA, 'reports.jsonl');
+  // 再起動しても「近くの報告」が消えないよう、ファイルの最後のほうから3時間以内の「見えた」を読み直す
+  try {
+    const st = fs.statSync(REPORTS), n = Math.min(st.size, 4e6), buf = Buffer.alloc(n), fd = fs.openSync(REPORTS, 'r');
+    fs.readSync(fd, buf, 0, n, st.size - n); fs.closeSync(fd);
+    for (const l of buf.toString('utf8').split('\n')) {
+      try { const r = JSON.parse(l); const tt = Date.parse(r.received_at); if (r.outcome === 'seen' && Date.now() - tt < 3 * 3600e3) RECENT.push({ t: tt, k: r.phenomenon, kind: r.kind || null, lat: r.lat, lon: r.lon, user: r.user }); } catch {}
+    }
+  } catch {}
   const USERS = path.join(DATA, 'users.json');
   let users = {};
   try { users = JSON.parse(fs.readFileSync(USERS, 'utf8')); } catch {}
