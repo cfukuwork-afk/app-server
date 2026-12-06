@@ -1,29 +1,29 @@
 stations ['EGSC', 'EGLL', 'EGPH', 'EGPB', 'EGCC', 'EGGD', 'EGAA', 'EGPD', 'EGBB', 'EGNT', 'EGHH', 'EGPK']
-EGSC obs 7642 fc 24192 pairs 61136
-EGLL obs 24183 fc 24192 pairs 193452
-EGPH obs 23939 fc 24192 pairs 191504
-EGPB obs 24014 fc 24192 pairs 192096
-EGCC obs 24181 fc 24192 pairs 193440
-EGGD obs 24183 fc 24192 pairs 193448
-EGAA obs 24002 fc 24192 pairs 192008
-EGPD obs 24187 fc 24192 pairs 193488
-EGBB obs 23952 fc 24192 pairs 191612
-EGNT obs 23625 fc 24192 pairs 188984
-EGHH obs 17921 fc 24192 pairs 143368
-EGPK obs 23933 fc 24192 pairs 191456
-train 1155072 test 970920
-temperature_2m 1 {"ecmwf_ifs025": 1.309, "gfs_seamless": 1.617, "icon_seamless": 1.228, "ukmo_seamless": 1.271, "mean_of_models": 1.148, "skylab_blend": 1.096, "skylab_gbm": 1.118}
-temperature_2m 2 {"ecmwf_ifs025": 1.42, "gfs_seamless": 1.751, "icon_seamless": 1.386, "ukmo_seamless": 1.516, "mean_of_models": 1.258, "skylab_blend": 1.215, "skylab_gbm": 1.252}
-temperature_2m 3 {"ecmwf_ifs025": 1.587, "gfs_seamless": 1.906, "icon_seamless": 1.601, "ukmo_seamless": 1.683, "mean_of_models": 1.412, "skylab_blend": 1.371, "skylab_gbm": 1.431}
-temperature_2m 5 {"ecmwf_ifs025": 2.078, "gfs_seamless": 2.45, "icon_seamless": 2.351, "ukmo_seamless": 2.327, "mean_of_models": 1.895, "skylab_blend": 1.866, "skylab_gbm": 1.982}
-temperature_2m all {"ecmwf_ifs025": 1.625, "gfs_seamless": 1.957, "icon_seamless": 1.695, "ukmo_seamless": 1.729, "mean_of_models": 1.456, "skylab_blend": 1.418, "skylab_gbm": 1.464}
-wind_speed_10m 1 {"ecmwf_ifs025": 1.592, "gfs_seamless": 1.78, "icon_seamless": 1.572, "ukmo_seamless": 1.637, "mean_of_models": 1.398, "skylab_blend": 1.299, "skylab_gbm": 1.295}
-wind_speed_10m 2 {"ecmwf_ifs025": 1.695, "gfs_seamless": 1.947, "icon_seamless": 1.708, "ukmo_seamless": 1.817, "mean_of_models": 1.508, "skylab_blend": 1.406, "skylab_gbm": 1.406}
-wind_speed_10m 3 {"ecmwf_ifs025": 1.886, "gfs_seamless": 2.161, "icon_seamless": 1.929, "ukmo_seamless": 2.002, "mean_of_models": 1.666, "skylab_blend": 1.577, "skylab_gbm": 1.59}
-wind_speed_10m 5 {"ecmwf_ifs025": 2.303, "gfs_seamless": 2.684, "icon_seamless": 2.616, "ukmo_seamless": 2.578, "mean_of_models": 2.076, "skylab_blend": 2.004, "skylab_gbm": 2.04}
-wind_speed_10m all {"ecmwf_ifs025": 1.889, "gfs_seamless": 2.17, "icon_seamless": 1.997, "ukmo_seamless": 2.029, "mean_of_models": 1.682, "skylab_blend": 1.594, "skylab_gbm": 1.598}
+EGSC obs 7653 fc 24216 pairs 61224
+EGLL obs 24207 fc 24216 pairs 193644
+EGPH obs 23963 fc 24216 pairs 191696
+EGPB obs 24038 fc 24216 pairs 192288
+EGCC obs 24205 fc 24216 pairs 193632
+EGGD obs 24203 fc 24216 pairs 193608
+EGAA obs 24026 fc 24216 pairs 192200
+EGPD obs 24211 fc 24216 pairs 193680
+EGBB obs 23972 fc 24216 pairs 191764
+EGNT obs 23649 fc 24216 pairs 189176
+EGHH obs 17939 fc 24216 pairs 143512
+EGPK obs 23957 fc 24216 pairs 191648
+train 1155072 test 973000
+temperature_2m 1 {"ecmwf_ifs025": 1.309, "gfs_seamless": 1.618, "icon_seamless": 1.228, "ukmo_seamless": 1.271, "mean_of_models": 1.148, "skylab_blend": 1.096, "skylab_gbm": 1.118}
+temperature_2m 2 {"ecmwf_ifs025": 1.421, "gfs_seamless": 1.751, "icon_seamless": 1.387, "ukmo_seamless": 1.516, "mean_of_models": 1.258, "skylab_blend": 1.215, "skylab_gbm": 1.253}
+temperature_2m 3 {"ecmwf_ifs025": 1.588, "gfs_seamless": 1.906, "icon_seamless": 1.603, "ukmo_seamless": 1.684, "mean_of_models": 1.412, "skylab_blend": 1.371, "skylab_gbm": 1.432}
+temperature_2m 5 {"ecmwf_ifs025": 2.082, "gfs_seamless": 2.455, "icon_seamless": 2.354, "ukmo_seamless": 2.334, "mean_of_models": 1.899, "skylab_blend": 1.871, "skylab_gbm": 1.984}
+temperature_2m all {"ecmwf_ifs025": 1.627, "gfs_seamless": 1.958, "icon_seamless": 1.697, "ukmo_seamless": 1.731, "mean_of_models": 1.458, "skylab_blend": 1.42, "skylab_gbm": 1.466}
+wind_speed_10m 1 {"ecmwf_ifs025": 1.592, "gfs_seamless": 1.78, "icon_seamless": 1.571, "ukmo_seamless": 1.637, "mean_of_models": 1.397, "skylab_blend": 1.298, "skylab_gbm": 1.294}
+wind_speed_10m 2 {"ecmwf_ifs025": 1.694, "gfs_seamless": 1.946, "icon_seamless": 1.708, "ukmo_seamless": 1.816, "mean_of_models": 1.508, "skylab_blend": 1.406, "skylab_gbm": 1.405}
+wind_speed_10m 3 {"ecmwf_ifs025": 1.886, "gfs_seamless": 2.16, "icon_seamless": 1.928, "ukmo_seamless": 2.001, "mean_of_models": 1.666, "skylab_blend": 1.576, "skylab_gbm": 1.59}
+wind_speed_10m 5 {"ecmwf_ifs025": 2.301, "gfs_seamless": 2.682, "icon_seamless": 2.615, "ukmo_seamless": 2.577, "mean_of_models": 2.074, "skylab_blend": 2.002, "skylab_gbm": 2.039}
+wind_speed_10m all {"ecmwf_ifs025": 1.888, "gfs_seamless": 2.169, "icon_seamless": 1.996, "ukmo_seamless": 2.029, "mean_of_models": 1.681, "skylab_blend": 1.594, "skylab_gbm": 1.597}
 per_station 12
-cloud lead 1 {"test_n": 121339, "brier_calibrated": 0.2017, "brier_raw_cloudcover": 0.2935, "brier_climatology": 0.2416, "climatology": 0.5786}
-cloud lead 2 {"test_n": 121339, "brier_calibrated": 0.209, "brier_raw_cloudcover": 0.3101, "brier_climatology": 0.2416, "climatology": 0.5786}
-cloud lead 3 {"test_n": 121339, "brier_calibrated": 0.2126, "brier_raw_cloudcover": 0.3137, "brier_climatology": 0.2416, "climatology": 0.5786}
-cloud lead 5 {"test_n": 121339, "brier_calibrated": 0.2222, "brier_raw_cloudcover": 0.3252, "brier_climatology": 0.2416, "climatology": 0.5786}
+cloud lead 1 {"test_n": 121599, "brier_calibrated": 0.2018, "brier_raw_cloudcover": 0.2932, "brier_climatology": 0.2418, "climatology": 0.5786}
+cloud lead 2 {"test_n": 121599, "brier_calibrated": 0.209, "brier_raw_cloudcover": 0.3097, "brier_climatology": 0.2418, "climatology": 0.5786}
+cloud lead 3 {"test_n": 121599, "brier_calibrated": 0.2128, "brier_raw_cloudcover": 0.3133, "brier_climatology": 0.2418, "climatology": 0.5786}
+cloud lead 5 {"test_n": 121599, "brier_calibrated": 0.2225, "brier_raw_cloudcover": 0.3249, "brier_climatology": 0.2418, "climatology": 0.5786}
