@@ -187,6 +187,7 @@ http
       let b = ''; req.on('data', (d) => { b += d; if (b.length > 10000) req.destroy(); });
       return req.on('end', () => { fs.appendFile(path.join(DATA, 'support.jsonl'), JSON.stringify({ at: new Date().toISOString(), body: b.slice(0, 5000) }) + '\n', () => {}); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page('SkyLab', '<p>送信しました。ありがとうございます。<br>Thank you, your message was sent.</p>')); });
     }
+    if (p === '/app-ads.txt') return res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('google.com, pub-7354297559288194, DIRECT, f08c47fec0942fa0\n'); // AdMob の確認用
     if (p === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}');
     if (p === '/status') {
       // 公開してよいのは収集の状態だけ（データそのものは出さない）

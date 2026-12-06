@@ -738,6 +738,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'OPTIONS') return res.writeHead(204).end();
       return await api(req, res, p, ip);
     }
+    if (p === '/app-ads.txt') return res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('google.com, pub-7354297559288194, DIRECT, f08c47fec0942fa0\n'); // AdMob の確認用
     if (p === '/health') return json(res, 200, { ok: true });
     if (p === '/icon.png' && ICON) {
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });

@@ -585,6 +585,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end('google-site-verification: google0c47f106904d3106.html');
     }
+    // AdMob の確認用（アプリの開発者サイトの直下に置く）
+    if (req.method === 'GET' && p === '/app-ads.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+      return res.end('google.com, pub-7354297559288194, DIRECT, f08c47fec0942fa0\n');
+    }
     if (req.method === 'GET' && p === '/robots.txt') {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
       return res.end('User-agent: *\nDisallow: /v1/\nDisallow: /wbb/\nDisallow: /stats\nDisallow: /press/\nDisallow: /s/\nDisallow: /j/\nSitemap: https://tripfold.net/sitemap.xml\n');
