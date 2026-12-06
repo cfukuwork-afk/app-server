@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const recentReports = new Map(); // 報告の重複を防ぐ（利用者|現象 → 最後に受け取った時刻）
+const RECENT = []; // 3時間以内の「見えた」報告（近くの報告の表示用。メモリだけに置く）
 const S = require('./engine.js'); // tabi-shiori/skylab/src/sky.ts を esbuild でまとめたもの（アプリと同じ判定）
 
 // オーロラ通知の文面（アプリと同じ10言語。中国語は zh＝簡体字で送る）
@@ -333,6 +334,8 @@ module.exports = function makeApi(DATA, POINTS = []) {
         strength: num(b.strength, 1, 3), beauty: num(b.beauty, 1, 5), dir: num(b.dir, 0, 360),
         // 「その他」のときの中身（決まった種類＋ひとこと。ひとことは公開しない・学習の参考だけ）
         kind: b.phenomenon === 'other' && OTHER_KINDS.includes(b.kind) ? b.kind : null,
+        // 流れ星カウンター：数えた個数と時間（分）
+        count: b.phenomenon === 'meteor' ? num(b.count, 0, 5000) : null, minutes: b.phenomenon === 'meteor' ? num(b.minutes, 1, 720) : null,
         note: b.phenomenon === 'other' && typeof b.note === 'string' ? b.note.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80) || null : null,
         photo_consent: b.photo_consent === true,
         user: String(b.user || '').slice(0, 40), app: String(b.app || '').slice(0, 20), engine: String(b.engine || '').slice(0, 20), server_engine: S.ENGINE_VERSION,
@@ -342,7 +345,31 @@ module.exports = function makeApi(DATA, POINTS = []) {
       const line = JSON.stringify(rec);
       if (line.length > 200000) return send(res, 413, { error: 'too large' });
       fs.appendFile(REPORTS, line + '\n', () => {});
+      if (rec.outcome === 'seen') {
+        RECENT.push({ t: Date.now(), k: rec.phenomenon, kind: rec.kind, lat, lon, user: rec.user });
+        while (RECENT.length && Date.now() - RECENT[0].t > 3 * 3600e3) RECENT.shift();
+        if (RECENT.length > 50000) RECENT.splice(0, RECENT.length - 50000);
+      }
       return send(res, 200, { ok: true });
+    }
+    // 近くで「見えた」報告（2時間以内・150km以内）。細かい場所は返さず、現象ごとの人数・おおよその距離・何分前だけ
+    if (p === '/api/nearby' && req.method === 'GET') {
+      const lat = num(u.searchParams.get('lat'), -90, 90), lon = num(u.searchParams.get('lon'), -180, 180);
+      if (lat == null || lon == null) return send(res, 400, { error: 'bad' });
+      const me = String(u.searchParams.get('user') || '').slice(0, 40);
+      const now = Date.now(), R0 = 6371, rad = Math.PI / 180;
+      const groups = new Map();
+      for (const r of RECENT) {
+        if (now - r.t > 2 * 3600e3 || (me && r.user === me)) continue;
+        const d = 2 * R0 * Math.asin(Math.sqrt(Math.sin(((r.lat - lat) * rad) / 2) ** 2 + Math.cos(lat * rad) * Math.cos(r.lat * rad) * Math.sin(((r.lon - lon) * rad) / 2) ** 2));
+        if (d > 150) continue;
+        const key = r.k + (r.kind ? ':' + r.kind : '');
+        const g = groups.get(key) || { key: r.k, kind: r.kind || null, users: new Set(), km: 1e9, latest: 0 };
+        g.users.add(r.user || Math.random()); g.km = Math.min(g.km, d); g.latest = Math.max(g.latest, r.t);
+        groups.set(key, g);
+      }
+      const out = [...groups.values()].map((g) => ({ key: g.key, kind: g.kind, n: g.users.size, km: Math.max(10, Math.ceil(g.km / 10) * 10), mins: Math.round((now - g.latest) / 60e3) })).sort((a, b) => b.n - a.n || a.mins - b.mins);
+      return send(res, 200, { items: out.slice(0, 6) });
     }
     if (p === '/api/geo' && req.method === 'GET') {
       const q = String(u.searchParams.get('q') || '').slice(0, 80).trim();
