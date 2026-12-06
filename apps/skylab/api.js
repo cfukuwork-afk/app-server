@@ -308,6 +308,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
       try { w = await weather(lat, lon); } catch (e) { err = String(e.message); }
       return send(res, 200, { lat, lon, issued_at: new Date().toISOString(), engine: S.ENGINE_VERSION, weather: w, weather_error: err, obs: obsNear(lat, lon), aurora: auroraAt(lat, lon), kp_forecast: kpf, calibration: calibration(), note: 'blend=simple mean (not yet validated)' });
     }
+    const OTHER_KINDS = ['fog', 'cloudsea', 'doublerainbow', 'moonbow', 'fireball', 'lightning', 'noctilucent', 'satellite', 'comet', 'sunpillar', 'greenflash', 'something'];
     if (p === '/api/report' && req.method === 'POST') {
       const b = await body(req);
       const lat = num(b?.lat, -90, 90), lon = num(b?.lon, -180, 180);
@@ -330,6 +331,9 @@ module.exports = function makeApi(DATA, POINTS = []) {
         label: b.outcome === 'seen' ? 1 : b.outcome === 'looked_not_seen' ? 0 : null, // 学習用：観測していない・雲で遮られたは「発生しなかった」に使わない
         lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, accuracy_m: num(b.accuracy, 0, 1e6),
         strength: num(b.strength, 1, 3), beauty: num(b.beauty, 1, 5), dir: num(b.dir, 0, 360),
+        // 「その他」のときの中身（決まった種類＋ひとこと。ひとことは公開しない・学習の参考だけ）
+        kind: b.phenomenon === 'other' && OTHER_KINDS.includes(b.kind) ? b.kind : null,
+        note: b.phenomenon === 'other' && typeof b.note === 'string' ? b.note.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80) || null : null,
         photo_consent: b.photo_consent === true,
         user: String(b.user || '').slice(0, 40), app: String(b.app || '').slice(0, 20), engine: String(b.engine || '').slice(0, 20), server_engine: S.ENGINE_VERSION,
         shown: b.shown && typeof b.shown === 'object' ? b.shown : null, shown_issued_at: typeof b.issued_at === 'string' ? b.issued_at.slice(0, 30) : null,
