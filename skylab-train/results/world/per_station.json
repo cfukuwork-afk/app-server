@@ -4,17 +4,17 @@
   "lon": 0.175,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.234,
-   "mean_rmse": 1.178,
-   "skylab_rmse": 1.571,
-   "n_test": 3407
+   "best_single_rmse": 1.228,
+   "mean_rmse": 1.171,
+   "skylab_rmse": 1.566,
+   "n_test": 3462
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.199,
-   "mean_rmse": 1.128,
-   "skylab_rmse": 1.123,
-   "n_test": 3407
+   "best_single_rmse": 1.197,
+   "mean_rmse": 1.123,
+   "skylab_rmse": 1.119,
+   "n_test": 3462
   }
  },
  "EGLL": {
@@ -22,17 +22,17 @@
   "lon": -0.4614,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.097,
+   "best_single_rmse": 1.106,
    "mean_rmse": 0.996,
-   "skylab_rmse": 0.951,
-   "n_test": 10890
+   "skylab_rmse": 0.95,
+   "n_test": 11058
   },
   "wind_speed_10m": {
    "best_single": "gfs_seamless",
-   "best_single_rmse": 1.46,
-   "mean_rmse": 1.496,
-   "skylab_rmse": 1.286,
-   "n_test": 10889
+   "best_single_rmse": 1.453,
+   "mean_rmse": 1.488,
+   "skylab_rmse": 1.278,
+   "n_test": 11057
   }
  },
  "EGPH": {
@@ -43,14 +43,14 @@
    "best_single_rmse": 1.321,
    "mean_rmse": 1.245,
    "skylab_rmse": 1.205,
-   "n_test": 10845
+   "n_test": 11013
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.512,
-   "mean_rmse": 1.413,
-   "skylab_rmse": 1.367,
-   "n_test": 10845
+   "best_single_rmse": 1.511,
+   "mean_rmse": 1.411,
+   "skylab_rmse": 1.365,
+   "n_test": 11013
   }
  },
  "EGPB": {
@@ -58,17 +58,17 @@
   "lon": -1.2956,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 0.797,
-   "mean_rmse": 0.92,
-   "skylab_rmse": 0.797,
-   "n_test": 10824
+   "best_single_rmse": 0.795,
+   "mean_rmse": 0.913,
+   "skylab_rmse": 0.793,
+   "n_test": 10992
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.565,
-   "mean_rmse": 1.768,
-   "skylab_rmse": 1.622,
-   "n_test": 10824
+   "best_single_rmse": 1.561,
+   "mean_rmse": 1.765,
+   "skylab_rmse": 1.621,
+   "n_test": 10992
   }
  },
  "EGCC": {
@@ -76,17 +76,17 @@
   "lon": -2.275,
   "temperature_2m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.155,
-   "mean_rmse": 1.078,
-   "skylab_rmse": 1.006,
-   "n_test": 10888
+   "best_single_rmse": 1.158,
+   "mean_rmse": 1.08,
+   "skylab_rmse": 1.008,
+   "n_test": 11056
   },
   "wind_speed_10m": {
    "best_single": "gfs_seamless",
-   "best_single_rmse": 1.573,
-   "mean_rmse": 1.658,
-   "skylab_rmse": 1.428,
-   "n_test": 10888
+   "best_single_rmse": 1.574,
+   "mean_rmse": 1.664,
+   "skylab_rmse": 1.43,
+   "n_test": 11056
   }
  },
  "EGGD": {
@@ -94,17 +94,17 @@
   "lon": -2.7191,
   "temperature_2m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.141,
-   "mean_rmse": 1.065,
-   "skylab_rmse": 0.934,
-   "n_test": 10889
+   "best_single_rmse": 1.137,
+   "mean_rmse": 1.062,
+   "skylab_rmse": 0.93,
+   "n_test": 11053
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.428,
+   "best_single_rmse": 1.426,
    "mean_rmse": 1.268,
-   "skylab_rmse": 1.16,
-   "n_test": 10889
+   "skylab_rmse": 1.164,
+   "n_test": 11053
   }
  },
  "EGAA": {
@@ -112,17 +112,17 @@
   "lon": -6.2258,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.137,
-   "mean_rmse": 1.045,
-   "skylab_rmse": 1.022,
-   "n_test": 10810
+   "best_single_rmse": 1.149,
+   "mean_rmse": 1.051,
+   "skylab_rmse": 1.028,
+   "n_test": 10975
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.413,
-   "mean_rmse": 1.189,
+   "best_single_rmse": 1.418,
+   "mean_rmse": 1.187,
    "skylab_rmse": 1.169,
-   "n_test": 10810
+   "n_test": 10975
   }
  },
  "EGPD": {
@@ -130,17 +130,17 @@
   "lon": -2.2053,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.348,
-   "mean_rmse": 1.272,
-   "skylab_rmse": 1.182,
-   "n_test": 10894
+   "best_single_rmse": 1.351,
+   "mean_rmse": 1.278,
+   "skylab_rmse": 1.188,
+   "n_test": 11062
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.508,
-   "mean_rmse": 1.354,
-   "skylab_rmse": 1.312,
-   "n_test": 10894
+   "best_single_rmse": 1.51,
+   "mean_rmse": 1.357,
+   "skylab_rmse": 1.316,
+   "n_test": 11062
   }
  },
  "EGBB": {
@@ -148,17 +148,17 @@
   "lon": -1.7576,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.26,
-   "mean_rmse": 1.264,
-   "skylab_rmse": 1.218,
-   "n_test": 10787
+   "best_single_rmse": 1.259,
+   "mean_rmse": 1.261,
+   "skylab_rmse": 1.215,
+   "n_test": 10950
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.156,
-   "mean_rmse": 1.032,
-   "skylab_rmse": 1.015,
-   "n_test": 10786
+   "best_single_rmse": 1.151,
+   "mean_rmse": 1.03,
+   "skylab_rmse": 1.013,
+   "n_test": 10949
   }
  },
  "EGNT": {
@@ -166,17 +166,17 @@
   "lon": -1.6917,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.281,
-   "mean_rmse": 1.192,
-   "skylab_rmse": 1.176,
-   "n_test": 10819
+   "best_single_rmse": 1.29,
+   "mean_rmse": 1.198,
+   "skylab_rmse": 1.182,
+   "n_test": 10986
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
    "best_single_rmse": 1.446,
-   "mean_rmse": 1.359,
-   "skylab_rmse": 1.32,
-   "n_test": 10819
+   "mean_rmse": 1.358,
+   "skylab_rmse": 1.318,
+   "n_test": 10986
   }
  },
  "EGHH": {
@@ -184,17 +184,17 @@
   "lon": -1.8362,
   "temperature_2m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.296,
-   "mean_rmse": 1.403,
-   "skylab_rmse": 1.294,
-   "n_test": 8159
+   "best_single_rmse": 1.292,
+   "mean_rmse": 1.397,
+   "skylab_rmse": 1.288,
+   "n_test": 8273
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.35,
-   "mean_rmse": 1.346,
-   "skylab_rmse": 1.237,
-   "n_test": 8159
+   "best_single_rmse": 1.346,
+   "mean_rmse": 1.342,
+   "skylab_rmse": 1.233,
+   "n_test": 8273
   }
  },
  "EGPK": {
@@ -202,17 +202,17 @@
   "lon": -4.5867,
   "temperature_2m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.183,
-   "mean_rmse": 1.114,
-   "skylab_rmse": 1.054,
-   "n_test": 10837
+   "best_single_rmse": 1.18,
+   "mean_rmse": 1.112,
+   "skylab_rmse": 1.053,
+   "n_test": 11003
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
    "best_single_rmse": 1.513,
-   "mean_rmse": 1.411,
+   "mean_rmse": 1.41,
    "skylab_rmse": 1.339,
-   "n_test": 10837
+   "n_test": 11003
   }
  },
  "RJTT": {
@@ -220,17 +220,17 @@
   "lon": 139.7811,
   "temperature_2m": {
    "best_single": "gfs_seamless",
-   "best_single_rmse": 1.368,
-   "mean_rmse": 1.287,
-   "skylab_rmse": 1.117,
-   "n_test": 10896
+   "best_single_rmse": 1.369,
+   "mean_rmse": 1.29,
+   "skylab_rmse": 1.119,
+   "n_test": 11064
   },
   "wind_speed_10m": {
    "best_single": "gfs_seamless",
-   "best_single_rmse": 1.857,
-   "mean_rmse": 2.559,
-   "skylab_rmse": 1.662,
-   "n_test": 10896
+   "best_single_rmse": 1.858,
+   "mean_rmse": 2.554,
+   "skylab_rmse": 1.664,
+   "n_test": 11064
   }
  },
  "RJAA": {
@@ -238,17 +238,17 @@
   "lon": 140.3856,
   "temperature_2m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.46,
-   "mean_rmse": 1.381,
-   "skylab_rmse": 1.268,
-   "n_test": 10896
+   "best_single_rmse": 1.479,
+   "mean_rmse": 1.404,
+   "skylab_rmse": 1.285,
+   "n_test": 11064
   },
   "wind_speed_10m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.437,
-   "mean_rmse": 1.369,
-   "skylab_rmse": 1.264,
-   "n_test": 10896
+   "best_single_rmse": 1.439,
+   "mean_rmse": 1.368,
+   "skylab_rmse": 1.265,
+   "n_test": 11064
   }
  },
  "RJCC": {
@@ -256,17 +256,17 @@
   "lon": 141.6926,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.627,
-   "mean_rmse": 1.45,
-   "skylab_rmse": 1.371,
-   "n_test": 10895
+   "best_single_rmse": 1.631,
+   "mean_rmse": 1.454,
+   "skylab_rmse": 1.378,
+   "n_test": 11063
   },
   "wind_speed_10m": {
    "best_single": "gfs_seamless",
-   "best_single_rmse": 1.665,
-   "mean_rmse": 1.823,
+   "best_single_rmse": 1.668,
+   "mean_rmse": 1.824,
    "skylab_rmse": 1.436,
-   "n_test": 10895
+   "n_test": 11063
   }
  },
  "RJOO": {
@@ -274,17 +274,17 @@
   "lon": 135.4392,
   "temperature_2m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.409,
-   "mean_rmse": 1.302,
-   "skylab_rmse": 1.232,
-   "n_test": 10875
+   "best_single_rmse": 1.416,
+   "mean_rmse": 1.303,
+   "skylab_rmse": 1.226,
+   "n_test": 11043
   },
   "wind_speed_10m": {
    "best_single": "ukmo_seamless",
    "best_single_rmse": 1.442,
-   "mean_rmse": 1.34,
-   "skylab_rmse": 1.283,
-   "n_test": 10896
+   "mean_rmse": 1.338,
+   "skylab_rmse": 1.281,
+   "n_test": 11064
   }
  },
  "RJFF": {
@@ -292,17 +292,17 @@
   "lon": 130.4517,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.398,
-   "mean_rmse": 1.329,
-   "skylab_rmse": 1.147,
-   "n_test": 10895
+   "best_single_rmse": 1.396,
+   "mean_rmse": 1.333,
+   "skylab_rmse": 1.149,
+   "n_test": 11063
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.804,
-   "mean_rmse": 1.844,
-   "skylab_rmse": 1.389,
-   "n_test": 10895
+   "best_single_rmse": 1.815,
+   "mean_rmse": 1.853,
+   "skylab_rmse": 1.398,
+   "n_test": 11063
   }
  },
  "ROAH": {
@@ -313,14 +313,14 @@
    "best_single_rmse": 1.162,
    "mean_rmse": 1.101,
    "skylab_rmse": 0.87,
-   "n_test": 10896
+   "n_test": 11064
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 2.199,
-   "mean_rmse": 2.34,
-   "skylab_rmse": 1.763,
-   "n_test": 10896
+   "best_single_rmse": 2.194,
+   "mean_rmse": 2.332,
+   "skylab_rmse": 1.756,
+   "n_test": 11064
   }
  },
  "RJSS": {
@@ -328,17 +328,17 @@
   "lon": 140.9169,
   "temperature_2m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.599,
-   "mean_rmse": 1.32,
-   "skylab_rmse": 1.279,
-   "n_test": 9229
+   "best_single_rmse": 1.6,
+   "mean_rmse": 1.326,
+   "skylab_rmse": 1.284,
+   "n_test": 9397
   },
   "wind_speed_10m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.768,
-   "mean_rmse": 1.709,
-   "skylab_rmse": 1.537,
-   "n_test": 9229
+   "best_single_rmse": 1.778,
+   "mean_rmse": 1.717,
+   "skylab_rmse": 1.544,
+   "n_test": 9397
   }
  },
  "RJCK": {
@@ -346,17 +346,17 @@
   "lon": 144.1931,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.69,
-   "mean_rmse": 1.478,
-   "skylab_rmse": 1.375,
-   "n_test": 10879
+   "best_single_rmse": 1.685,
+   "mean_rmse": 1.479,
+   "skylab_rmse": 1.377,
+   "n_test": 11047
   },
   "wind_speed_10m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 1.529,
-   "mean_rmse": 1.474,
-   "skylab_rmse": 1.285,
-   "n_test": 10890
+   "best_single_rmse": 1.528,
+   "mean_rmse": 1.473,
+   "skylab_rmse": 1.289,
+   "n_test": 11058
   }
  },
  "EFHK": {
@@ -364,17 +364,17 @@
   "lon": 24.9633,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.458,
-   "mean_rmse": 1.434,
-   "skylab_rmse": 1.371,
-   "n_test": 10891
+   "best_single_rmse": 1.452,
+   "mean_rmse": 1.427,
+   "skylab_rmse": 1.364,
+   "n_test": 11059
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.235,
-   "mean_rmse": 1.264,
-   "skylab_rmse": 0.986,
-   "n_test": 10891
+   "best_single_rmse": 1.231,
+   "mean_rmse": 1.265,
+   "skylab_rmse": 0.985,
+   "n_test": 11059
   }
  },
  "EFRO": {
@@ -382,17 +382,17 @@
   "lon": 25.8321,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.905,
-   "mean_rmse": 1.831,
-   "skylab_rmse": 1.626,
-   "n_test": 10891
+   "best_single_rmse": 1.899,
+   "mean_rmse": 1.825,
+   "skylab_rmse": 1.621,
+   "n_test": 11059
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.57,
+   "best_single_rmse": 1.564,
    "mean_rmse": 1.652,
-   "skylab_rmse": 1.123,
-   "n_test": 10891
+   "skylab_rmse": 1.121,
+   "n_test": 11059
   }
  },
  "EFIV": {
@@ -400,17 +400,17 @@
   "lon": 27.4053,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 2.303,
-   "mean_rmse": 2.42,
-   "skylab_rmse": 2.241,
-   "n_test": 10891
+   "best_single_rmse": 2.291,
+   "mean_rmse": 2.408,
+   "skylab_rmse": 2.227,
+   "n_test": 11059
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.444,
-   "mean_rmse": 1.346,
-   "skylab_rmse": 1.268,
-   "n_test": 10891
+   "best_single_rmse": 1.447,
+   "mean_rmse": 1.348,
+   "skylab_rmse": 1.272,
+   "n_test": 11059
   }
  },
  "EFKT": {
@@ -418,17 +418,17 @@
   "lon": 24.8468,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 2.392,
-   "mean_rmse": 2.3,
-   "skylab_rmse": 2.2,
-   "n_test": 10890
+   "best_single_rmse": 2.39,
+   "mean_rmse": 2.293,
+   "skylab_rmse": 2.194,
+   "n_test": 11058
   },
   "wind_speed_10m": {
    "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.23,
+   "best_single_rmse": 1.236,
    "mean_rmse": 1.145,
-   "skylab_rmse": 1.05,
-   "n_test": 10890
+   "skylab_rmse": 1.052,
+   "n_test": 11058
   }
  },
  "EFOU": {
@@ -436,17 +436,17 @@
   "lon": 25.3546,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.739,
-   "mean_rmse": 1.757,
-   "skylab_rmse": 1.628,
-   "n_test": 10892
+   "best_single_rmse": 1.747,
+   "mean_rmse": 1.754,
+   "skylab_rmse": 1.629,
+   "n_test": 11060
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.102,
-   "mean_rmse": 1.124,
-   "skylab_rmse": 1.036,
-   "n_test": 10892
+   "best_single_rmse": 1.139,
+   "mean_rmse": 1.137,
+   "skylab_rmse": 1.038,
+   "n_test": 11060
   }
  },
  "ENTC": {
@@ -454,17 +454,17 @@
   "lon": 18.9131,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.466,
-   "mean_rmse": 2.482,
-   "skylab_rmse": 1.467,
-   "n_test": 10735
+   "best_single_rmse": 1.503,
+   "mean_rmse": 2.472,
+   "skylab_rmse": 1.464,
+   "n_test": 10902
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 2.745,
-   "mean_rmse": 2.687,
-   "skylab_rmse": 2.195,
-   "n_test": 10733
+   "best_single_rmse": 2.766,
+   "mean_rmse": 2.704,
+   "skylab_rmse": 2.199,
+   "n_test": 10900
   }
  },
  "ENGM": {
@@ -472,17 +472,17 @@
   "lon": 11.08,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.473,
-   "mean_rmse": 1.603,
-   "skylab_rmse": 1.425,
-   "n_test": 10844
+   "best_single_rmse": 1.481,
+   "mean_rmse": 1.596,
+   "skylab_rmse": 1.421,
+   "n_test": 11012
   },
   "wind_speed_10m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.452,
-   "mean_rmse": 1.437,
-   "skylab_rmse": 1.221,
-   "n_test": 10844
+   "best_single_rmse": 1.457,
+   "mean_rmse": 1.438,
+   "skylab_rmse": 1.224,
+   "n_test": 11012
   }
  },
  "ENBO": {
@@ -490,35 +490,17 @@
   "lon": 14.3667,
   "temperature_2m": {
    "best_single": "icon_seamless",
-   "best_single_rmse": 1.492,
-   "mean_rmse": 1.412,
-   "skylab_rmse": 1.234,
-   "n_test": 10787
+   "best_single_rmse": 1.396,
+   "mean_rmse": 1.391,
+   "skylab_rmse": 1.205,
+   "n_test": 10953
   },
   "wind_speed_10m": {
    "best_single": "ukmo_seamless",
-   "best_single_rmse": 2.779,
-   "mean_rmse": 2.672,
-   "skylab_rmse": 1.957,
-   "n_test": 10787
-  }
- },
- "ESNQ": {
-  "lat": 67.8228,
-  "lon": 20.34,
-  "temperature_2m": {
-   "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 2.081,
-   "mean_rmse": 1.999,
-   "skylab_rmse": 1.971,
-   "n_test": 10738
-  },
-  "wind_speed_10m": {
-   "best_single": "ecmwf_ifs025",
-   "best_single_rmse": 1.716,
-   "mean_rmse": 1.653,
-   "skylab_rmse": 1.526,
-   "n_test": 10745
+   "best_single_rmse": 2.776,
+   "mean_rmse": 2.719,
+   "skylab_rmse": 1.981,
+   "n_test": 10953
   }
  }
 }
