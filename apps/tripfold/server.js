@@ -523,7 +523,18 @@ async function webDel(req, res, code, url) {
 const tfPush = require('./push')({ DATA, tripFile, loadDoc, withLock, writeAtomic, settleTrip, ratesFor, fmt });
 const wbb = require('./wbb')({ DATA, send, readBody, limited });
 const usage = require('./usage')({ DATA });
-const stats = require('./stats')({ DATA, extra: () => usage.html() });
+// サーバーのディスクの空き（Earwhere の音を置けるかの目安）
+function diskHtml() {
+  try {
+    const st = require('node:fs').statfsSync(DATA);
+    const gb = (n) => (n / 1e9).toFixed(1);
+    const total = st.blocks * st.bsize, free = st.bavail * st.bsize;
+    return `<h1>サーバー</h1><div class="k"><div>ディスクの空き<b>${gb(free)} GB</b></div><div>全体<b>${gb(total)} GB</b></div><div>メモリ<b>${(require('node:os').totalmem() / 1e9).toFixed(1)} GB</b></div></div>`;
+  } catch {
+    return '';
+  }
+}
+const stats = require('./stats')({ DATA, extra: () => usage.html() + diskHtml() });
 const pub = require('./public-trips')({ DATA, send, readJson, limited, APP_STORE, PORT });
 const mail = require('./mail')({ DATA, send, readJson, limited });
 
