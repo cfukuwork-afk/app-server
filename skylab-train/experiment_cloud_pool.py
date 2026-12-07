@@ -33,6 +33,8 @@ if MODE == 'dump':
     exec(compile(src, 'backfill_train.py', 'exec'), G)
     region = os.environ.get('REGION', 'region')
     rows = [[r['st'], r['t'].isoformat(), r['lead'], r['y']] + [r['fm'].get(m) for m in APP_MODELS] for r in G['crow']]
+    if G.get('EXTRA_CLOUD'):  # H-C6：各行の末尾に 下層×3モデル・中層×3・上層×3（APP_MODELS の順）
+        rows = [row + [r.get('lay', {}).get((v, m)) for v in G['EXTRA_CLOUD'] for m in APP_MODELS] for row, r in zip(rows, G['crow'])]
     with gzip.open(os.path.join(OUT, f'crow_{region}.json.gz'), 'wt') as f:
         json.dump({'region': region, 'models': APP_MODELS, 'coords': {st: G['coords'][st][:2] for st in G['STATIONS']}, 'split': G['SPLIT'], 'start': G['START'], 'end': G['END'], 'rows': rows}, f)
     G['say']('dumped', region, len(rows))

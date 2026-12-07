@@ -1,0 +1,79 @@
+name: skylab-cloud-layers
+# 実験（H-C6）：雲を下層・中層・上層に分けると、地域をまたいで使える晴れ間の表になるか
+# 1) 地域ごとに雲の行（全雲量＋下層・中層・上層、3 モデル、リード 1・3 日）を書き出す 2) 比べて results/cloud_layers に保存
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: '書き出す地域', default: 'uk,nordic_arctic,arctic_na,japan,europe,us,oceania,trop_asia,s_america,africa_me'}
+      newregions: {description: '見たことのない地域（採用条件の判定に使う）', default: 'oceania,trop_asia,s_america,africa_me'}
+      leads: {description: 'リード（日）', default: '1,3'}
+      tag: {description: '結果の保存先 results/cloud_layers<tag>', default: ''}
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {name: uk,            ck: skylab-cache-v1,          models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: GB__ASOS, st: 'EGSC,EGLL,EGPH,EGPB,EGCC,EGGD,EGAA,EGPD,EGBB,EGNT,EGHH,EGPK'}
+          - {name: nordic_arctic, ck: skylab-cache-nordicarc,   models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'FI__ASOS,NO__ASOS,SE__ASOS', st: 'EFIV,EFKT,EFRO,ESNQ,ENTC'}
+          - {name: arctic_na,     ck: skylab-cache-arcticna,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'AK_ASOS,CA_NT_ASOS', st: 'PAFA,PANC,CYZF'}
+          - {name: japan,         ck: skylab-cache-japan,       models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: JP__ASOS, st: 'RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK'}
+          - {name: europe,        ck: skylab-cache-europe,      models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'FR__ASOS,DE__ASOS,ES__ASOS,IT__ASOS,NL__ASOS,PL__ASOS', st: 'LFPG,LFLL,LFML,LFBO,EDDF,EDDM,EDDH,EDDB,LEMD,LEBL,LIMC,LIRF,EHAM,EPWA'}
+          - {name: us,            ck: skylab-cache-us,          models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'WA_ASOS,CA_ASOS,AZ_ASOS,CO_ASOS,TX_ASOS,IL_ASOS,GA_ASOS,FL_ASOS,NY_ASOS,MA_ASOS,MN_ASOS', st: 'SEA,SFO,LAX,PHX,DEN,DFW,ORD,ATL,MIA,JFK,BOS,MSP,KSEA,KSFO,KLAX,KPHX,KDEN,KDFW,KORD,KATL,KMIA,KJFK,KBOS,KMSP'}
+          - {name: oceania,       ck: skylab-cache-oceania,     models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'AU__ASOS,NZ__ASOS', st: 'YSSY,YMML,YBBN,YPPH,YPAD,YPDN,YBCS,NZAA,NZCH,NZWN'}
+          - {name: trop_asia,     ck: skylab-cache-tropasia,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'SG__ASOS,TH__ASOS,MY__ASOS,PH__ASOS,HK__ASOS,IN__ASOS,ID__ASOS,VN__ASOS', st: 'WSSS,VTBS,WMKK,RPLL,VHHH,VIDP,VABB,VOMM,WIII,VVTS'}
+          - {name: s_america,     ck: skylab-cache-samerica,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'BR__ASOS,AR__ASOS,CL__ASOS,PE__ASOS,CO__ASOS', st: 'SBGR,SBGL,SBBR,SBPA,SAEZ,SACO,SCEL,SPJC,SKBO'}
+          - {name: africa_me,     ck: skylab-cache-africame,    models: 'ecmwf_ifs025,gfs_seamless,icon_seamless', co: '1', nets: 'ZA__ASOS,KE__ASOS,NG__ASOS,EG__ASOS,MA__ASOS,AE__ASOS,SN__ASOS', st: 'FAOR,FACT,FADN,HKJK,DNMM,HECA,GMMN,OMDB,GOBD'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && mkdir -p out/cache && CLOUD_ONLY=1 CLOUD_LAYERS=1 LEADS=${{ inputs.leads }} GET_TRIES=12 MODE=dump OUT=out REGION=${{ matrix.name }} MODELS=${{ matrix.models }} NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'clay-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 14}
+  pool:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'clay-*'}
+      - name: pool
+        run: cd skylab-train && NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_layers.py 2>&1 | tee pool_log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'cloud-layers-result', path: 'skylab-train/out/cloud_layers*.json', retention-days: 30}
+      - name: save
+        if: always()
+        run: |
+          # 2026-12-07：同じファイルを別の実行が先に push すると rebase が衝突して結果が残らなかった（H-C4）。毎回 main に合わせてから書き直す
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_layers.json skylab-train/out/cloud_layers_tables.json /tmp/res/ 2>/dev/null || true
+          tail -300 skylab-train/pool_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_layers${{ inputs.tag }}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab cloud layers experiment (H-C6)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done

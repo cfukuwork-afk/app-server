@@ -18,12 +18,14 @@ MODELS = os.environ.get('MODELS', 'ecmwf_ifs025,gfs_seamless,icon_seamless,ukmo_
 # REQUIRE：比べる相手のモデルが出ている時刻だけに絞る（取得はするが、学習・平均には使わない）。条件をそろえた比較用
 REQUIRE = os.environ.get('REQUIRE', '')
 FETCH = MODELS + ([REQUIRE] if REQUIRE and REQUIRE not in MODELS else [])
-LEADS = [1, 2, 3, 5]
+LEADS = [int(x) for x in os.environ.get('LEADS', '1,2,3,5').split(',')]
 VARS = {'temperature_2m': 'tmpc', 'wind_speed_10m': 'wind_ms'}
 # CLOUD_ONLY=1：雲量だけ取る（晴れ間の実験用。Open-Meteo の重み付き呼び出し数が約 4 分の 1 になる）
 CLOUD_ONLY = os.environ.get('CLOUD_ONLY', '0') == '1'
 if CLOUD_ONLY:
     VARS = {}
+# CLOUD_LAYERS=1：下層・中層・上層の雲量も取る（H-C6 の実験用。crow の各行に lay として入る）
+EXTRA_CLOUD = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high'] if os.environ.get('CLOUD_LAYERS', '0') == '1' else []
 CLOUD = 'cloud_cover'  # 雲は回帰ではなく「晴れ間（BKN/OVC/VV の層がない）」の確率の較正に使う
 OUT = os.environ.get('OUT', 'results')
 os.makedirs(OUT + '/cache', exist_ok=True)
@@ -114,21 +116,21 @@ def obs(st):
 
 def fcst(st):
     lon, lat = coords[st][:2]
-    hourly = [f'{v}_previous_day{l}' for v in list(VARS) + [CLOUD] for l in LEADS]
+    hourly = [f'{v}_previous_day{l}' for v in list(VARS) + [CLOUD] + EXTRA_CLOUD for l in LEADS]
     out = defaultdict(dict)  # (時刻) → {(var, lead, model): 値}
     d = datetime.fromisoformat(START)
     while d <= datetime.fromisoformat(END):
         e = min(d + timedelta(days=89), datetime.fromisoformat(END))
         q = urllib.parse.urlencode({'latitude': lat, 'longitude': lon, 'hourly': ','.join(hourly), 'models': ','.join(FETCH),
             'start_date': d.date().isoformat(), 'end_date': e.date().isoformat(), 'wind_speed_unit': 'ms', 'timezone': 'GMT'})
-        j = json.loads(cached(f'fc_{st}_{d.date()}_{e.date()}' + ('' if len(FETCH) == 4 else '_' + str(len(FETCH))) + ('_c' if CLOUD_ONLY else '') + '.json', 'https://previous-runs-api.open-meteo.com/v1/forecast?' + q))
+        j = json.loads(cached(f'fc_{st}_{d.date()}_{e.date()}' + ('' if len(FETCH) == 4 else '_' + str(len(FETCH))) + ('_c' if CLOUD_ONLY else '') + ('_lay' + ''.join(map(str, LEADS)) if EXTRA_CLOUD else '') + '.json', 'https://previous-runs-api.open-meteo.com/v1/forecast?' + q))
         if 'hourly' not in j:
             say('no hourly', st, d.date(), str(j)[:200])
         else:
             H = j['hourly']
             for i, ts in enumerate(H['time']):
                 t = datetime.fromisoformat(ts)
-                for v in list(VARS) + [CLOUD]:
+                for v in list(VARS) + [CLOUD] + EXTRA_CLOUD:
                     for l in LEADS:
                         for m in FETCH:
                             x = H.get(f'{v}_previous_day{l}_{m}')
@@ -173,6 +175,8 @@ for st in STATIONS:
                 fs = [x for x in fs if x is not None]
                 if len(fs) >= 2:
                     crow.append(dict(st=st, t=t, lead=l, mean=sum(fs) / len(fs), spread=max(fs) - min(fs), y=O[t]['clearish']))
+                    if EXTRA_CLOUD:
+                        crow[-1]['lay'] = {(v, m): fv.get((v, l, m)) for v in EXTRA_CLOUD for m in MODELS}
     say(st, 'obs', len(O), 'fc', len(F), 'pairs', n)
 
 split = datetime.fromisoformat(SPLIT)
