@@ -1,0 +1,30 @@
+loaded africa_me 361144 ['DNMM', 'FACT', 'FAOR', 'GMMN', 'GOBD', 'HECA', 'HKJK', 'OMDB']
+loaded arctic_na 145017 ['CYZF', 'PAFA', 'PANC']
+loaded europe 676798 ['EDDB', 'EDDF', 'EDDH', 'EDDM', 'EHAM', 'EPWA', 'LEBL', 'LEMD', 'LFBO', 'LFLL', 'LFML', 'LFPG', 'LIMC', 'LIRF']
+loaded japan 374262 ['RJAA', 'RJCC', 'RJCK', 'RJFF', 'RJOO', 'RJSS', 'RJTT', 'ROAH']
+loaded nordic_arctic 241197 ['EFIV', 'EFKT', 'EFRO', 'ENTC', 'ESNQ']
+loaded oceania 337179 ['YBBN', 'YBCS', 'YMML', 'YPAD', 'YPDN', 'YPPH', 'YSSY']
+loaded s_america 427250 ['SACO', 'SAEZ', 'SBBR', 'SBGL', 'SBGR', 'SBPA', 'SCEL', 'SKBO', 'SPJC']
+loaded trop_asia 482380 ['RPLL', 'VABB', 'VHHH', 'VIDP', 'VOMM', 'VTBS', 'VVTS', 'WIII', 'WMKK', 'WSSS']
+loaded uk 532104 ['EGAA', 'EGBB', 'EGCC', 'EGGD', 'EGHH', 'EGLL', 'EGNT', 'EGPB', 'EGPD', 'EGPH', 'EGPK', 'EGSC']
+loaded us 580334 ['ATL', 'BOS', 'DEN', 'DFW', 'JFK', 'LAX', 'MIA', 'MSP', 'ORD', 'PHX', 'SEA', 'SFO']
+Traceback (most recent call last):
+  File "/home/runner/work/app-server/app-server/skylab-train/experiment_cloud_layers.py", line 115, in <module>
+    A = {g: arr(g, L) for g in ALL}
+            ^^^^^^^^^
+  File "/home/runner/work/app-server/app-server/skylab-train/experiment_cloud_layers.py", line 52, in arr
+    tot, low, mid, high = f(4, 7), f(7, 10), f(10, 13), f(13, 16)
+                          ^^^^^^^
+  File "/home/runner/work/app-server/app-server/skylab-train/experiment_cloud_layers.py", line 50, in <lambda>
+    f = lambda a, b: np.nanmean(np.array([[np.nan if x is None else x for x in r[a:b]] for r in rs], float), 1)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py", line 1043, in nanmean
+    cnt = np.sum(~mask, axis=axis, dtype=np.intp, keepdims=keepdims,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 2463, in sum
+    return _wrapreduction(
+           ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 83, in _wrapreduction
+    return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
