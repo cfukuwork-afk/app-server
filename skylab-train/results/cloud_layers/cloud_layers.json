@@ -1,0 +1,642 @@
+{
+ "regions": [
+  "africa_me",
+  "arctic_na",
+  "europe",
+  "japan",
+  "nordic_arctic",
+  "oceania",
+  "s_america",
+  "trop_asia",
+  "uk",
+  "us"
+ ],
+ "new": [
+  "oceania",
+  "trop_asia",
+  "s_america",
+  "africa_me"
+ ],
+ "split": "2025-09-01T00:00:00",
+ "by_lead": {
+  "1": {},
+  "3": {}
+ },
+ "quirk": {
+  "africa_me": {
+   "fill": {
+    "1": [
+     1.0,
+     0.998,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.997,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "arctic_na": {
+   "fill": {
+    "1": [
+     1.0,
+     0.997,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "europe": {
+   "fill": {
+    "1": [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "japan": {
+   "fill": {
+    "1": [
+     1.0,
+     0.997,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "nordic_arctic": {
+   "fill": {
+    "1": [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "oceania": {
+   "fill": {
+    "1": [
+     1.0,
+     0.997,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "s_america": {
+   "fill": {
+    "1": [
+     1.0,
+     0.997,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "trop_asia": {
+   "fill": {
+    "1": [
+     1.0,
+     0.997,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "uk": {
+   "fill": {
+    "1": [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  },
+  "us": {
+   "fill": {
+    "1": [
+     1.0,
+     0.997,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.996,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "1": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   },
+   "3": {
+    "tot90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm90": {
+     "n": 0,
+     "p_clearish": null
+    },
+    "lm<20_high>=70": {
+     "n": 0,
+     "p_clearish": null
+    }
+   }
+  }
+ },
+ "rule": {
+  "text": "(a) LORO_2d \u304c\u65b0\u3057\u30444\u5730\u57df\u3059\u3079\u3066\u30fb1\u65e5\u5148\u30683\u65e5\u5148\u3067 cur \u3088\u308a\u826f\u304f95%\u533a\u9593\u304c0\u3092\u307e\u305f\u304c\u306a\u3044 (b) LORO_2d \u304c LORO_tot \u3088\u308a\u826f\u3044\u5730\u57df\u304c3\u4ee5\u4e0a\uff081\u65e5\u5148\uff09",
+  "checks_a": {
+   "oceania|1": false,
+   "oceania|3": false,
+   "trop_asia|1": false,
+   "trop_asia|3": false,
+   "s_america|1": false,
+   "s_america|3": false,
+   "africa_me|1": false,
+   "africa_me|3": false
+  },
+  "beat_tot": 0,
+  "passed": false
+ }
+}

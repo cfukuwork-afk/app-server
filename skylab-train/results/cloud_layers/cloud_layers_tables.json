@@ -1,0 +1,449 @@
+{
+ "method": "ALL_2d\uff1a\u5168\u5730\u57df\uff08\u91cd\u307f\u3092\u63c3\u3048\u308b\uff09\u306e\u5b66\u7fd2\u671f\u9593\u3001\u4e0b\u5c64\uff0b\u4e2d\u5c64\uff081\u2212(1\u2212\u4f4e)(1\u2212\u4e2d)\uff0910% \u00d7 \u4e0a\u5c64 3 \u533a\u5206\uff08<30, 30\u301c70, \u226570\uff09\u306e\u8868\uff08experiment_cloud_layers.py\u3001H-C6\uff09",
+ "regions": [
+  "africa_me",
+  "arctic_na",
+  "europe",
+  "japan",
+  "nordic_arctic",
+  "oceania",
+  "s_america",
+  "trop_asia",
+  "uk",
+  "us"
+ ],
+ "high_bins": [
+  30,
+  70
+ ],
+ "by_lead": {
+  "1": {
+   "table": [
+    {
+     "lm_lo": 0,
+     "lm_hi": 10,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 10,
+     "lm_hi": 20,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 20,
+     "lm_hi": 30,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 30,
+     "lm_hi": 40,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 40,
+     "lm_hi": 50,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 50,
+     "lm_hi": 60,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 60,
+     "lm_hi": 70,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 70,
+     "lm_hi": 80,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 80,
+     "lm_hi": 90,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 90,
+     "lm_hi": 100,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 0,
+     "lm_hi": 10,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 10,
+     "lm_hi": 20,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 20,
+     "lm_hi": 30,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 30,
+     "lm_hi": 40,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 40,
+     "lm_hi": 50,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 50,
+     "lm_hi": 60,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 60,
+     "lm_hi": 70,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 70,
+     "lm_hi": 80,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 80,
+     "lm_hi": 90,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 90,
+     "lm_hi": 100,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 0,
+     "lm_hi": 10,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 10,
+     "lm_hi": 20,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 20,
+     "lm_hi": 30,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 30,
+     "lm_hi": 40,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 40,
+     "lm_hi": 50,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 50,
+     "lm_hi": 60,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 60,
+     "lm_hi": 70,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 70,
+     "lm_hi": 80,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 80,
+     "lm_hi": 90,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 90,
+     "lm_hi": 100,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    }
+   ]
+  },
+  "3": {
+   "table": [
+    {
+     "lm_lo": 0,
+     "lm_hi": 10,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 10,
+     "lm_hi": 20,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 20,
+     "lm_hi": 30,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 30,
+     "lm_hi": 40,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 40,
+     "lm_hi": 50,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 50,
+     "lm_hi": 60,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 60,
+     "lm_hi": 70,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 70,
+     "lm_hi": 80,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 80,
+     "lm_hi": 90,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 90,
+     "lm_hi": 100,
+     "high_bin": 0,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 0,
+     "lm_hi": 10,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 10,
+     "lm_hi": 20,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 20,
+     "lm_hi": 30,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 30,
+     "lm_hi": 40,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 40,
+     "lm_hi": 50,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 50,
+     "lm_hi": 60,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 60,
+     "lm_hi": 70,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 70,
+     "lm_hi": 80,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 80,
+     "lm_hi": 90,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 90,
+     "lm_hi": 100,
+     "high_bin": 1,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 0,
+     "lm_hi": 10,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 10,
+     "lm_hi": 20,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 20,
+     "lm_hi": 30,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 30,
+     "lm_hi": 40,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 40,
+     "lm_hi": 50,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 50,
+     "lm_hi": 60,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 60,
+     "lm_hi": 70,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 70,
+     "lm_hi": 80,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 80,
+     "lm_hi": 90,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    },
+    {
+     "lm_lo": 90,
+     "lm_hi": 100,
+     "high_bin": 2,
+     "n": 0,
+     "p": 0.5
+    }
+   ]
+  }
+ }
+}

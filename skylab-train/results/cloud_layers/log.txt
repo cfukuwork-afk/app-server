@@ -8,23 +8,46 @@ loaded s_america 427250 ['SACO', 'SAEZ', 'SBBR', 'SBGL', 'SBGR', 'SBPA', 'SCEL',
 loaded trop_asia 482380 ['RPLL', 'VABB', 'VHHH', 'VIDP', 'VOMM', 'VTBS', 'VVTS', 'WIII', 'WMKK', 'WSSS']
 loaded uk 532104 ['EGAA', 'EGBB', 'EGCC', 'EGGD', 'EGHH', 'EGLL', 'EGNT', 'EGPB', 'EGPD', 'EGPH', 'EGPK', 'EGSC']
 loaded us 580334 ['ATL', 'BOS', 'DEN', 'DFW', 'JFK', 'LAX', 'MIA', 'MSP', 'ORD', 'PHX', 'SEA', 'SFO']
-Traceback (most recent call last):
-  File "/home/runner/work/app-server/app-server/skylab-train/experiment_cloud_layers.py", line 115, in <module>
-    A = {g: arr(g, L) for g in ALL}
-            ^^^^^^^^^
-  File "/home/runner/work/app-server/app-server/skylab-train/experiment_cloud_layers.py", line 52, in arr
-    tot, low, mid, high = f(4, 7), f(7, 10), f(10, 13), f(13, 16)
-                          ^^^^^^^
-  File "/home/runner/work/app-server/app-server/skylab-train/experiment_cloud_layers.py", line 50, in <lambda>
-    f = lambda a, b: np.nanmean(np.array([[np.nan if x is None else x for x in r[a:b]] for r in rs], float), 1)
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py", line 1043, in nanmean
-    cnt = np.sum(~mask, axis=axis, dtype=np.intp, keepdims=keepdims,
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 2463, in sum
-    return _wrapreduction(
-           ^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 83, in _wrapreduction
-    return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+fill africa_me 1 180670 [1.0, 0.998, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill africa_me 3 180474 [0.997, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill arctic_na 1 72552 [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill arctic_na 3 72465 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill europe 1 338602 [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill europe 3 338196 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill japan 1 187247 [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill japan 3 187015 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill nordic_arctic 1 120671 [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill nordic_arctic 3 120526 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill oceania 1 168691 [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill oceania 3 168488 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill s_america 1 213755 [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill s_america 3 213495 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill trop_asia 1 241335 [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill trop_asia 3 241045 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill uk 1 266208 [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill uk 3 265896 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill us 1 290341 [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+fill us 3 289993 [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+skip africa_me 1 0
+skip arctic_na 1 0
+skip europe 1 0
+skip japan 1 0
+skip nordic_arctic 1 0
+skip oceania 1 0
+skip s_america 1 0
+skip trop_asia 1 0
+skip uk 1 0
+skip us 1 0
+skip africa_me 3 0
+skip arctic_na 3 0
+skip europe 3 0
+skip japan 3 0
+skip nordic_arctic 3 0
+skip oceania 3 0
+skip s_america 3 0
+skip trop_asia 3 0
+skip uk 3 0
+skip us 3 0
+rule {"text": "(a) LORO_2d が新しい4地域すべて・1日先と3日先で cur より良く95%区間が0をまたがない (b) LORO_2d が LORO_tot より良い地域が3以上（1日先）", "checks_a": {"oceania|1": false, "oceania|3": false, "trop_asia|1": false, "trop_asia|3": false, "s_america|1": false, "s_america|3": false, "africa_me|1": false, "africa_me|3": false}, "beat_tot": 0, "passed": false}
+quirk {"africa_me": {"fill": {"1": [1.0, 0.998, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.997, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "arctic_na": {"fill": {"1": [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "europe": {"fill": {"1": [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "japan": {"fill": {"1": [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "nordic_arctic": {"fill": {"1": [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "oceania": {"fill": {"1": [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "s_america": {"fill": {"1": [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "trop_asia": {"fill": {"1": [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "uk": {"fill": {"1": [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}, "us": {"fill": {"1": [1.0, 0.997, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "3": [0.996, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "1": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}, "3": {"tot90": {"n": 0, "p_clearish": null}, "lm90": {"n": 0, "p_clearish": null}, "lm<20_high>=70": {"n": 0, "p_clearish": null}}}}
+done
