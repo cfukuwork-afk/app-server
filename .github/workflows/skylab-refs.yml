@@ -1,0 +1,24 @@
+name: skylab-refs
+# 参考文献の書誌を Crossref で照会する（skylab-train/refs_queries.txt → results/refs/）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python skylab-train/verify_refs.py
+      - name: save
+        run: |
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          mkdir -p /tmp/r && cp skylab-train/results/refs/* /tmp/r/
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p skylab-train/results/refs && cp /tmp/r/* skylab-train/results/refs/ &&
+            git add skylab-train/results/refs && git commit -q -m "SkyLab reference metadata (Crossref)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done

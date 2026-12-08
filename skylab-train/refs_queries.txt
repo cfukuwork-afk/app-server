@@ -1,0 +1,34 @@
+# 2026-12-08：雲量の後処理・観測の性質・確率の較正・地点のまとめ方・冷え込み
+Vannitsem 2021 Statistical postprocessing for weather forecasts review challenges and avenues in a big data world
+Rasp Lerch 2018 Neural networks for postprocessing ensemble weather forecasts
+Gneiting Raftery Westveld Goldman 2005 Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation
+Raftery Gneiting Balabdaoui Polakowski 2005 Using Bayesian model averaging to calibrate forecast ensembles
+Glahn Lowry 1972 The use of model output statistics (MOS) in objective weather forecasting
+Hamill Juras 2006 Measuring forecast skill: is it real skill or is it the varying climatology
+Dai Hemri 2021 Spatially coherent postprocessing of cloud cover ensemble forecasts
+Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
+Wilks 2009 Extending logistic regression to provide full-probability-distribution MOS forecasts
+Messner Mayr Wilks Zeileis 2014 Extending extended logistic regression
+Murphy 1973 A new vector partition of the probability score
+Broecker 2012 Estimating reliability and resolution of probability forecasts through decomposition of the empirical score
+Niculescu-Mizil Caruana 2005 Predicting good probabilities with supervised learning
+Zadrozny Elkan 2002 Transforming classifier scores into accurate multiclass probability estimates
+Kunsch 1989 The jackknife and the bootstrap for general stationary observations
+Hogan Jakob Illingworth 2001 Comparison of ECMWF winter-season cloud fraction with radar-derived values
+Illingworth 2007 Cloudnet continuous evaluation of cloud profiles in seven operational models using ground-based observations
+Ahlgrimm Forbes 2014 Improving the representation of low clouds and drizzle in the ECMWF model based on ARM observations from the Azores
+Hogan Illingworth 2000 Deriving cloud overlap statistics from radar
+Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
+Gustavsson Karlsson Bogren Lindqvist 1998 Development of temperature patterns during clear nights
+Hamill Whitaker 2006 Probabilistic quantitative precipitation forecasts based on reforecast analogs theory and application
+Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
+Lerch Baran 2017 Similarity-based semilocal estimation of post-processing models
+Dabernig Mayr Messner Zeileis 2017 Spatial ensemble post-processing with standardized anomalies
+Hamill Engle Myrick Peroutka Finan Scheuerer 2017 The US National Blend of Models for statistical postprocessing of probability of precipitation
+Forbes Ahlgrimm 2014 On the representation of high-latitude boundary layer mixed-phase cloud in the ECMWF global model
+Crocker Mittermaier 2013 Exploratory use of a satellite cloud mask to verify NWP models
+Karlsson 2017 CLARA-A2 the second edition of the CM SAF cloud and radiation data record from 34 years of global AVHRR data
+Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts
+Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts
+Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction
+Comstock Jakob 2004 Evaluation of tropical cirrus cloud properties derived from ECMWF model output and ground based measurements over Nauru Island
