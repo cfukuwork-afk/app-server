@@ -47,13 +47,14 @@ cur = json.load(open(os.path.join(HERE, '..', 'apps', 'skylab', 'calibration.jso
 def arr(region, L):
     rs = [r for r in D[region]['rows'] if r[2] == L and sum(x is not None for x in r[4:7]) >= 2
           and all(sum(x is not None for x in r[k:k + 3]) >= 2 for k in (7, 10, 13))]
-    f = lambda a, b: np.nanmean(np.array([[np.nan if x is None else x for x in r[a:b]] for r in rs], float), 1)
+    # 2026-12-08：条件に合う行が 0 件だと 1 次元の配列になり落ちた（実行 47740657348）。形を固定する
+    f = lambda a, b: np.nanmean(np.array([[np.nan if x is None else x for x in r[a:b]] for r in rs], float).reshape(-1, b - a), 1)
     # 列：[地点, 時刻, リード, 晴れ間あり, 全雲量×3, 下層×3, 中層×3, 上層×3]（各 3 モデルは APP_MODELS の順）
     tot, low, mid, high = f(4, 7), f(7, 10), f(10, 13), f(13, 16)
-    return dict(test=np.array([datetime.fromisoformat(r[1]) >= split for r in rs]),
-                day=np.array([datetime.fromisoformat(r[1]).date().toordinal() for r in rs]),
+    return dict(test=np.array([datetime.fromisoformat(r[1]) >= split for r in rs], bool),
+                day=np.array([datetime.fromisoformat(r[1]).date().toordinal() for r in rs], int),
                 tot=tot, lm=100 * (1 - (1 - low / 100) * (1 - mid / 100)), high=high,
-                y=np.array([r[3] for r in rs], float), st=np.array([r[0] for r in rs]))
+                y=np.array([r[3] for r in rs], float), st=np.array([r[0] for r in rs], dtype=object))
 
 
 def cells(x, h=None, two=False):
@@ -111,6 +112,13 @@ result = {'regions': ALL, 'new': NEW, 'split': split.isoformat(), 'by_lead': {},
 export = {'method': 'ALL_2d：全地域（重みを揃える）の学習期間、下層＋中層（1−(1−低)(1−中)）10% × 上層 3 区分（<30, 30〜70, ≥70）の表（experiment_cloud_layers.py、H-C6）',
           'regions': ALL, 'high_bins': HB, 'by_lead': {}}
 leads = sorted({r[2] for d in D.values() for r in d['rows']})
+# 診断：地域・リードごとに、各列（全雲量・下層・中層・上層 × 3 モデル）が埋まっている割合
+for g in ALL:
+    for L in leads:
+        rr = [r for r in D[g]['rows'] if r[2] == L]
+        fill = [round(sum(r[k] is not None for r in rr) / max(1, len(rr)), 3) for k in range(4, 16)]
+        print('fill', g, L, len(rr), fill, flush=True)
+        result['quirk'].setdefault(g, {}).setdefault('fill', {})[str(L)] = fill
 for L in leads:
     A = {g: arr(g, L) for g in ALL}
     TR = {g: sub(A[g], ~A[g]['test']) for g in ALL}
@@ -125,7 +133,7 @@ for L in leads:
     res = {}
     for g in ALL:
         a = A[g]; te = a['test']
-        if te.sum() < 1000:
+        if te.sum() < 1000 or (~te).sum() < 1000:
             print('skip', g, L, int(te.sum())); continue
         yte, day, stte = a['y'][te], a['day'][te], a['st'][te]
         others = [TR[h] for h in ALL if h != g]

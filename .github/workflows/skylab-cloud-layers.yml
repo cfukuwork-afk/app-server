@@ -8,10 +8,13 @@ on:
       newregions: {description: '見たことのない地域（採用条件の判定に使う）', default: 'oceania,trop_asia,s_america,africa_me'}
       leads: {description: 'リード（日）', default: '1,3'}
       tag: {description: '結果の保存先 results/cloud_layers<tag>', default: ''}
+      from_run: {description: '書き出し済みの実行 ID（指定すると書き出しを飛ばし、その実行の clay-* を使う）', default: ''}
 permissions:
   contents: write
+  actions: read
 jobs:
   dump:
+    if: inputs.from_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -58,7 +61,11 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install scikit-learn numpy
       - uses: actions/download-artifact@v4
+        if: inputs.from_run == ''
         with: {path: skylab-train/dumps, pattern: 'clay-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/dumps, pattern: 'clay-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
       - name: pool
         run: cd skylab-train && NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_layers.py 2>&1 | tee pool_log.txt
       - uses: actions/upload-artifact@v4
