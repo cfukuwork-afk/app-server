@@ -116,7 +116,10 @@ def obs(st):
 
 def fcst(st):
     lon, lat = coords[st][:2]
-    hourly = [f'{v}_previous_day{l}' for v in list(VARS) + [CLOUD] + EXTRA_CLOUD for l in LEADS]
+    # リード 0（2026-12-08）：previous-runs API は雲の層（下層・中層・上層）を「previous_dayN」では返さない（全部空）。
+    # 接尾辞なしの値（各時刻のいちばん新しい実行＝0〜24 時間先）だけは層が入っているので、LEADS に 0 を入れるとそれを取る
+    pd = lambda v, l: v if l == 0 else f'{v}_previous_day{l}'
+    hourly = [pd(v, l) for v in list(VARS) + [CLOUD] + EXTRA_CLOUD for l in LEADS]
     out = defaultdict(dict)  # (時刻) → {(var, lead, model): 値}
     d = datetime.fromisoformat(START)
     while d <= datetime.fromisoformat(END):
@@ -133,7 +136,7 @@ def fcst(st):
                 for v in list(VARS) + [CLOUD] + EXTRA_CLOUD:
                     for l in LEADS:
                         for m in FETCH:
-                            x = H.get(f'{v}_previous_day{l}_{m}')
+                            x = H.get(f'{pd(v, l)}_{m}')
                             if x and x[i] is not None:
                                 out[t][(v, l, m)] = x[i]
         d = e + timedelta(days=1); time.sleep(1)

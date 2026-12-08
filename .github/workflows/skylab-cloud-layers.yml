@@ -75,7 +75,7 @@ jobs:
         if: inputs.from_run != ''
         with: {path: skylab-train/dumps, pattern: 'clay-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
       - name: pool
-        run: cd skylab-train && NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_layers.py 2>&1 | tee pool_log.txt
+        run: cd skylab-train && RULE_LEADS=${{ inputs.leads }} NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_layers.py 2>&1 | tee pool_log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'cloud-layers-result', path: 'skylab-train/out/cloud_layers*.json', retention-days: 30}

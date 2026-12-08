@@ -137,7 +137,9 @@ for L in leads:
             print('skip', g, L, int(te.sum())); continue
         yte, day, stte = a['y'][te], a['day'][te], a['st'][te]
         others = [TR[h] for h in ALL if h != g]
-        ps = np.array([r['p'] for r in cur['by_lead'][str(L)]['table']])
+        # アプリは日単位で最も近いリードの表を使う（リード 0 には 1 日先の表）
+        ck = min(cur['by_lead'], key=lambda k: abs(int(k) - max(L, 1)))
+        ps = np.array([r['p'] for r in cur['by_lead'][ck]['table']])
         P = {'cur': ps[cells(a['tot'][te])]}
         for k, (key, two) in VARIANTS.items():
             P['LORO_' + k] = predict(table(others, key, two), a, te, key, two)
@@ -168,14 +170,16 @@ for L in leads:
     result['by_lead'][str(L)] = res
 
 ok_a, beat = {}, 0
+RL = [x for x in os.environ.get('RULE_LEADS', '1,3').split(',') if x in result['by_lead']]
+BL = RL[0] if RL else '1'
 for g in NEW:
-    for L in ('1', '3'):
+    for L in RL:
         m = result['by_lead'].get(L, {}).get(g, {}).get('methods', {}).get('LORO_2d')
         ok_a[f'{g}|{L}'] = bool(m and m['ci95_vs_cur'][1] < 0)
-    m = result['by_lead'].get('1', {}).get(g, {}).get('methods', {})
+    m = result['by_lead'].get(BL, {}).get(g, {}).get('methods', {})
     if m.get('LORO_2d') and m['LORO_2d']['brier'] < m['LORO_tot']['brier']:
         beat += 1
-result['rule'] = {'text': '(a) LORO_2d が新しい4地域すべて・1日先と3日先で cur より良く95%区間が0をまたがない (b) LORO_2d が LORO_tot より良い地域が3以上（1日先）',
+result['rule'] = {'text': f'(a) LORO_2d が新しい4地域すべて・リード {RL} で cur より良く95%区間が0をまたがない (b) LORO_2d が LORO_tot より良い地域が3以上（リード {BL}）',
                   'checks_a': ok_a, 'beat_tot': beat, 'passed': bool(ok_a) and all(ok_a.values()) and len(NEW) >= 4 and beat >= 3}
 print('rule', json.dumps(result['rule'], ensure_ascii=False))
 print('quirk', json.dumps(result['quirk']))
