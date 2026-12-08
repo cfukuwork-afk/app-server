@@ -8,13 +8,21 @@ on:
       newregions: {description: '見たことのない地域（採用条件の判定に使う）', default: 'oceania,trop_asia,s_america,africa_me'}
       leads: {description: 'リード（日）', default: '1,3'}
       tag: {description: '結果の保存先 results/cloud_layers<tag>', default: ''}
+      probe: {description: '1 にすると、雲の層が API にあるか調べるだけ', default: '0'}
       from_run: {description: '書き出し済みの実行 ID（指定すると書き出しを飛ばし、その実行の clay-* を使う）', default: ''}
 permissions:
   contents: write
   actions: read
 jobs:
+  probe:
+    if: inputs.probe == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 skylab-train/probe_layers.py
   dump:
-    if: inputs.from_run == ''
+    if: inputs.from_run == '' && inputs.probe != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -52,7 +60,7 @@ jobs:
         with: {name: 'clay-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 14}
   pool:
     needs: dump
-    if: always()
+    if: always() && inputs.probe != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
