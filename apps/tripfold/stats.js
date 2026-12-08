@@ -8,7 +8,23 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const BOT = /bot|crawl|spider|slurp|preview|fetch|monitor|curl|wget|python|node|axios|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegram|discord|slack/i;
+const BOT = /bot|crawl|spider|slurp|preview|fetch|monitor|curl|wget|python|node|axios|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|scan|scrap|phantom|selenium|puppeteer|playwright|go-http|java\/|okhttp|httpclient|libwww|ahrefs|semrush|mj12|petal|bytespider|gptbot|ccbot|claude|perplexity|dataforseo|censys|zgrab|archive/i;
+// 人のブラウザなら必ず送ってくるもの。どれかが欠けていれば自動のアクセスとみなして数えない
+//  - ブラウザの名乗りが Mozilla/ で始まる、言語の設定（Accept-Language）がある
+//  - Sec-Fetch-Dest があるときは、ページを開いた（document）ときだけ数える
+function isBot(req) {
+  const h = req.headers;
+  const ua = String(h['user-agent'] || '');
+  if (!ua || BOT.test(ua) || !/^Mozilla\//.test(ua)) return true;
+  if (!h['accept-language']) return true;
+  if (h['sec-fetch-dest'] && h['sec-fetch-dest'] !== 'document') return true;
+  if (h['sec-purpose'] || /prefetch|prerender/i.test(String(h.purpose || h['x-purpose'] || ''))) return true;
+  return false;
+}
+// 「どこから来たか」は、検索・SNS・AI・知っているサイトだけを名前で数え、それ以外は「その他」にまとめる
+// （宣伝目的の偽の参照元＝リファラースパムが一覧を埋めないように）
+const REF_OK = /(^|\.)(google|bing|yahoo|duckduckgo|ecosia|naver|baidu|yandex|brave|qwant|startpage|t\.co|x\.com|twitter\.com|facebook\.com|instagram\.com|threads\.net|line\.me|linkedin\.com|reddit\.com|pinterest\.[a-z.]+|youtube\.com|tiktok\.com|note\.com|hatena\.ne\.jp|hatenablog\.[a-z]+|ameblo\.jp|chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|apple\.com|github\.com|qiita\.com|zenn\.dev)(\.[a-z.]+)?$/;
+const refName = (h) => (REF_OK.test(h) ? h.replace(/^(m|l|lm|out|search)\./, '') : 'その他');
 const PAGE = /^\/($|t($|\/[0-9a-z]+$)|press\/[0-9a-z]+$|guides($|\/[a-z0-9-]+$)|dna\/[0-9a-z]+$|privacy$|legal$)/;
 // 予約リンクのクリック（どのサイトへ・どのしおりから）。ここにない名前は数えない
 const BRANDS = ['klook', 'kkday', 'gyg', 'airalo', 'rakuten', 'booking'];
@@ -17,6 +33,7 @@ module.exports = function makeStats({ DATA, extra }) {
   const DIR = path.join(DATA, 'stats');
   fs.mkdirSync(DIR, { recursive: true });
   const PASS = path.join(DIR, 'pass.json');
+  const TODAY = path.join(DIR, '.today.json');
   let day = '';
   let cur = null;
   let salt = '';
@@ -31,28 +48,38 @@ module.exports = function makeStats({ DATA, extra }) {
     flush();
     day = d;
     salt = crypto.randomBytes(16).toString('hex');
+    seen = new Set();
     try {
       cur = JSON.parse(fs.readFileSync(file(d), 'utf8'));
     } catch {
       cur = { pv: 0, uv: 0, pages: {}, refs: {}, sp: 0 };
     }
+    // 再起動しても同じ日の同じ人を2回数えないよう、その日の乱数と訪問者の印を別ファイルに残す（日が変わったら上書きして消える）
+    try {
+      const t = JSON.parse(fs.readFileSync(TODAY, 'utf8'));
+      if (t.day === d && t.salt) {
+        salt = t.salt;
+        seen = new Set(t.seen || []);
+        return;
+      }
+    } catch {}
     if (!cur.clicks) {
       cur.clicks = {};
       cur.clickFrom = {};
     }
-    seen = new Set();
   }
   function flush() {
     if (!dirty || !cur) return;
     dirty = false;
     fsp.writeFile(file(day), JSON.stringify(cur)).catch(() => {});
+    fsp.writeFile(TODAY, JSON.stringify({ day, salt, seen: [...seen] }), { mode: 0o600 }).catch(() => {});
   }
   setInterval(flush, 60 * 1000).unref();
 
   function hit(req, p, ip) {
     if (req.method !== 'GET' || !PAGE.test(p)) return;
     const ua = String(req.headers['user-agent'] || '');
-    if (!ua || BOT.test(ua) || ip === 'self') return;
+    if (ip === 'self' || isBot(req)) return;
     roll();
     cur.pv++;
     const key = p.startsWith('/t/') ? '/t/*' : p.startsWith('/press/') ? '/press/*' : p.startsWith('/dna/') ? '/dna/*' : p;
@@ -68,7 +95,10 @@ module.exports = function makeStats({ DATA, extra }) {
     try {
       ref = new URL(String(req.headers.referer || '')).hostname.replace(/^www\./, '');
     } catch {}
-    if (ref && ref !== 'tripfold.net') cur.refs[ref] = (cur.refs[ref] || 0) + 1;
+    if (ref && ref !== 'tripfold.net' && !/\.sslip\.io$/.test(ref)) {
+      const r = refName(ref);
+      cur.refs[r] = (cur.refs[r] || 0) + 1;
+    }
     dirty = true;
   }
 
@@ -82,12 +112,13 @@ module.exports = function makeStats({ DATA, extra }) {
     res.writeHead(204);
     res.end();
     const ua = String(req.headers['user-agent'] || '');
-    if (!ua || BOT.test(ua) || limited(ip, 'click', 30, 10 * 60 * 1000)) return;
+    if (!ua || BOT.test(ua) || !/^Mozilla\//.test(ua) || limited(ip, 'click', 30, 10 * 60 * 1000)) return;
     const [b, id] = s.split('|');
     if (!BRANDS.includes(b)) return;
     roll();
     cur.clicks[b] = (cur.clicks[b] || 0) + 1;
-    if (/^[a-z0-9]{10}$/.test(id || '')) cur.clickFrom[id] = (cur.clickFrom[id] || 0) + 1;
+    // しおり（10文字のID）か、ガイド記事（g:<slug>）から押された
+    if (/^[a-z0-9]{10}$/.test(id || '') || /^g:[a-z0-9-]{1,80}$/.test(id || '')) cur.clickFrom[id] = (cur.clickFrom[id] || 0) + 1;
     dirty = true;
   }
 
@@ -121,7 +152,10 @@ module.exports = function makeStats({ DATA, extra }) {
       for (const [k, n] of Object.entries(d.pages)) pages[k] = (pages[k] || 0) + n;
       for (const [k, n] of Object.entries(d.refs)) refs[k] = (refs[k] || 0) + n;
       for (const [k, n] of Object.entries(d.clicks || {})) (clicks[k] = (clicks[k] || 0) + n), (ctotal += n);
-      for (const [k, n] of Object.entries(d.clickFrom || {})) clickFrom['/t/' + k] = (clickFrom['/t/' + k] || 0) + n;
+      for (const [k, n] of Object.entries(d.clickFrom || {})) {
+        const key = k.startsWith('g:') ? '/guides/' + k.slice(2) : '/t/' + k;
+        clickFrom[key] = (clickFrom[key] || 0) + n;
+      }
     }
     const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v}</td></tr>`).join('');
     const t = cur;
@@ -130,9 +164,9 @@ module.exports = function makeStats({ DATA, extra }) {
 <h2>日別</h2><table><tr><th>日付</th><th>PV</th><th>訪問者</th><th>スマホ</th></tr>${rows.join('')}</table>
 <h2>よく見られたページ</h2><table>${top(pages, 30)}</table>
 <h2>予約リンクのクリック（合計 ${ctotal}）</h2><table>${top(clicks, 10) || '<tr><td>まだありません</td></tr>'}</table>
-<h2>クリックが多いしおり</h2><table>${top(clickFrom, 15) || '<tr><td>まだありません</td></tr>'}</table>
+<h2>クリックが多いページ</h2><table>${top(clickFrom, 15) || '<tr><td>まだありません</td></tr>'}</table>
 <h2>どこから来たか</h2><table>${top(refs, 20) || '<tr><td>まだありません</td></tr>'}</table>
-<p style="color:#888;font-size:12px">ボット・検索エンジンの巡回は除いています。訪問者数は同じ日の同じ端末を1人として数えています。</p>${extra ? extra() : ''}`));
+<p style="color:#888;font-size:12px">ボット・検索エンジンの巡回、ブラウザらしくない自動アクセスは除いています（2026-12-09から判定を強化）。訪問者数は同じ日の同じ端末を1人として数えています。「その他」は検索・SNS以外の参照元（偽の参照元を含む）。</p>${extra ? extra() : ''}`));
   }
 
   async function route(req, res, p, ip, limited) {

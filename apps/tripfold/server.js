@@ -534,6 +534,8 @@ function diskHtml() {
     return '';
   }
 }
+// ガイド記事に付ける小さなスクリプト：リンク先からサイト名を判断して送る
+const GUIDE_CLICK = (name) => `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!navigator.sendBeacon)return;var h=a.href,b='';var m=h.match(/tp\\.media\\/r\\?campaign_id=(\\d+)/);if(m)b={'137':'klook','541':'airalo','633':'kkday'}[m[1]]||'';else if(/getyourguide\\./.test(h))b='gyg';else if(/booking\\.com/.test(h))b='booking';else if(/rakuten\\.co\\.jp/.test(h))b='rakuten';if(b)navigator.sendBeacon('/v1/c',b+'|g:${name}')});</script>`;
 const stats = require('./stats')({ DATA, extra: () => usage.html() + diskHtml() });
 const pub = require('./public-trips')({ DATA, send, readJson, limited, APP_STORE, PORT });
 const mail = require('./mail')({ DATA, send, readJson, limited });
@@ -626,7 +628,9 @@ const server = http.createServer(async (req, res) => {
       const f = path.join(__dirname, 'public', 'guides', name + '.html');
       if (!fs.existsSync(f)) return send(res, 404, { error: 'not found' });
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' });
-      return fs.createReadStream(f).pipe(res);
+      // 予約リンク（Klook・Airalo など）が押されたら数える。しおりページと同じ /v1/c に「サイト名|g:記事名」を送る
+      const html = await fsp.readFile(f, 'utf8');
+      return res.end(html.replace('</body>', GUIDE_CLICK(name) + '</body>'));
     }
     // 紹介ページ・プライバシーポリシー
     if ((p === '/' || p === '/privacy' || p === '/legal') && req.method === 'GET') {
