@@ -5,7 +5,7 @@ name: skylab-cloud-expand
 on:
   workflow_dispatch:
     inputs:
-      regions: {description: '書き出す地域（空なら書き出さない）', default: 'east_asia,canada_s,mexico_ca,mideast,europe_ext'}
+      regions: {description: '書き出す地域（none で書き出さない）', default: 'east_asia,canada_s,mexico_ca,mideast,europe_ext'}
       newregions: {description: '表を作って判定する地域', default: 'east_asia,canada_s,mexico_ca,mideast,europe_ext'}
       from_run: {description: '書き出し済みの実行（skylab-cloud-global の cgl-*）。既知の地域（REF）もここから取る', default: '47603316390'}
       tag: {description: '保存先 results/cloud_expand<tag>', default: ''}
