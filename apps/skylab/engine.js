@@ -17,7 +17,7 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../../../tabi-shiori/skylab/src/sky.ts
+// src/sky.ts
 var sky_exports = {};
 __export(sky_exports, {
   ENGINE_VERSION: () => ENGINE_VERSION,
@@ -34,6 +34,7 @@ __export(sky_exports, {
   nightSky: () => nightSky,
   obsKind: () => obsKind,
   pClear: () => pClear,
+  pClearLayered: () => pClearLayered,
   rainbow: () => rainbow,
   skyCloud: () => skyCloud,
   stars: () => stars,
@@ -43,7 +44,7 @@ __export(sky_exports, {
 });
 module.exports = __toCommonJS(sky_exports);
 
-// ../../../tabi-shiori/skylab/node_modules/astronomy-engine/esm/astronomy.js
+// ../../../../tmp/claude-0/-home-claude/9431725a-f258-5442-8853-0141def1cff4/scratchpad/build/node_modules/astronomy-engine/esm/astronomy.js
 var C_AUDAY = 173.1446326846693;
 var KM_PER_AU = 14959787069098932e-8;
 var DEG2RAD = 0.017453292519943295;
@@ -3036,8 +3037,8 @@ var NodeEventKind;
   NodeEventKind2[NodeEventKind2["Descending"] = -1] = "Descending";
 })(NodeEventKind || (NodeEventKind = {}));
 
-// ../../../tabi-shiori/skylab/src/sky.ts
-var ENGINE_VERSION = "sky-1.5.0";
+// src/sky.ts
+var ENGINE_VERSION = "sky-1.6.0";
 var nearestLead = (leads, leadH) => {
   const day = Math.max(1, Math.round(leadH / 24));
   return leads.map(Number).sort((a, b) => a - b).reduce((a, b) => Math.abs(b - day) < Math.abs(a - day) ? b : a);
@@ -3051,6 +3052,10 @@ function interp(xs, ys, x) {
   return xs[i] === xs[i - 1] ? ys[i] : ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
 }
 function regionOf(cal, lat, lon) {
+  const g = regionName(cal, lat, lon);
+  return g ? cal.regional.regions[g] : null;
+}
+function regionName(cal, lat, lon) {
   if (!cal?.regional || lat == null || lon == null) return null;
   let best = null, bd = Infinity;
   const r = Math.PI / 180;
@@ -3064,7 +3069,20 @@ function regionOf(cal, lat, lon) {
       }
     }
   }
-  return best && bd <= cal.regional.radius_km ? cal.regional.regions[best] : null;
+  return best && bd <= cal.regional.radius_km ? best : null;
+}
+function pClearLayered(leadH, cal, h, lat, lon) {
+  const L = cal?.layered;
+  if (!L || !(leadH < L.max_lead_h)) return null;
+  const g = regionName(cal, lat, lon);
+  const tab = g ? L.regions[g] : void 0;
+  const low = h.cloud_cover_low?.mean, mid = h.cloud_cover_mid?.mean, high = h.cloud_cover_high?.mean;
+  if (!tab || tab.length !== 10 * (L.high_bins.length + 1) || low == null || mid == null || high == null) return null;
+  const lm = 100 * (1 - (1 - Math.max(0, Math.min(100, low)) / 100) * (1 - Math.max(0, Math.min(100, mid)) / 100));
+  let hb = 0;
+  while (hb < L.high_bins.length && high >= L.high_bins[hb]) hb++;
+  const p = tab[hb * 10 + Math.min(9, Math.floor(lm / 10))];
+  return p != null && isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
 }
 function pClear(cloud, leadH, cal, h, lat, lon) {
   if (cloud == null || !isFinite(cloud)) return { p: null, calibrated: false };
@@ -3074,6 +3092,10 @@ function pClear(cloud, leadH, cal, h, lat, lon) {
     const R = reg.by_lead[String(nearestLead(Object.keys(reg.by_lead), leadH))];
     const by = h?.cloud_cover?.by;
     const plain = h && by && !(h.obs && h.obs.w > 0) && modelCloud(h) !== 100;
+    if (plain) {
+      const pl = pClearLayered(leadH, cal, h, lat, lon);
+      if (pl != null) return { p: pl, calibrated: true };
+    }
     if (R && plain) {
       const ps = Object.entries(R.models).map(([m2, tab]) => by[m2] == null ? null : tab[Math.min(9, Math.max(0, Math.floor(by[m2] / 10)))]).filter((x) => x != null);
       if (ps.length >= 2) return { p: Math.max(0, Math.min(1, interp(R.recal.x, R.recal.y, ps.reduce((a, b) => a + b, 0) / ps.length))), calibrated: true };
@@ -3380,14 +3402,17 @@ function meteorNight(lat, lon, w, now, cal = null) {
   const best = [...hours].sort((a, b) => (b.vis ?? b.rate * 0.5) - (a.vis ?? a.rate * 0.5))[0];
   const v = best.vis ?? 0;
   const mp = moonPos(lat, lon, best.t);
+  let i0 = hours.indexOf(best), i1 = i0;
+  while (i0 > 0 && hours[i0].t.getTime() - hours[i0 - 1].t.getTime() <= 36e5) i0--;
+  while (i1 < hours.length - 1 && hours[i1 + 1].t.getTime() - hours[i1].t.getTime() <= 36e5) i1++;
   return {
     key: "meteor",
     exp: false,
     facts: [],
     level: best.vis == null ? -1 : v >= 30 ? 3 : v >= 10 ? 2 : v > 0 ? 1 : 0,
-    start: hours[0].t,
+    start: hours[i0].t,
     peak: best.t,
-    end: new Date(hours[hours.length - 1].t.getTime() + 36e5),
+    end: new Date(hours[i1].t.getTime() + 36e5),
     dir: Horizon(best.t, o, s.ra / 15, s.dec, "normal").azimuth,
     extra: { shower: s, rate: best.rate, vis: best.vis, moonDark: mp.alt > 0 ? 1 - mp.frac : 1, hours }
   };
@@ -3534,6 +3559,7 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
   nightSky,
   obsKind,
   pClear,
+  pClearLayered,
   rainbow,
   skyCloud,
   stars,
