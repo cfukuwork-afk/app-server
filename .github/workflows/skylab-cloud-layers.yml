@@ -11,6 +11,7 @@ on:
       probe: {description: '1 にすると、雲の層が API にあるか調べるだけ', default: '0'}
       from_run: {description: '書き出し済みの実行 ID（指定すると書き出しを飛ばし、その実行の clay-* を使う）', default: ''}
       extra_run: {description: '別の実行の clay-* も足して比べる（欠けた地域だけ書き出し直すとき）', default: ''}
+      practice: {description: '1 にすると METAR の上層雲の報告の仕方を測り、同じ仕方の地域だけの表（H-C8）も比べる', default: '0'}
 permissions:
   contents: write
   actions: read
@@ -63,7 +64,7 @@ jobs:
     needs: dump
     if: always() && inputs.probe != '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -78,16 +79,19 @@ jobs:
       - uses: actions/download-artifact@v4
         if: inputs.from_run != ''
         with: {path: skylab-train/dumps, pattern: 'clay-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: practice
+        if: inputs.practice == '1'
+        run: cd skylab-train && DUMPS=dumps OUT=out python metar_practice.py 2>&1 | tee practice_log.txt
       - name: pool
-        run: cd skylab-train && RULE_LEADS=${{ inputs.leads }} NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_layers.py 2>&1 | tee pool_log.txt
+        run: cd skylab-train && PRACTICE=out/metar_practice.json RULE_LEADS=${{ inputs.leads }} NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_layers.py 2>&1 | tee pool_log.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: 'cloud-layers-result', path: 'skylab-train/out/cloud_layers*.json', retention-days: 30}
+        with: {name: 'cloud-layers-result', path: 'skylab-train/out/*.json', retention-days: 30}
       - name: save
         if: always()
         run: |
           # 2026-12-07：同じファイルを別の実行が先に push すると rebase が衝突して結果が残らなかった（H-C4）。毎回 main に合わせてから書き直す
-          mkdir -p /tmp/res && cp skylab-train/out/cloud_layers.json skylab-train/out/cloud_layers_tables.json /tmp/res/ 2>/dev/null || true
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_layers.json skylab-train/out/cloud_layers_tables.json skylab-train/out/metar_practice.json /tmp/res/ 2>/dev/null || true
           tail -300 skylab-train/pool_log.txt > /tmp/res/log.txt || true
           git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
           d=skylab-train/results/cloud_layers${{ inputs.tag }}

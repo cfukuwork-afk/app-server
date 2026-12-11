@@ -42,6 +42,11 @@ for p in sorted(glob.glob(os.environ.get('DUMPS', 'dumps') + '/**/crow_*.json.gz
 ALL = sorted(D); NEW = [g for g in NEW if g in D]
 split = datetime.fromisoformat(next(iter(D.values()))['split'])
 cur = json.load(open(os.path.join(HERE, '..', 'apps', 'skylab', 'calibration.json')))
+# H-C8（2026-12-11）：PRACTICE に metar_practice.json を渡すと、「上層雲を報告するか」が同じ地域だけで作る層の表（LORO_2d_same）も比べる
+PR = json.load(open(os.environ['PRACTICE'])) if os.environ.get('PRACTICE') and os.path.exists(os.environ['PRACTICE']) else None
+GRP = {g: (PR['regions'].get(g) or {}).get('group') for g in D} if PR else {}
+if PR:
+    print('practice', json.dumps({g: [GRP[g], (PR['regions'].get(g) or {}).get('hi_bkn')] for g in D}), flush=True)
 
 
 def arr(region, L):
@@ -144,6 +149,9 @@ for L in leads:
         for k, (key, two) in VARIANTS.items():
             P['LORO_' + k] = predict(table(others, key, two), a, te, key, two)
             P['R_' + k] = predict(table([TR[g]], key, two), a, te, key, two)
+        same = [TR[h] for h in ALL if h != g and GRP.get(h) is not None and GRP.get(h) == GRP.get(g)]
+        if same:
+            P['LORO_2d_same'] = predict(table(same, 'lm', True), a, te, 'lm', True)
         trm = np.array([datetime.fromordinal(int(x)).month for x in TR[g]['day']]); tem = np.array([datetime.fromordinal(int(x)).month for x in day])
         g0 = TR[g]['y'].mean(); clim = {}
         for s, mo, yy in zip(TR[g]['st'], trm, TR[g]['y']):
@@ -158,6 +166,9 @@ for L in leads:
                 d['ci95_vs_cur'] = boot_ci(se, se0, day)
                 if k.startswith('LORO_') and k != 'LORO_tot':
                     d['ci95_vs_LORO_tot'] = boot_ci(se, seT, day)
+                if k == 'LORO_2d_same':
+                    d['ci95_vs_LORO_2d'] = boot_ci(se, (P['LORO_2d'] - yte) ** 2, day)
+                    d['group'] = GRP.get(g); d['from'] = [h for h in ALL if h != g and GRP.get(h) == GRP.get(g)]
                 if k in ('R_lm', 'R_2d'):
                     d['ci95_vs_R_tot'] = boot_ci(se, (P['R_tot'] - yte) ** 2, day)
             r['methods'][k] = d
@@ -181,6 +192,19 @@ for g in NEW:
         beat += 1
 result['rule'] = {'text': f'(a) LORO_2d が新しい4地域すべて・リード {RL} で cur より良く95%区間が0をまたがない (b) LORO_2d が LORO_tot より良い地域が3以上（リード {BL}）',
                   'checks_a': ok_a, 'beat_tot': beat, 'passed': bool(ok_a) and all(ok_a.values()) and len(NEW) >= 4 and beat >= 3}
+if PR:
+    # H-C8 の事前の採用条件（2026-12-09 に決めたもの）
+    c8 = {}
+    for L in RL:
+        for g in ALL:
+            m = result['by_lead'].get(L, {}).get(g, {}).get('methods', {}).get('LORO_2d_same')
+            if g in ('japan', 'us'):
+                c8[f'{g}|{L}'] = bool(m and m['ci95_vs_cur'][1] < 0 and m['ci95_vs_LORO_2d'][1] < 0)
+            else:
+                c8[f'{g}|{L}'] = bool(m is None and GRP.get(g) is not None or (m and m['ci95_vs_LORO_2d'][1] <= 0.002))
+    result['rule_c8'] = {'text': '日本・米国で LORO_2d_same が cur と LORO_2d の両方に勝ち（95%区間が0をまたがない）、他の8地域で LORO_2d より悪化しない（差の区間の上限 +0.002 以下）',
+                         'groups': GRP, 'checks': c8, 'passed': bool(c8) and all(c8.values())}
+    print('rule_c8', json.dumps(result['rule_c8'], ensure_ascii=False))
 print('rule', json.dumps(result['rule'], ensure_ascii=False))
 print('quirk', json.dumps(result['quirk']))
 os.makedirs(OUT, exist_ok=True)
