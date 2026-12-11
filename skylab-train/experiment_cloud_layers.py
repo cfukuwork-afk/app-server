@@ -56,7 +56,8 @@ def arr(region, L):
     f = lambda a, b: np.nanmean(np.array([[np.nan if x is None else x for x in r[a:b]] for r in rs], float).reshape(-1, b - a), 1)
     # 列：[地点, 時刻, リード, 晴れ間あり, 全雲量×3, 下層×3, 中層×3, 上層×3]（各 3 モデルは APP_MODELS の順）
     tot, low, mid, high = f(4, 7), f(7, 10), f(10, 13), f(13, 16)
-    return dict(test=np.array([datetime.fromisoformat(r[1]) >= split for r in rs], bool),
+    pm = np.array([[np.nan if x is None else x for x in r[4:7]] for r in rs], float).reshape(-1, 3)
+    return dict(pm=pm, test=np.array([datetime.fromisoformat(r[1]) >= split for r in rs], bool),
                 day=np.array([datetime.fromisoformat(r[1]).date().toordinal() for r in rs], int),
                 tot=tot, lm=100 * (1 - (1 - low / 100) * (1 - mid / 100)), high=high,
                 y=np.array([r[3] for r in rs], float), st=np.array([r[0] for r in rs], dtype=object))
@@ -149,6 +150,22 @@ for L in leads:
         for k, (key, two) in VARIANTS.items():
             P['LORO_' + k] = predict(table(others, key, two), a, te, key, two)
             P['R_' + k] = predict(table([TR[g]], key, two), a, te, key, two)
+        # 2026-12-11：今アプリにある地域の表（各モデル較正→平均→再較正、H-C2。リード0にはアプリと同じく1日先の表）と比べる
+        RG = (cur.get('regional') or {}).get('regions', {}).get(g)
+        if RG:
+            R1 = RG['by_lead'][min(RG['by_lead'], key=lambda k: abs(int(k) - 1))]
+            pmt = a['pm'][te]; MO = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless']
+            pp = np.full(pmt.shape, np.nan)
+            for j, mo in enumerate(MO):
+                if mo in R1['models']:
+                    ok = ~np.isnan(pmt[:, j])
+                    pp[ok, j] = np.array(R1['models'][mo])[np.minimum(9, np.clip(pmt[ok, j], 0, 100) // 10).astype(int)]
+            cnt = (~np.isnan(pp)).sum(1); avg = np.nanmean(np.where(cnt[:, None] >= 2, pp, np.nan), 1)
+            fb = np.array([r['p'] for r in R1['fallback']])[cells(a['tot'][te])]
+            P['DEP'] = np.where(cnt >= 2, np.interp(np.nan_to_num(avg), R1['recal']['x'], R1['recal']['y']), fb)
+            T2 = table([TR[g]], 'lm', True)
+            export.setdefault('regional', {}).setdefault(str(L), {})[g] = [round(float(x), 4) for x in T2[0]]
+            export['regional'].setdefault('n_' + str(L), {})[g] = [int(x) for x in T2[1]]
         same = [TR[h] for h in ALL if h != g and GRP.get(h) is not None and GRP.get(h) == GRP.get(g)]
         if same:
             P['LORO_2d_same'] = predict(table(same, 'lm', True), a, te, 'lm', True)
@@ -166,6 +183,8 @@ for L in leads:
                 d['ci95_vs_cur'] = boot_ci(se, se0, day)
                 if k.startswith('LORO_') and k != 'LORO_tot':
                     d['ci95_vs_LORO_tot'] = boot_ci(se, seT, day)
+                if k == 'R_2d' and 'DEP' in P:
+                    d['ci95_vs_DEP'] = boot_ci(se, (P['DEP'] - yte) ** 2, day)
                 if k == 'LORO_2d_same':
                     d['ci95_vs_LORO_2d'] = boot_ci(se, (P['LORO_2d'] - yte) ** 2, day)
                     d['group'] = GRP.get(g); d['from'] = [h for h in ALL if h != g and GRP.get(h) == GRP.get(g)]
