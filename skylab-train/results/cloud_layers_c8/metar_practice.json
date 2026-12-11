@@ -1,0 +1,617 @@
+{
+ "period": [
+  "2024-09-01",
+  "2025-08-31"
+ ],
+ "threshold_hi_bkn": 0.01,
+ "regions": {
+  "africa_me": {
+   "stations": {
+    "DNMM": {
+     "n": 8040,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.0879
+    },
+    "FACT": {
+     "n": 9663,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4432
+    },
+    "FAOR": {
+     "n": 14652,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.7065
+    },
+    "GMMN": {
+     "n": 17784,
+     "hi_bkn": 0.0105,
+     "hi_any": 0.0311,
+     "cavok": 0.4373
+    },
+    "GOBD": {
+     "n": 17047,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.625
+    },
+    "HECA": {
+     "n": 16823,
+     "hi_bkn": 0.0093,
+     "hi_any": 0.0159,
+     "cavok": 0.7094
+    },
+    "HKJK": {
+     "n": 10418,
+     "hi_bkn": 0.0151,
+     "hi_any": 0.0222,
+     "cavok": 0.0921
+    },
+    "OMDB": {
+     "n": 16710,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.9061
+    }
+   },
+   "hi_bkn": 0.0,
+   "hi_any": 0.0,
+   "cavok": 0.5341,
+   "group": "icao"
+  },
+  "arctic_na": {
+   "stations": {
+    "CYZF": {
+     "n": 10092,
+     "hi_bkn": 0.1917,
+     "hi_any": 0.3514,
+     "cavok": 0.0
+    },
+    "PAFA": {
+     "n": 9670,
+     "hi_bkn": 0.1791,
+     "hi_any": 0.2758,
+     "cavok": 0.0
+    },
+    "PANC": {
+     "n": 9933,
+     "hi_bkn": 0.0992,
+     "hi_any": 0.1614,
+     "cavok": 0.0
+    }
+   },
+   "hi_bkn": 0.1791,
+   "hi_any": 0.2758,
+   "cavok": 0.0,
+   "group": "high"
+  },
+  "europe": {
+   "stations": {
+    "EDDB": {
+     "n": 17473,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5314
+    },
+    "EDDF": {
+     "n": 17472,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5282
+    },
+    "EDDH": {
+     "n": 17471,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4147
+    },
+    "EDDM": {
+     "n": 17472,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5339
+    },
+    "EHAM": {
+     "n": 17423,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.3363
+    },
+    "EPWA": {
+     "n": 17467,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5406
+    },
+    "LEBL": {
+     "n": 17682,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2267
+    },
+    "LEMD": {
+     "n": 17732,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5652
+    },
+    "LFBO": {
+     "n": 17470,
+     "hi_bkn": 0.0163,
+     "hi_any": 0.0193,
+     "cavok": 0.4768
+    },
+    "LFLL": {
+     "n": 17317,
+     "hi_bkn": 0.0327,
+     "hi_any": 0.045,
+     "cavok": 0.5189
+    },
+    "LFML": {
+     "n": 17459,
+     "hi_bkn": 0.0084,
+     "hi_any": 0.0097,
+     "cavok": 0.7031
+    },
+    "LFPG": {
+     "n": 17500,
+     "hi_bkn": 0.028,
+     "hi_any": 0.0385,
+     "cavok": 0.4623
+    },
+    "LIMC": {
+     "n": 17378,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5309
+    },
+    "LIRF": {
+     "n": 17435,
+     "hi_bkn": 0.0017,
+     "hi_any": 0.0024,
+     "cavok": 0.6298
+    }
+   },
+   "hi_bkn": 0.0,
+   "hi_any": 0.0,
+   "cavok": 0.5295,
+   "group": "icao"
+  },
+  "japan": {
+   "stations": {
+    "RJAA": {
+     "n": 19863,
+     "hi_bkn": 0.0059,
+     "hi_any": 0.0065,
+     "cavok": 0.2178
+    },
+    "RJCC": {
+     "n": 19448,
+     "hi_bkn": 0.0002,
+     "hi_any": 0.0002,
+     "cavok": 0.0055
+    },
+    "RJCK": {
+     "n": 12300,
+     "hi_bkn": 0.0046,
+     "hi_any": 0.005,
+     "cavok": 0.1859
+    },
+    "RJFF": {
+     "n": 19080,
+     "hi_bkn": 0.0034,
+     "hi_any": 0.0037,
+     "cavok": 0.2516
+    },
+    "RJOO": {
+     "n": 9517,
+     "hi_bkn": 0.0047,
+     "hi_any": 0.0053,
+     "cavok": 0.2912
+    },
+    "RJSS": {
+     "n": 6782,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.0122
+    },
+    "RJTT": {
+     "n": 18390,
+     "hi_bkn": 0.0023,
+     "hi_any": 0.0026,
+     "cavok": 0.1488
+    },
+    "ROAH": {
+     "n": 19395,
+     "hi_bkn": 0.0306,
+     "hi_any": 0.0385,
+     "cavok": 0.1121
+    }
+   },
+   "hi_bkn": 0.004,
+   "hi_any": 0.0043,
+   "cavok": 0.1673,
+   "group": "icao"
+  },
+  "nordic_arctic": {
+   "stations": {
+    "EFIV": {
+     "n": 17464,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4653
+    },
+    "EFKT": {
+     "n": 17463,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5295
+    },
+    "EFRO": {
+     "n": 17467,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.5068
+    },
+    "ENTC": {
+     "n": 17295,
+     "hi_bkn": 0.0001,
+     "hi_any": 0.0009,
+     "cavok": 0.2411
+    },
+    "ESNQ": {
+     "n": 17435,
+     "hi_bkn": 0.0034,
+     "hi_any": 0.0107,
+     "cavok": 0.3782
+    }
+   },
+   "hi_bkn": 0.0,
+   "hi_any": 0.0,
+   "cavok": 0.4653,
+   "group": "icao"
+  },
+  "oceania": {
+   "stations": {
+    "YBBN": {
+     "n": 18523,
+     "hi_bkn": 0.0656,
+     "hi_any": 0.0797,
+     "cavok": 0.2933
+    },
+    "YBCS": {
+     "n": 19399,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.356
+    },
+    "YMML": {
+     "n": 19048,
+     "hi_bkn": 0.0425,
+     "hi_any": 0.0532,
+     "cavok": 0.3976
+    },
+    "YPAD": {
+     "n": 18305,
+     "hi_bkn": 0.0274,
+     "hi_any": 0.0351,
+     "cavok": 0.488
+    },
+    "YPDN": {
+     "n": 18383,
+     "hi_bkn": 0.1357,
+     "hi_any": 0.1658,
+     "cavok": 0.4443
+    },
+    "YPPH": {
+     "n": 18488,
+     "hi_bkn": 0.0143,
+     "hi_any": 0.0173,
+     "cavok": 0.6136
+    },
+    "YSSY": {
+     "n": 19401,
+     "hi_bkn": 0.0313,
+     "hi_any": 0.0402,
+     "cavok": 0.3666
+    }
+   },
+   "hi_bkn": 0.0313,
+   "hi_any": 0.0402,
+   "cavok": 0.3976,
+   "group": "high"
+  },
+  "s_america": {
+   "stations": {
+    "SACO": {
+     "n": 9360,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.6088
+    },
+    "SAEZ": {
+     "n": 9533,
+     "hi_bkn": 0.0298,
+     "hi_any": 0.0394,
+     "cavok": 0.6523
+    },
+    "SBBR": {
+     "n": 8968,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.425
+    },
+    "SBGL": {
+     "n": 9011,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2716
+    },
+    "SBGR": {
+     "n": 9310,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.3216
+    },
+    "SBPA": {
+     "n": 7967,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.3398
+    },
+    "SCEL": {
+     "n": 8731,
+     "hi_bkn": 0.0179,
+     "hi_any": 0.0244,
+     "cavok": 0.7626
+    },
+    "SKBO": {
+     "n": 10080,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.019
+    },
+    "SPJC": {
+     "n": 8739,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2884
+    }
+   },
+   "hi_bkn": 0.0,
+   "hi_any": 0.0,
+   "cavok": 0.3398,
+   "group": "icao"
+  },
+  "trop_asia": {
+   "stations": {
+    "RPLL": {
+     "n": 8867,
+     "hi_bkn": 0.0002,
+     "hi_any": 0.0003,
+     "cavok": 0.0
+    },
+    "VABB": {
+     "n": 16773,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.349
+    },
+    "VHHH": {
+     "n": 18754,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.1525
+    },
+    "VIDP": {
+     "n": 17389,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4468
+    },
+    "VOMM": {
+     "n": 17456,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.0005
+    },
+    "VTBS": {
+     "n": 17461,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.0963
+    },
+    "VVTS": {
+     "n": 17368,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4055
+    },
+    "WIII": {
+     "n": 17142,
+     "hi_bkn": 0.0001,
+     "hi_any": 0.0004,
+     "cavok": 0.0071
+    },
+    "WMKK": {
+     "n": 17835,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.0
+    },
+    "WSSS": {
+     "n": 17895,
+     "hi_bkn": 0.564,
+     "hi_any": 0.594,
+     "cavok": 0.0
+    }
+   },
+   "hi_bkn": 0.0,
+   "hi_any": 0.0,
+   "cavok": 0.0517,
+   "group": "icao"
+  },
+  "uk": {
+   "stations": {
+    "EGAA": {
+     "n": 17364,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.299
+    },
+    "EGBB": {
+     "n": 17283,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.3947
+    },
+    "EGCC": {
+     "n": 17468,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.3635
+    },
+    "EGGD": {
+     "n": 17467,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.3834
+    },
+    "EGHH": {
+     "n": 12611,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2908
+    },
+    "EGLL": {
+     "n": 17468,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4618
+    },
+    "EGNT": {
+     "n": 16992,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.29
+    },
+    "EGPB": {
+     "n": 17315,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.1283
+    },
+    "EGPD": {
+     "n": 17467,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.4458
+    },
+    "EGPH": {
+     "n": 17234,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2947
+    },
+    "EGPK": {
+     "n": 17273,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2078
+    },
+    "EGSC": {
+     "n": 5264,
+     "hi_bkn": 0.0,
+     "hi_any": 0.0,
+     "cavok": 0.2673
+    }
+   },
+   "hi_bkn": 0.0,
+   "hi_any": 0.0,
+   "cavok": 0.2969,
+   "group": "icao"
+  },
+  "us": {
+   "stations": {
+    "ATL": {
+     "n": 10201,
+     "hi_bkn": 0.2554,
+     "hi_any": 0.4681,
+     "cavok": 0.0
+    },
+    "BOS": {
+     "n": 10290,
+     "hi_bkn": 0.1697,
+     "hi_any": 0.3559,
+     "cavok": 0.0
+    },
+    "DEN": {
+     "n": 10343,
+     "hi_bkn": 0.2559,
+     "hi_any": 0.4847,
+     "cavok": 0.0
+    },
+    "DFW": {
+     "n": 9978,
+     "hi_bkn": 0.2288,
+     "hi_any": 0.4715,
+     "cavok": 0.0
+    },
+    "JFK": {
+     "n": 9707,
+     "hi_bkn": 0.3039,
+     "hi_any": 0.5592,
+     "cavok": 0.0
+    },
+    "LAX": {
+     "n": 10546,
+     "hi_bkn": 0.091,
+     "hi_any": 0.2388,
+     "cavok": 0.0
+    },
+    "MIA": {
+     "n": 9748,
+     "hi_bkn": 0.33,
+     "hi_any": 0.5049,
+     "cavok": 0.0
+    },
+    "MSP": {
+     "n": 10428,
+     "hi_bkn": 0.1241,
+     "hi_any": 0.2758,
+     "cavok": 0.0
+    },
+    "ORD": {
+     "n": 10496,
+     "hi_bkn": 0.276,
+     "hi_any": 0.4389,
+     "cavok": 0.0
+    },
+    "PHX": {
+     "n": 8970,
+     "hi_bkn": 0.166,
+     "hi_any": 0.4494,
+     "cavok": 0.0
+    },
+    "SEA": {
+     "n": 10665,
+     "hi_bkn": 0.1328,
+     "hi_any": 0.2464,
+     "cavok": 0.0
+    },
+    "SFO": {
+     "n": 9917,
+     "hi_bkn": 0.0925,
+     "hi_any": 0.2416,
+     "cavok": 0.0
+    }
+   },
+   "hi_bkn": 0.1992,
+   "hi_any": 0.4442,
+   "cavok": 0.0,
+   "group": "high"
+  }
+ }
+}
