@@ -128,6 +128,23 @@ def centroid(g):
 
 nearest = {g: max(REF, key=lambda h: float(centroid(g) @ centroid(h))) for g in NEW}
 print('nearest', nearest)
+RAD = (cur.get('regional') or {}).get('radius_km', 300)
+APPNOW = {}
+
+
+def near_deployed(c, exclude=None):
+    """空港の座標 c（経度, 緯度）から radius_km 以内にある既存の地域（いちばん近い空港の地域）。なければ None"""
+    best, bd = None, 1e9
+    lo, la = math.radians(c[0]), math.radians(c[1])
+    for g2, R in DEP.items():
+        if g2 == exclude:
+            continue
+        for lo2, la2 in R['stations'].values():
+            lo2, la2 = math.radians(lo2), math.radians(la2)
+            km = 6371 * math.acos(max(-1, min(1, math.sin(la) * math.sin(la2) + math.cos(la) * math.cos(la2) * math.cos(lo - lo2))))
+            if km < bd:
+                best, bd = g2, km
+    return best if bd <= RAD else None
 result = {'ref': REF, 'new': NEW, 'nearest': nearest, 'split': split.isoformat(), 'by_lead': {}, 'metar_quirk': {}}
 export = {'method': 'B_region：各モデル（ECMWF・ICON・GFS）を 10% 刻みの表で較正 → 平均 → 等張回帰で再較正（experiment_cloud_transfer.py）', 'regions': {}}
 leads = sorted({r[2] for d in D.values() for r in d['rows']})
@@ -161,6 +178,16 @@ for L in leads:
         dp = deployed_predict(g, Xte, L)
         if dp is not None:
             P['deployed'] = dp
+        # 2026-12-11：app_now ＝ 今アプリがその空港で使う表（既存の地域の空港から radius_km 以内ならその地域の表、外なら cur）
+        an = P['cur'].copy()
+        for s in np.unique(stte):
+            dg = near_deployed(D[g]['coords'][s], exclude=g)
+            if dg:
+                mm = stte == s; v = deployed_predict(dg, Xte[mm], L)
+                if v is not None:
+                    an[mm] = v
+                    APPNOW[s] = dg
+        P['app_now'] = an
         trm = np.array([datetime.fromordinal(int(x)).month for x in a['day'][~te]]); tem = np.array([datetime.fromordinal(int(x)).month for x in day])
         g0 = tr[g][1].mean(); clim = {}
         for s, mo, yy in zip(trst, trm, tr[g][1]):
@@ -179,17 +206,28 @@ for L in leads:
         sep = (P['B_pool4'] - yte) ** 2
         for k in ('B_region', 'B_loso'):
             ok = ~np.isnan(P[k]); se = (P[k][ok] - yte[ok]) ** 2
+            r['methods'][k]['ci95_vs_app_now'] = boot_ci(se, (P['app_now'][ok] - yte[ok]) ** 2, day[ok])
             r['methods'][k]['ci95_vs_B_pool4'] = boot_ci(se, sep[ok], day[ok])
             if 'deployed' in P:
                 r['methods'][k]['ci95_vs_deployed'] = boot_ci(se, (P['deployed'][ok] - yte[ok]) ** 2, day[ok])
         for s in np.unique(stte):
             m = (stte == s) & ~np.isnan(P['B_loso'])
             if m.sum() > 200:
-                r['stations'][s] = {'n': int(m.sum()), **{k: round(float(((P[k][m] - yte[m]) ** 2).mean()), 4) for k in ('cur', 'B_pool4', 'B_loso', 'B_region', 'climatology', 'deployed') if k in P},
+                r['stations'][s] = {'n': int(m.sum()), **{k: round(float(((P[k][m] - yte[m]) ** 2).mean()), 4) for k in ('cur', 'app_now', 'B_pool4', 'B_loso', 'B_region', 'climatology', 'deployed') if k in P},
                                     'ci95_loso_vs_cur': boot_ci((P['B_loso'][m] - yte[m]) ** 2, (P['cur'][m] - yte[m]) ** 2, day[m])}
         res[g] = r
         print('lead', L, g, json.dumps({k: (v['brier'], v.get('ci95_vs_cur')) for k, v in r['methods'].items()}))
     result['by_lead'][str(L)] = res
+# 事前の採用条件（2026-12-11、H-C3 と同じ形＋今アプリが使う表との比較）：B_loso が 1・2・3 日先のすべてで cur と app_now の両方より良く、差の95%区間が0をまたがない
+result['app_now_region'] = APPNOW
+result['rule'] = {}
+for g in NEW:
+    ch = {}
+    for L in ('1', '2', '3'):
+        m = result['by_lead'].get(L, {}).get(g, {}).get('methods', {}).get('B_loso')
+        ch[L] = bool(m and m['ci95_vs_cur'][1] < 0 and m['ci95_vs_app_now'][1] < 0)
+    result['rule'][g] = {'checks': ch, 'passed': len(ch) == 3 and all(ch.values())}
+print('rule', json.dumps(result['rule']))
 os.makedirs(OUT, exist_ok=True)
 json.dump(result, open(os.path.join(OUT, 'cloud_transfer.json'), 'w'), indent=1)
 json.dump(export, open(os.path.join(OUT, 'cloud_transfer_tables.json'), 'w'), indent=1)

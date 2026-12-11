@@ -1,0 +1,79 @@
+name: skylab-cloud-expand
+# 2026-12-11：晴れ間の確率の「地域の表」を使える場所を広げる（H-C3 と同じ方式・同じ採用条件）
+# 1) 新しい地域の雲の行を書き出す 2) 既知の地域の表・今のアプリの表と比べ、その地域の表（B_region）を書き出す → results/cloud_expand<tag>
+# 事前の採用条件（地域ごと）：B_loso（その空港を使わずに作った表）が 1・2・3 日先のすべてで cur（今アプリがその場所で使う表）より良く、差の95%区間が0をまたがない
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: '書き出す地域（空なら書き出さない）', default: 'east_asia,canada_s,mexico_ca,mideast,europe_ext'}
+      newregions: {description: '表を作って判定する地域', default: 'east_asia,canada_s,mexico_ca,mideast,europe_ext'}
+      from_run: {description: '書き出し済みの実行（skylab-cloud-global の cgl-*）。既知の地域（REF）もここから取る', default: '47603316390'}
+      tag: {description: '保存先 results/cloud_expand<tag>', default: ''}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {name: east_asia,  ck: skylab-cache-eastasia,  nets: 'KR__ASOS,CN__ASOS,TW__ASOS', st: 'RKSI,RKPK,RKPC,RKTN,ZBAA,ZSPD,ZSSS,ZGGG,ZUUU,ZYTX,RCTP,RCKH'}
+          - {name: canada_s,   ck: skylab-cache-canadas,   nets: 'CA_ON_ASOS,CA_QC_ASOS,CA_BC_ASOS,CA_AB_ASOS,CA_MB_ASOS,CA_SK_ASOS,CA_NS_ASOS,CA_NL_ASOS', st: 'CYYZ,CYOW,CYUL,CYQB,CYVR,CYYC,CYEG,CYWG,CYQR,CYHZ,CYYT'}
+          - {name: mexico_ca,  ck: skylab-cache-mexicoca,  nets: 'MX__ASOS,CR__ASOS,PA__ASOS,GT__ASOS,DO__ASOS', st: 'MMMX,MMGL,MMMY,MMUN,MMTJ,MMHO,MROC,MPTO,MGGT,MDSD'}
+          - {name: mideast,    ck: skylab-cache-mideast,   nets: 'TR__ASOS,JO__ASOS,IL__ASOS,SA__ASOS,QA__ASOS,KW__ASOS,OM__ASOS', st: 'LTFM,LTAC,LTAI,OJAI,LLBG,OERK,OEJN,OTHH,OKBK,OOMS'}
+          - {name: europe_ext, ck: skylab-cache-europeext, nets: 'IE__ASOS,PT__ASOS,DK__ASOS,CZ__ASOS,AT__ASOS,HU__ASOS,RO__ASOS,BG__ASOS,GR__ASOS,CH__ASOS', st: 'EIDW,LPPT,EKCH,LKPR,LOWW,LHBP,LROP,LBSF,LGAV,LSZH'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && mkdir -p out/cache && CLOUD_ONLY=1 GET_TRIES=10 MODE=dump OUT=out REGION=${{ matrix.name }} MODELS=ecmwf_ifs025,gfs_seamless,icon_seamless NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'cex-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 30}
+  pool:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/dumps, pattern: 'cex-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/dumps, pattern: 'cgl-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: pool
+        run: cd skylab-train && NEW=${{ inputs.newregions }} DUMPS=dumps OUT=out python experiment_cloud_transfer.py 2>&1 | tee pool_log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'cloud-expand-result', path: 'skylab-train/out/*.json', retention-days: 30}
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_transfer.json skylab-train/out/cloud_transfer_tables.json /tmp/res/ 2>/dev/null || true
+          tail -300 skylab-train/pool_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_expand${{ inputs.tag }}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab cloud expand experiment" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
