@@ -1,0 +1,22 @@
+regions ['arctic_na', 'europe', 'japan', 'nordic_arctic', 'uk']
+arctic_na 1 {"DEP": 0.1298, "I_tot": 0.1498, "I_2d": 0.1471, "B4L": 0.1263, "B4L_loso": 0.1283, "climatology": 0.2273} n 8184 ci [-0.0041, 0.0012]
+arctic_na 2 {"DEP": 0.1523, "I_tot": 0.1828, "I_2d": 0.1808, "B4L": 0.1546, "B4L_loso": 0.1571, "climatology": 0.2151} n 8260 ci [0.0015, 0.0082]
+arctic_na 3 {"DEP": 0.17, "I_tot": 0.1935, "I_2d": 0.1914, "B4L": 0.1717, "B4L_loso": 0.1739, "climatology": 0.2314} n 8234 ci [0.0001, 0.0074]
+RULE arctic_na False
+europe 1 {"DEP": 0.1571, "I_tot": 0.1638, "I_2d": 0.1362, "B4L": 0.1356, "B4L_loso": 0.1365, "climatology": 0.1792} n 38182 ci [-0.0237, -0.0176]
+europe 2 {"DEP": 0.164, "I_tot": 0.1697, "I_2d": 0.1447, "B4L": 0.1453, "B4L_loso": 0.1462, "climatology": 0.181} n 38561 ci [-0.0208, -0.0149]
+europe 3 {"DEP": 0.1658, "I_tot": 0.1757, "I_2d": 0.155, "B4L": 0.1505, "B4L_loso": 0.1515, "climatology": 0.185} n 38396 ci [-0.0173, -0.0116]
+RULE europe True
+japan 1 {"DEP": 0.1525, "I_tot": 0.1715, "I_2d": 0.1673, "B4L": 0.1465, "B4L_loso": 0.1474, "climatology": 0.2474} n 21457 ci [-0.0071, -0.0033]
+japan 2 {"DEP": 0.1732, "I_tot": 0.19, "I_2d": 0.1862, "B4L": 0.1685, "B4L_loso": 0.1698, "climatology": 0.2406} n 21657 ci [-0.0051, -0.0019]
+japan 3 {"DEP": 0.1804, "I_tot": 0.1965, "I_2d": 0.1929, "B4L": 0.1747, "B4L_loso": 0.1758, "climatology": 0.2438} n 21577 ci [-0.0066, -0.0026]
+RULE japan True
+nordic_arctic 1 {"DEP": 0.1999, "I_tot": 0.2146, "I_2d": 0.1969, "B4L": 0.1855, "B4L_loso": 0.1872, "climatology": 0.2525} n 13597 ci [-0.0168, -0.0091]
+nordic_arctic 2 {"DEP": 0.202, "I_tot": 0.2156, "I_2d": 0.1991, "B4L": 0.1896, "B4L_loso": 0.1906, "climatology": 0.2632} n 13715 ci [-0.0152, -0.0074]
+nordic_arctic 3 {"DEP": 0.1963, "I_tot": 0.2241, "I_2d": 0.2074, "B4L": 0.1868, "B4L_loso": 0.1884, "climatology": 0.267} n 13663 ci [-0.0113, -0.0047]
+RULE nordic_arctic True
+uk 1 {"DEP": 0.2103, "I_tot": 0.2129, "I_2d": 0.1945, "B4L": 0.1923, "B4L_loso": 0.1929, "climatology": 0.236} n 30129 ci [-0.022, -0.013]
+uk 2 {"DEP": 0.2094, "I_tot": 0.2127, "I_2d": 0.1958, "B4L": 0.1947, "B4L_loso": 0.1954, "climatology": 0.2526} n 30414 ci [-0.0175, -0.0104]
+uk 3 {"DEP": 0.2103, "I_tot": 0.2138, "I_2d": 0.1992, "B4L": 0.1966, "B4L_loso": 0.1972, "climatology": 0.2421} n 30281 ci [-0.0166, -0.0096]
+RULE uk True
+done
