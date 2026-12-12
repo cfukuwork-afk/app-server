@@ -304,10 +304,36 @@ test('Speed Race：通信が切れた人は失格', async () => {
 test('トークンがない・署名が違う・他人の ID は 401（なりすましできない）', async () => {
   const t = await guest();
   assert.equal((await call('/v1/wallet'))[0], 401);
-  assert.equal((await call('/v1/wallet', { tok: t.split('.')[0] + '.' + 'A'.repeat(32) }))[0], 401);
+  const [id, ver, sig] = t.split('.');
+  assert.equal((await call('/v1/wallet', { tok: `${id}.${ver}.${'A'.repeat(32)}` }))[0], 401);
   const other = await guest();
-  assert.equal((await call('/v1/wallet', { tok: other.split('.')[0] + '.' + t.split('.')[1] }))[0], 401); // 他人の ID に自分の署名
+  assert.equal((await call('/v1/wallet', { tok: `${other.split('.')[0]}.${ver}.${sig}` }))[0], 401); // 他人の ID に自分の署名
+  assert.equal((await call('/v1/wallet', { tok: `${id}.2.${sig}` }))[0], 401); // 版だけ変えた
   assert.equal((await call('/v1/wallet', { tok: t }))[0], 200);
+});
+
+test('トークンの失効：版を上げると古いトークンは使えない。止めたゲストは新しいトークンも使えない', async () => {
+  const t = await guest(); const id = gidOf(t);
+  const t2 = S.revokeGuest(id);
+  assert.equal((await call('/v1/wallet', { tok: t }))[0], 401);
+  assert.equal((await call('/v1/wallet', { tok: t2 }))[0], 200);
+  S.revokeGuest(id, true);
+  assert.equal((await call('/v1/wallet', { tok: t2 }))[0], 401);
+});
+
+test('デイリー：通信が切れても同じ挑戦を続けられる。時間はサーバーで進み続ける', async () => {
+  const t = await guest();
+  const [, d] = await call('/v1/daily', { tok: t });
+  await call('/v1/daily/start', { tok: t, body: { name: 'Re' } });
+  const pth = shortest(d.from, d.to);
+  await call('/v1/daily/move', { tok: t, body: { word: pth[1], moveNo: 0 } });
+  await sleep(300); // ここで通信が切れた・アプリを閉じた
+  const [, back] = await call('/v1/daily', { tok: t });
+  assert.deepEqual(back.current.chain, [d.from, pth[1]]);
+  assert.ok(back.current.elapsed >= 300); // 止まっていた間も時間は進んでいる
+  let r;
+  for (let i = 2; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
+  assert.equal(r.done, true); assert.equal(r.ranked, true); assert.ok(r.real >= 300);
 });
 
 test('同じゲストは同じ席に戻れる（アプリを開き直したとき）。部屋の外の人は見られない', async () => {
@@ -566,6 +592,33 @@ test('コインとデイリーはファイルに保存され、毎日の写し�
   assert.ok(Object.keys(st.daily).length >= 1);
   assert.ok(fs.readdirSync(path.join(process.env.DATA_DIR, 'backup')).some((f) => f.startsWith('state-')));
   assert.equal(fs.statSync(path.join(process.env.DATA_DIR, 'secret.key')).mode & 0o777, 0o600);
+});
+
+test('サーバーを止める直前（SIGTERM）に保存し、再起動後もデイリーの同じ挑戦を続けられる', async () => {
+  const { spawn } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladder-term-'));
+  const port = 3700 + Math.floor(Math.random() * 200);
+  const boot2 = () => new Promise((ok) => { const c = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, DATA_DIR: dir, PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] }); c.stdout.on('data', (b) => { if (/ladder on/.test(String(b))) ok(c); }); });
+  const H = (t) => ({ 'content-type': 'application/json', 'x-dict-version': DICT_VERSION, ...(t ? { authorization: 'Bearer ' + t } : {}) });
+  const P = (u, t, b) => fetch(`http://127.0.0.1:${port}${u}`, { method: 'POST', headers: H(t), body: JSON.stringify({ rid: rid(), ...b }) }).then((r) => r.json());
+  let c = await boot2();
+  const g = await P('/v1/guest', null, {});
+  const d = await (await fetch(`http://127.0.0.1:${port}/v1/daily`, { headers: H(g.token) })).json();
+  await P('/v1/daily/start', g.token, { name: 'T' });
+  const pth = shortest(d.from, d.to);
+  await P('/v1/daily/move', g.token, { word: pth[1], moveNo: 0 });
+  const room = await P('/v1/rooms', g.token, { name: 'H' });
+  c.kill('SIGTERM'); // 1秒ごとの保存を待たずに止める
+  await new Promise((r) => c.on('exit', r));
+  const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+  assert.ok(st.guests[g.guest]);
+  assert.ok(JSON.parse(fs.readFileSync(path.join(dir, 'rooms.json'), 'utf8')).rooms.some((r) => r.code === room.room.code));
+  c = await boot2();
+  const back = await (await fetch(`http://127.0.0.1:${port}/v1/daily`, { headers: H(g.token) })).json();
+  assert.deepEqual(back.current.chain, [d.from, pth[1]]);
+  const v = await (await fetch(`http://127.0.0.1:${port}/v1/r/${room.room.code}?since=0`, { headers: H(g.token) })).json();
+  assert.equal(v.code, room.room.code);
+  c.kill('SIGTERM'); await new Promise((r) => c.on('exit', r));
 });
 
 // ════════ 段階4：観戦・部屋 ════════

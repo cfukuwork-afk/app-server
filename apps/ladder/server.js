@@ -493,16 +493,28 @@ const bumpAndMark = bump; // bump が保存の印もつける
 // ゲスト（アカウント登録なし）：サーバーが ID を発行し、署名つきのトークンを渡す
 // アプリはトークンを端末の安全な保管場所（iOS のキーチェーン）に入れる。ほかの人の ID では署名が合わない
 // ════════════════════════════════════════════════════════════════
-const sign = (id) => crypto.createHmac('sha256', KEY).update(id).digest('base64url').slice(0, 32);
-const guestToken = (id) => `${id}.${sign(id)}`;
+// トークン = ゲストID.版.署名。期限は設けない（アカウントがないので、期限切れはコインや記録を失うことになるため）
+// 失効：ゲストの版（tv）を上げると古いトークンは使えなくなる（不正があったときの止め方）
+const sign = (s) => crypto.createHmac('sha256', KEY).update(s).digest('base64url').slice(0, 32);
+const guestToken = (id) => { const v = (state.guests[id] && state.guests[id].tv) || 1; return `${id}.${v}.${sign(id + '.' + v)}`; };
 function authGuest(req) {
   const t = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  const m = /^(g[0-9a-f]{16})\.([A-Za-z0-9_-]{32})$/.exec(t);
+  const m = /^(g[0-9a-f]{16})\.(\d{1,6})\.([A-Za-z0-9_-]{32})$/.exec(t);
   if (!m) return null;
-  const a = Buffer.from(m[2]), b = Buffer.from(sign(m[1]));
+  const a = Buffer.from(m[3]), b = Buffer.from(sign(m[1] + '.' + m[2]));
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   const g = state.guests[m[1]];
-  return g ? { id: m[1], g } : null;
+  if (!g || g.revoked || (g.tv || 1) !== Number(m[2])) return null; // 失効したトークン
+  return { id: m[1], g };
+}
+/** トークンを失効させる（stop：このゲストを使えなくする。false なら新しい版のトークンを返す） */
+function revokeGuest(id, stop = false) {
+  const g = state.guests[id];
+  if (!g) return null;
+  g.tv = (g.tv || 1) + 1;
+  if (stop) g.revoked = true;
+  markState();
+  return stop ? null : guestToken(id);
 }
 function newGuest() {
   const id = 'g' + crypto.randomBytes(8).toString('hex');
@@ -950,4 +962,4 @@ for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = tr
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken };
+module.exports = { revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken };
