@@ -174,6 +174,27 @@ function nextTeamPlayer(room, team) {
   const k = room.tptr[team]++ % mem.length;
   return mem[k].id;
 }
+// これからの回答の順番（表示用。状態は変えない）
+function turnOrder(room, max = 8) {
+  if (room.turn == null) return [];
+  const out = [room.turn];
+  if (room.settings.mode === 'team') {
+    const ptr = [...(room.tptr || [0, 0])];
+    let t = byId(room, room.turn)?.team ?? 0;
+    for (let i = 1; i < max; i++) {
+      t = 1 - t;
+      let mem = alive(room).filter((p) => p.team === t);
+      if (!mem.length) { t = 1 - t; mem = alive(room).filter((p) => p.team === t); }
+      if (!mem.length) break;
+      out.push(mem[ptr[t]++ % mem.length].id);
+    }
+    return out;
+  }
+  const all = seats(room).map((p) => p.id); const live = new Set(alive(room).map((p) => p.id));
+  let i = all.indexOf(room.turn);
+  for (let k = 1; k < all.length && out.length < max; k++) { const id = all[(i + k) % all.length]; if (live.has(id)) out.push(id); }
+  return out;
+}
 function passTurn(room, fromId) {
   if (room.settings.mode === 'team') {
     const from = byId(room, fromId);
@@ -427,6 +448,7 @@ function view(room, me) {
       out: !!p.out || !!p.elim, elim: !!p.elim, dropped: !!p.dropped, here: now - (p.seen || 0) < 10000,
     })),
     watchers: room.watchers.length,
+    order: playing && !speed ? turnOrder(room) : null, // これからの回答の順番（今の手番から）
     me: self ? self.id : null,
     watching: !self,
   };
@@ -603,26 +625,34 @@ function grant(g, key, coins) {
 // ── 分析（個人を特定しない集計） ──
 // 使うのはゲストID（ランダム）とサーバーの日付だけ。IP・端末情報・名前は記録しない
 // 日ごとの利用者の一覧は95日、回数の集計は400日で消す（プライバシーポリシーに書く）
-const ADMIN_KEY = process.env.LADDER_ADMIN_KEY || ''; // 集計を見るための鍵。未設定なら集計の画面は使えない
+// 集計を見るための鍵：環境変数 LADDER_ADMIN_KEY、なければサーバーのデータ置き場に初回だけ作る admin.key（ログ・Git には出さない）
+const ADMIN_FILE = path.join(DATA_DIR, 'admin.key');
+if (!process.env.LADDER_ADMIN_KEY && !fs.existsSync(ADMIN_FILE)) writeAtomic(ADMIN_FILE, crypto.randomBytes(32).toString('base64url'));
+const ADMIN_KEY = process.env.LADDER_ADMIN_KEY || fs.readFileSync(ADMIN_FILE, 'utf8').trim();
 const EVENTS = new Set(['session_start', 'tutorial_start', 'tutorial_done', 'tutorial_skip', 'stage_start', 'stage_clear', 'stage_quit', 'stage_dead_end',
   'ad_show', 'ad_reward_start', 'ad_reward_done', 'ad_left', 'net_error']);
-const A = state.analytics || (state.analytics = { days: {} });
+// 分析のデータはゲームの運営に要る記録（ゲスト・コイン・部屋）とは別のファイルに置く
+const ANALYTICS_FILE = path.join(DATA_DIR, 'analytics.json');
+const A = readJsonFile(ANALYTICS_FILE, state.analytics || { days: {} });
+if (state.analytics) { delete state.analytics; markState(); } // 前の版で state に入っていた分を移す
+let aDirty = false;
+function saveAnalytics(force) { if (!aDirty && !force) return; aDirty = false; writeAtomic(ANALYTICS_FILE, JSON.stringify(A)); }
 function aDay(day) { return A.days[day] || (A.days[day] = { act: {}, c: {}, st: {} }); }
-function aCount(key, n = 1, day = dayOf(Date.now())) { const d = aDay(day); d.c[key] = (d.c[key] || 0) + n; markState(); }
+function aCount(key, n = 1, day = dayOf(Date.now())) { const d = aDay(day); d.c[key] = (d.c[key] || 0) + n; aDirty = true; }
 function aSeen(gid, now = Date.now()) {
   const d = aDay(dayOf(now));
-  if (!d.act[gid]) { d.act[gid] = 1; markState(); }
+  if (!d.act[gid]) { d.act[gid] = 1; aDirty = true; }
 }
 function aStage(id, k, day = dayOf(Date.now())) {
   if (!/^[3-6]-\d{1,3}$/.test(id)) return;
   const st = aDay(day).st; const r = st[id] || (st[id] = [0, 0, 0, 0]); // 開始・クリア・やめた・行き止まり
-  r[k]++; markState();
+  r[k]++; aDirty = true;
 }
 function pruneAnalytics(now = Date.now()) {
   const today = dayOf(now);
   for (const k of Object.keys(A.days)) {
-    if (Number(k) < today - 400) { delete A.days[k]; markState(); }
-    else if (Number(k) < today - 95 && A.days[k].act) { A.days[k].n = Object.keys(A.days[k].act).length; delete A.days[k].act; markState(); }
+    if (Number(k) < today - 400) { delete A.days[k]; aDirty = true; }
+    else if (Number(k) < today - 95 && A.days[k].act) { A.days[k].n = Object.keys(A.days[k].act).length; delete A.days[k].act; aDirty = true; }
   }
 }
 const sub = (v) => (typeof v === 'string' && /^[a-z0-9_-]{1,24}$/.test(v) ? v : '');
@@ -1064,11 +1094,11 @@ function sweep(now = Date.now()) {
   if (hits.size > 20000) hits.clear();
   if (codeFails.size > 20000) codeFails.clear();
 }
-function persist() { try { saveState(); saveRooms(); } catch (e) { console.error('save', e); } }
+function persist() { try { saveState(); saveRooms(); saveAnalytics(); } catch (e) { console.error('save', e); } }
 const restored = loadRooms();
 if (restored) console.log(`restored ${restored} rooms`);
 setInterval(() => { sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; persist(); process.exit(0); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; aDirty = true; persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));

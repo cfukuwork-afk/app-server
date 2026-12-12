@@ -735,6 +735,21 @@ test('分析：イベントとサーバーの回数を集計できる。鍵が�
   assert.equal(s.ads.shown.interstitial >= 1, true); assert.ok(s.ads.leftAfterAdRate > 0);
   assert.ok(s.netErrors['net_error:timeout'] >= 1);
   assert.ok(s.retention.d1 === null || typeof s.retention.d1.rate === 'number');
-  const raw = JSON.stringify(S.state.analytics);
+  await sleep(1200); // 分析は別のファイル（1秒ごとに保存）
+  const raw = fs.readFileSync(path.join(process.env.DATA_DIR, 'analytics.json'), 'utf8');
+  assert.ok(!/analytics/.test(fs.readFileSync(path.join(process.env.DATA_DIR, 'state.json'), 'utf8')), '運営の記録と分析は別のファイル');
   assert.ok(!/127\.0\.0\.1|Player/.test(raw), 'IP や名前は入らない');
+});
+
+test('回答の順番：Turn は席の順、Team はチームを交互に。今の手番から始まる', async () => {
+  const g = await party(4, { mode: 'turn' }); await readyAll(g);
+  await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} }); await sleep(60);
+  const [, v] = await call(`/v1/r/${g.code}`, { tok: g.T[0] });
+  assert.equal(v.order[0], v.turn); assert.equal(new Set(v.order).size, 4);
+  const t = await party(6, { mode: 'team' }); await readyAll(t);
+  await call(`/v1/r/${t.code}/start`, { tok: t.T[0], body: {} }); await sleep(60);
+  const [, w] = await call(`/v1/r/${t.code}`, { tok: t.T[0] });
+  const team = Object.fromEntries(w.players.map((p) => [p.id, p.team]));
+  assert.equal(w.order[0], w.turn);
+  for (let i = 1; i < w.order.length; i++) assert.notEqual(team[w.order[i]], team[w.order[i - 1]], 'チームが交互');
 });
