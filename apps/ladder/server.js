@@ -12,6 +12,8 @@
 //  - ルール Normal：辞書にない・使った単語は入れ直し（残り時間 −2秒）。Strict：即失敗（speed では選べない）
 //  - 時間と勝ち負けはサーバーが決める（端末の時計は使わない）
 //  - 通信が30秒を超えて切れた人は途中退出（turn 脱落・survival 脱落・speed 失格・team 残りで続行）
+//  - ゲスト認証（サーバーが発行する署名つきトークン）・リクエストIDで二重送信を防ぐ・古い回答ははじく
+//  - デイリーとコインはサーバーで管理し、data/ に保存する。部屋も保存し、再起動しても試合を続けられる
 //  - 変化は長めの待ち受け（GET /v1/r/<code>?since=<rev>）で届く。Wi-Fi でも 4G/5G でも同じ HTTPS で動く
 'use strict';
 const http = require('node:http');
@@ -28,8 +30,15 @@ const GRACE_MS = 800; // 通信の遅れの分だけ少し待つ
 const WAIT_MS = 20000; // 長めの待ち受けの最長
 const MAX_WATCH = 24; // 観戦の人数の上限
 const LIVES = 3;
-const PENALTY_MS = 2000;
-const RATE = Number(process.env.LADDER_RATE || 600); // 1分あたりの上限（1つのIPから） // Normal の誤回答1回の罰
+const PENALTY_MS = 2000; // Normal の誤回答1回の罰
+const RATE = Number(process.env.LADDER_RATE || 600); // 1分あたりの上限（1つのIPから）
+const RATE_GUEST = Number(process.env.LADDER_RATE_GUEST || 300); // 1分あたりの上限（1人のゲストから）
+const GUEST_NEW = Number(process.env.LADDER_GUEST_NEW || 30); // 1つの IP から1時間に作れるゲストの数
+const CODE_FAILS = Number(process.env.LADDER_CODE_FAILS || 30); // 10分で存在しない部屋コードをこれ以上試したら止める
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const START_COINS = 300;
+const HINT_COST = 100;
+const STAR_COINS = 10; // 星1つ10枚（星1=10、星2=20、星3=30）
 const MAX_PLAYOFF = 3;
 
 // ── 辞書（アプリと同じ一覧） ──
@@ -64,15 +73,38 @@ const levelOk = (len, lv) => (LEVELS[len] || []).includes(lv);
 const nearestLevel = (len, lv) => (LEVELS[len] || [3]).reduce((a, b) => (Math.abs(b - lv) < Math.abs(a - lv) ? b : a));
 
 // turn では人数が多いほど最短手数を長めにして、全員に回答の番が回りやすくする
+// ただし選んだ難易度の上限から1手より長くはしない。それを超える組み合わせは選べない（理由つき）
+function turnRange(len, level, n) {
+  const all = DATA.puzzles[len] || [];
+  const [lo0, hi0] = PAR[level] || PAR[3];
+  // その文字数で十分な数がある最長の手数（4文字なら7手まで）より長くは求めない
+  let maxPar = 0;
+  for (let k = 2; k <= 20; k++) if (all.filter((p) => p[2] === k).length >= MIN_PUZZLES) maxPar = k;
+  const lo = Math.max(lo0, Math.min(n, maxPar)), hi = Math.max(hi0, lo);
+  const count = all.filter((p) => inRange(p, lo, hi)).length;
+  if (lo > hi0 + 1) return { lo, hi, adjusted: true, ok: false, reason: 'tooManyForLevel', count };
+  if (count < MIN_PUZZLES) return { lo, hi, adjusted: lo > lo0, ok: false, reason: 'notEnoughPuzzles', count };
+  return { lo, hi, adjusted: lo > lo0, ok: true, reason: null, count };
+}
+// ロビーで見せる：今の人数・文字数で選べる難易度と、選べない理由
+function levelInfo(len, mode, n) {
+  const out = {};
+  for (const lv of [1, 2, 3, 4, 5]) {
+    const base = (DATA.puzzles[len] || []).filter((p) => inRange(p, ...PAR[lv])).length;
+    if (base < MIN_PUZZLES) { out[lv] = { ok: false, reason: 'notEnoughPuzzles', par: PAR[lv] }; continue; }
+    if (mode !== 'turn') { out[lv] = { ok: true, reason: null, par: PAR[lv] }; continue; }
+    const r = turnRange(len, lv, n);
+    out[lv] = { ok: r.ok, reason: r.reason, par: [r.lo, r.hi === 99 ? 99 : r.hi], adjusted: r.adjusted };
+  }
+  return out;
+}
 function pick(room) {
   const { len, level, mode } = room.settings;
   const all = DATA.puzzles[len] || DATA.puzzles[4];
   let [lo, hi] = PAR[level] || PAR[3];
   if (mode === 'turn') {
-    const n = alive(room).length;
-    const maxPar = Math.max(...all.map((p) => p[2]));
-    const want = Math.min(n, maxPar);
-    if (want > lo) { lo = want; hi = Math.max(hi, want); }
+    const r = turnRange(len, level, alive(room).length);
+    if (r.ok) { lo = r.lo; hi = r.hi; } // 途中で人数が減ってもこの範囲で出す
   }
   const avoid = room.avoid;
   let list = all.filter((p) => inRange(p, lo, hi) && !avoid.has(p[0] + p[1]));
@@ -86,8 +118,8 @@ function pick(room) {
 
 // ── 部屋 ──
 const rooms = new Map();
+let roomsDirty = false; // 部屋が変わったら保存する印
 const newCode = () => { for (;;) { const c = String(crypto.randomInt(100000, 1000000)); if (!rooms.has(c)) return c; } };
-const token = () => crypto.randomBytes(16).toString('hex');
 const newId = () => 'p' + crypto.randomBytes(3).toString('hex');
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Player';
 const MODES = ['turn', 'survival', 'speed', 'team'];
@@ -113,7 +145,7 @@ function cleanSettings(b, prev = {}) {
 
 const waiters = new Map();
 function bump(room) {
-  room.rev++; room.touched = Date.now();
+  room.rev++; room.touched = Date.now(); roomsDirty = true;
   const set = waiters.get(room.code);
   if (set) for (const fn of [...set]) fn();
 }
@@ -209,11 +241,13 @@ function newPuzzle(room, afterId) {
 }
 
 function endMatch(room, ids, team) {
+  if (room.matchOver) return; // 勝敗の処理は1回だけ
   room.status = 'over'; room.matchOver = true; room.nextAt = 0;
   room.winner = { id: ids && ids.length === 1 ? ids[0] : null, ids: ids || [], team: team ?? null };
 }
 // ラウンドの結果（winner: id / team: 0|1 / どちらも null なら勝者なし）
 function endRound(room, result) {
+  if (room.status !== 'playing') return; // 同じラウンドを2回終わらせない（得点の二重加算を防ぐ）
   const m = room.settings.mode;
   room.status = 'between';
   room.result = result;
@@ -262,6 +296,7 @@ function checkEnough(room) {
 
 // 失敗（時間切れ・Strict の誤回答・進める単語がない）
 function fail(room, pid, reason) {
+  if (room.status !== 'playing') return;
   const m = room.settings.mode;
   const p = byId(room, pid);
   if (!p) return;
@@ -297,26 +332,44 @@ function settleSpeed(room, now) {
     if (!fins.length) return endRound(room, { winner: null, team: null, reason: 'time' });
     fins.sort((a, b) => a[1].t - b[1].t || a[1].steps - b[1].steps || a[1].at - b[1].at);
     const [id, f] = fins[0];
-    room.result = null;
-    endRound(room, { winner: id, team: null, reason: 'goal', time: f.t, steps: f.steps, times: Object.fromEntries(fins.map(([k, v]) => [k, v.t])) });
+    // 実際の時間（real）・罰（pen）・記録時間（total = real + pen）を分けて返す
+    const times = Object.fromEntries(fins.map(([k, v]) => [k, { real: v.t - v.pen, pen: v.pen, total: v.t, steps: v.steps }]));
+    endRound(room, { winner: id, team: null, reason: 'goal', time: f.t, steps: f.steps, times });
   }
 }
 
 // 通信が DROP_MS を超えて切れた人は途中退出
 function dropGone(room, now) {
   if (room.status !== 'playing' && room.status !== 'between') return false;
-  let changed = false;
-  for (const p of inMatch(room)) {
-    if (now - (p.seen || 0) <= DROP_MS) continue;
+  const list = inMatch(room);
+  const gone = list.filter((p) => now - (p.seen || 0) > DROP_MS);
+  if (!gone.length) return false;
+  if (gone.length === list.length) {
+    // 全員が同時に切れた：勝者なしで試合を終える
+    for (const p of gone) { p.elim = true; p.dropped = true; }
+    endMatch(room, [], null);
+    return true;
+  }
+  for (const p of gone) {
     removeFromMatch(room, p, 'dropped');
-    changed = true;
     if (room.status === 'over') break;
   }
-  return changed;
+  return true;
+}
+// ホストがいなくなった（抜けた・30秒を超えて切れた）ら、席の順で次の人に引き継ぐ
+function ensureHost(room, now = Date.now()) {
+  const h = byId(room, room.host);
+  const gone = !h || h.left || h.dropped || now - (h.seen || 0) > DROP_MS;
+  if (!gone) return false;
+  const next = seats(room).find((p) => p.id !== room.host && !p.dropped && now - (p.seen || 0) <= DROP_MS);
+  if (!next) return false;
+  room.host = next.id; next.ready = true;
+  return true;
 }
 function removeFromMatch(room, p, why) {
   const wasTurn = room.status === 'playing' && room.turn === p.id;
   p.elim = true; p.dropped = why === 'dropped';
+  ensureHost(room);
   if (room.settings.mode === 'speed' && room.chains) { delete room.chains[p.id]; delete room.fin[p.id]; }
   if (checkEnough(room)) return;
   if (room.status !== 'playing') return;
@@ -328,6 +381,7 @@ function removeFromMatch(room, p, why) {
 
 function settle(room, now = Date.now()) {
   let changed = dropGone(room, now);
+  if (room.status !== 'closed' && ensureHost(room, now)) changed = true;
   if (room.status === 'playing' && room.settings.mode === 'speed' && now >= room.startAt) {
     const before = room.status; settleSpeed(room, now); changed ||= room.status !== before;
   } else if (room.status === 'playing' && now > room.deadline + GRACE_MS) {
@@ -343,6 +397,7 @@ function settle(room, now = Date.now()) {
 // 見せる形（合言葉は入れない。speed では他の人のはしごは手数だけ。全員終わるまで時間も見せない）
 function view(room, me) {
   const self = me != null ? room.players.find((p) => p.id === me && !p.left) : null;
+  const n = seats(room).length;
   const speed = room.settings.mode === 'speed';
   const now = Date.now();
   const playing = room.status === 'playing';
@@ -350,7 +405,7 @@ function view(room, me) {
   if (speed && playing && self && room.pen) timeLeft = Math.max(0, room.deadline - now - (room.pen[self.id] || 0));
   return {
     code: room.code, rev: room.rev, status: room.status, settings: room.settings, host: room.host,
-    dict: DICT_VERSION, levels: LEVELS,
+    dict: DICT_VERSION, levels: LEVELS, levelInfo: levelInfo(room.settings.len, room.settings.mode, n),
     matchId: room.matchId || null, turnSec: room.turnSec || room.settings.turnSec || autoSec(seats(room).length),
     round: room.round || 0, puzzleNo: room.puzzleNo || 0, moveNo: room.moveNo || 0,
     playoff: room.playoff || 0, playoffIds: room.playoffIds || null,
@@ -363,7 +418,8 @@ function view(room, me) {
     progress: speed && room.chains ? Object.fromEntries(Object.entries(room.chains).map(([id, c]) => [id, c.length - 1])) : null,
     finished: speed && room.fin ? Object.keys(room.fin) : null,
     penalty: speed && self && room.pen ? room.pen[self.id] || 0 : 0,
-    badWord: room.badWord || null,
+    elapsed: speed && playing && room.startAt ? Math.max(0, now - room.startAt) : 0, // 実際の時間（記録時間 = これ + penalty）
+    badWord: self ? room.badWord || null : null, // 観戦者には確定していない（はじかれた）回答を送らない
     teamScore: room.teamScore || [0, 0],
     lastFail: room.lastFail && now - room.lastFail.at < 4000 ? room.lastFail : null,
     players: seats(room).map((p) => ({
@@ -376,8 +432,177 @@ function view(room, me) {
   };
 }
 
-// ブラウザ版（試遊ページ）からも呼べるようにする。合言葉はヘッダーで送るのでクッキーは使わない
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+// ════════════════════════════════════════════════════════════════
+// 保存（ゲスト・デイリー・コイン・部屋）。書くときは一時ファイルに書いてから置き換える（途中で止まっても壊れない）
+// 毎日1回 backup/ に写しを残す（14日分）。サーバー全体の /srv/data のバックアップにも入る
+// ════════════════════════════════════════════════════════════════
+fs.mkdirSync(path.join(DATA_DIR, 'backup'), { recursive: true });
+function writeAtomic(file, text) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, text, { mode: 0o600 });
+  fs.renameSync(tmp, file);
+}
+function readJsonFile(file, d) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return d; } }
+// トークンに署名する鍵（初回だけ作る）
+const KEY_FILE = path.join(DATA_DIR, 'secret.key');
+if (!fs.existsSync(KEY_FILE)) writeAtomic(KEY_FILE, crypto.randomBytes(32).toString('hex'));
+const KEY = Buffer.from(fs.readFileSync(KEY_FILE, 'utf8').trim(), 'hex');
+
+const STATE_FILE = path.join(DATA_DIR, 'state.json');
+const state = readJsonFile(STATE_FILE, { guests: {}, daily: {} });
+let stateDirty = false;
+const markState = () => { stateDirty = true; };
+function saveState(force) {
+  if (!stateDirty && !force) return;
+  stateDirty = false;
+  writeAtomic(STATE_FILE, JSON.stringify(state));
+  const day = new Date().toISOString().slice(0, 10);
+  const bk = path.join(DATA_DIR, 'backup', `state-${day}.json`);
+  if (!fs.existsSync(bk)) {
+    fs.copyFileSync(STATE_FILE, bk);
+    for (const f of fs.readdirSync(path.join(DATA_DIR, 'backup')).filter((x) => x.startsWith('state-')).sort().slice(0, -14)) fs.rmSync(path.join(DATA_DIR, 'backup', f));
+  }
+}
+
+// 部屋：サーバーを再起動しても試合を失わない。止まっていた間は「一時停止」として時刻をずらし、全員に30秒の戻り時間を与える
+const ROOMS_FILE = path.join(DATA_DIR, 'rooms.json');
+function saveRooms() {
+  if (!roomsDirty) return;
+  roomsDirty = false;
+  const list = [...rooms.values()].filter((r) => r.status !== 'closed').map((r) => ({ ...r, avoid: r.avoid ? [...r.avoid] : [], rids: undefined }));
+  writeAtomic(ROOMS_FILE, JSON.stringify({ savedAt: Date.now(), rooms: list }));
+}
+function loadRooms(now = Date.now()) {
+  const snap = readJsonFile(ROOMS_FILE, null);
+  if (!snap) return 0;
+  const down = Math.max(0, now - snap.savedAt);
+  const shift = (o, k) => { if (o && typeof o[k] === 'number' && o[k] > 0) o[k] += down; };
+  for (const r of snap.rooms) {
+    r.avoid = new Set(r.avoid || []);
+    for (const k of ['startAt', 'deadline', 'nextAt', 'touched']) shift(r, k);
+    if (r.lastFail) shift(r.lastFail, 'at');
+    if (r.fin) for (const f of Object.values(r.fin)) shift(f, 'at');
+    for (const p of r.players) p.seen = now; // 戻ってくる時間（30秒）を全員に与える
+    rooms.set(r.code, r);
+  }
+  return snap.rooms.length;
+}
+const bumpAndMark = bump; // bump が保存の印もつける
+
+// ════════════════════════════════════════════════════════════════
+// ゲスト（アカウント登録なし）：サーバーが ID を発行し、署名つきのトークンを渡す
+// アプリはトークンを端末の安全な保管場所（iOS のキーチェーン）に入れる。ほかの人の ID では署名が合わない
+// ════════════════════════════════════════════════════════════════
+const sign = (id) => crypto.createHmac('sha256', KEY).update(id).digest('base64url').slice(0, 32);
+const guestToken = (id) => `${id}.${sign(id)}`;
+function authGuest(req) {
+  const t = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const m = /^(g[0-9a-f]{16})\.([A-Za-z0-9_-]{32})$/.exec(t);
+  if (!m) return null;
+  const a = Buffer.from(m[2]), b = Buffer.from(sign(m[1]));
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  const g = state.guests[m[1]];
+  return g ? { id: m[1], g } : null;
+}
+function newGuest() {
+  const id = 'g' + crypto.randomBytes(8).toString('hex');
+  state.guests[id] = { created: Date.now(), coins: START_COINS, ledger: {}, stages: {} };
+  markState();
+  return id;
+}
+
+// ── アクセスの制限（IP ごと・ゲストごと・部屋コードの総当たり） ──
+const hits = new Map();
+function over(key, limit, winMs = 60000) {
+  const m = Math.floor(Date.now() / winMs);
+  const h = hits.get(key);
+  if (!h || h.m !== m) { hits.set(key, { m, n: 1 }); return false; }
+  return ++h.n > limit;
+}
+const codeFails = new Map(); // ip -> [時刻...]（10分）
+function codeBlocked(ip) {
+  const now = Date.now();
+  const list = (codeFails.get(ip) || []).filter((t) => now - t < 600000);
+  codeFails.set(ip, list);
+  return list.length >= CODE_FAILS;
+}
+const codeFailed = (ip) => { (codeFails.get(ip) || codeFails.set(ip, []).get(ip)).push(Date.now()); };
+
+// ── 二重送信の防止：同じリクエストID（rid）には、前と同じ答えを返し、処理は1回だけ ──
+const ridCache = new Map(); // gid -> Map(rid -> {code, body, at})
+function ridGet(gid, rid) {
+  const m = ridCache.get(gid);
+  const hit = m && m.get(rid);
+  return hit && Date.now() - hit.at < 600000 ? hit : null;
+}
+function ridPut(gid, rid, code, body) {
+  let m = ridCache.get(gid);
+  if (!m) { m = new Map(); ridCache.set(gid, m); }
+  m.set(rid, { code, body, at: Date.now() });
+  if (m.size > 100) m.delete(m.keys().next().value);
+}
+
+// ════════════════════════════════════════════════════════════════
+// デイリー（世界共通の1日1問）：日付はサーバーの時刻（UTC）で決める。端末の時計を動かしても変わらない
+// 初回の挑戦だけランキングに載る。ヒントを使った挑戦と再挑戦は載らない。報酬は1日1回
+// ════════════════════════════════════════════════════════════════
+const DAILY_POOL = [...(DATA.puzzles[4] || []), ...(DATA.puzzles[5] || [])]; // アプリの dailyPuzzle と同じ並び
+const dayOf = (t) => Math.floor(t / 86400000);
+function dailyPuzzle(day) { const p = DAILY_POOL[(day * 7919) % DAILY_POOL.length]; return { from: p[0], to: p[1], par: p[2] }; }
+function dailyOf(day) {
+  const d = state.daily[day] || (state.daily[day] = { players: {} });
+  return d;
+}
+function pruneDaily(now = Date.now()) {
+  const keep = dayOf(now) - 30; // 30日分だけ残す
+  for (const k of Object.keys(state.daily)) if (Number(k) < keep) { delete state.daily[k]; markState(); }
+}
+const COMMON = {};
+for (const n of LENS) COMMON[n] = new Set((DATA.common[n] || '').split(' '));
+// 次の1手（使った単語を除いて最短の道。よく使う単語の道を優先）
+function nextStep(cur, to, used) {
+  const bad = new Set(used);
+  for (const pool of [COMMON[cur.length], ACCEPT[cur.length]]) {
+    const prev = new Map([[cur, null]]); const q = [cur];
+    while (q.length) {
+      const u = q.shift(); if (u === to) break;
+      for (let i = 0; i < u.length; i++) for (const c of ABC) {
+        if (c === u[i]) continue;
+        const v = u.slice(0, i) + c + u.slice(i + 1);
+        if ((pool.has(v) || v === to) && isWord(v) && !prev.has(v) && (!bad.has(v) || v === to)) { prev.set(v, u); q.push(v); }
+      }
+    }
+    if (prev.has(to)) { let x = to; while (prev.get(x) !== cur) x = prev.get(x); return x; }
+  }
+  return null;
+}
+function dailyRank(day) {
+  const d = dailyOf(day);
+  return Object.entries(d.players).filter(([, e]) => e.ranked).map(([gid, e]) => ({ gid, name: e.name, ...e.ranked }))
+    .sort((a, b) => a.moves - b.moves || a.total - b.total || a.at - b.at);
+}
+const starsFor = (steps, par) => (steps <= par ? 3 : steps <= par + 2 ? 2 : 1);
+function grant(g, key, coins) {
+  if (g.ledger[key]) return 0; // 同じ報酬は2回もらえない
+  g.ledger[key] = Date.now(); g.coins += coins; markState();
+  return coins;
+}
+
+// ── 招待ページ（アプリが入っていなければ App Store へ案内） ──
+const APPSTORE = process.env.LADDER_APPSTORE || '';
+const INVITE = (code, known) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Ladder</title>
+<style>body{font-family:system-ui,sans-serif;background:#10163D;color:#F2F5FF;text-align:center;padding:40px 20px;max-width:520px;margin:auto}b{font-size:44px;letter-spacing:8px;display:block;margin:20px 0;background:#202B61;border-radius:14px;padding:14px}a.btn{display:block;margin:12px 0;padding:14px;border-radius:14px;background:#83F2D0;color:#10163D;font-weight:700;text-decoration:none}p{color:#9DAAC8}</style>
+<h1>Word Ladder</h1>${known ? `<p>Party match / フレンド対戦</p><b>${code}</b>
+<a class="btn" href="wordladder://join/${code}">Open in the app / アプリで開く</a>
+${APPSTORE ? `<a class="btn" style="background:#A99AF5" href="${APPSTORE}">Get the app / アプリを入手</a>` : '<p>Not installed? Search “Word Ladder” on the App Store / アプリがない場合は App Store で「Word Ladder」を検索</p>'}
+<p>Then enter this code in the app / アプリでこのコードを入力</p>
+<script>setTimeout(function(){location.href="wordladder://join/${code}"},300)</script>`
+    : '<p>This room has ended or the code has expired / この部屋は終了したか、コードの期限が切れています</p>'}</html>`;
+
+// ════════════════════════════════════════════════════════════════
+// HTTP
+// ════════════════════════════════════════════════════════════════
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization, x-dict-version', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 function send(res, code, body) {
   const s = JSON.stringify(body);
   res.writeHead(code, { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(s) });
@@ -387,24 +612,311 @@ function readJson(req) {
   return new Promise((ok) => {
     let b = '';
     req.on('data', (c) => { b += c; if (b.length > 4096) req.destroy(); });
-    req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } });
+    req.on('end', () => { try { const v = JSON.parse(b || '{}'); ok(v && typeof v === 'object' ? v : {}); } catch { ok({}); } });
     req.on('error', () => ok({}));
   });
 }
-const hits = new Map();
-function limited(ip) {
-  const m = Math.floor(Date.now() / 60000);
-  const h = hits.get(ip);
-  if (!h || h.m !== m) { hits.set(ip, { m, n: 1 }); return false; }
-  return ++h.n > RATE; // 8人が同じ回線（同じ家・店）から遊んでも足りるように
-}
-
-const INVITE = (code) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Ladder</title>
-<style>body{font-family:system-ui,sans-serif;background:#10163D;color:#F2F5FF;text-align:center;padding:40px 20px}b{font-size:44px;letter-spacing:8px;display:block;margin:20px;background:#202B61;border-radius:14px;padding:14px}a{color:#83F2D0}</style>
-<h1>Word Ladder</h1><p>Party match / フレンド対戦</p><b>${code}</b><p><a href="wordladder://join/${code}">Open the app / アプリで開く</a></p><p>Enter this code in the app / アプリでこのコードを入力</p>`;
-
-const who = (room, tok) => room.players.find((p) => p.token === tok && !p.left) || null;
 const unready = (room) => { for (const p of room.players) if (p.id !== room.host) p.ready = false; };
+const dictOk = (req) => req.headers['x-dict-version'] === DICT_VERSION;
+const DICT_ERR = { error: 'dictMismatch', server: DICT_VERSION, update: true }; // アプリを更新してもらう
+
+async function handle(req, res, ip, url, p) {
+  if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size, dict: DICT_VERSION });
+  const j = /^\/j\/(\d{6})$/.exec(p);
+  if (j && req.method === 'GET') {
+    const r = rooms.get(j[1]);
+    res.writeHead(r ? 200 : 404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    return res.end(INVITE(j[1], !!r && r.status !== 'closed'));
+  }
+  if (over('ip:' + ip, RATE)) return send(res, 429, { error: 'busy' });
+
+  // ゲストを作る（ID とトークンを渡す）。同じ IP から作れるのは1時間に30まで（同じ家・店で8人なら十分）
+  if (p === '/v1/guest' && req.method === 'POST') {
+    if (over('guestnew:' + ip, GUEST_NEW, 3600000)) return send(res, 429, { error: 'busy' });
+    const id = newGuest();
+    return send(res, 200, { guest: id, token: guestToken(id), coins: START_COINS, dict: DICT_VERSION });
+  }
+  const who = authGuest(req);
+  if (!who) return send(res, 401, { error: 'auth' });
+  const gid = who.id, G = who.g;
+  if (over('g:' + gid, RATE_GUEST)) return send(res, 429, { error: 'busy' });
+  const b = req.method === 'POST' ? await readJson(req) : {};
+  const rid = typeof b.rid === 'string' && b.rid.length >= 8 && b.rid.length <= 64 ? b.rid : null;
+  if (req.method === 'POST' && !rid) return send(res, 400, { error: 'rid' }); // 書き込みにはリクエストIDが必要
+  if (rid) { const hit = ridGet(gid, rid); if (hit) return send(res, hit.code, { ...hit.body, replay: true }); }
+  const reply = (code, body) => { if (rid) ridPut(gid, rid, code, body); return send(res, code, body); };
+
+  // ── コイン ──
+  if (p === '/v1/wallet' && req.method === 'GET') return send(res, 200, { coins: G.coins, stages: G.stages });
+  if (p === '/v1/rewards/stage' && req.method === 'POST') {
+    // ソロのクリア：はしご全体を送ってもらい、サーバーで確かめてから星の差の分だけ払う
+    const m = /^([3-6])-(\d+)$/.exec(String(b.id || ''));
+    const st = m && (DATA.puzzles[m[1]] || [])[Number(m[2]) - 1];
+    if (!st) return reply(400, { error: 'badStage' });
+    const path_ = Array.isArray(b.path) ? b.path.map((w) => String(w).toLowerCase()) : [];
+    const valid = path_.length >= 2 && path_[0] === st[0] && path_.at(-1) === st[1] && path_.length - 1 >= st[2]
+      && path_.every((w, i) => isWord(w) && (i === 0 || changedAt(path_[i - 1], w) >= 0)) && new Set(path_).size === path_.length;
+    if (!valid) return reply(400, { error: 'badPath' });
+    const stars = starsFor(path_.length - 1, st[2]);
+    const before = G.stages[b.id] || 0;
+    let got = 0;
+    if (stars > before) { got = (stars - before) * STAR_COINS; G.stages[b.id] = stars; G.coins += got; markState(); }
+    return reply(200, { stars, best: G.stages[b.id] || stars, coins: G.coins, got });
+  }
+  if (p === '/v1/wallet/spend' && req.method === 'POST') {
+    if (b.kind !== 'hint') return reply(400, { error: 'kind' });
+    if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
+    G.coins -= HINT_COST; markState();
+    return reply(200, { coins: G.coins });
+  }
+  if (p === '/v1/rewards/ad' && req.method === 'POST') return reply(501, { error: 'adNotVerified' }); // 広告の報酬はサーバー側の確認（AdMob SSV）を作ってから
+
+  // ── デイリー ──
+  if (p.startsWith('/v1/daily')) {
+    const now = Date.now(); const day = dayOf(now); const q = dailyPuzzle(day); const D = dailyOf(day);
+    const me = D.players[gid];
+    const cur = me && me.cur != null ? me.attempts[me.cur] : null;
+    const status = () => ({
+      day, from: q.from, to: q.to, par: q.par, resetIn: (day + 1) * 86400000 - now, dict: DICT_VERSION,
+      attempts: me ? me.attempts.length : 0, ranked: me ? me.ranked || null : null, rewarded: !!G.ledger['daily:' + day], coins: G.coins,
+      current: cur && !cur.done ? { n: cur.n, chain: cur.chain, pen: cur.pen, hinted: cur.hinted, elapsed: now - cur.start } : null,
+    });
+    if (p === '/v1/daily' && req.method === 'GET') return send(res, 200, status());
+    if (p === '/v1/daily/board' && req.method === 'GET') {
+      const list = dailyRank(day);
+      const mine = list.findIndex((e) => e.gid === gid);
+      return send(res, 200, { day, top: list.slice(0, 50).map((e, i) => ({ rank: i + 1, name: e.name, moves: e.moves, real: e.real, pen: e.pen, total: e.total, me: e.gid === gid })), me: mine >= 0 ? { rank: mine + 1, ...list[mine], gid: undefined } : null, count: list.length });
+    }
+    if (p === '/v1/daily/start' && req.method === 'POST') {
+      if (!dictOk(req)) return reply(426, DICT_ERR);
+      const e = D.players[gid] || (D.players[gid] = { name: cleanName(b.name), attempts: [], ranked: null, cur: null });
+      e.name = cleanName(b.name || e.name);
+      e.attempts.push({ n: e.attempts.length + 1, start: now, chain: [q.from], pen: 0, hinted: false, done: false });
+      e.cur = e.attempts.length - 1; markState();
+      return reply(200, status_(D, gid, day, q, now, G));
+    }
+    if (!cur || cur.done) return reply(409, { error: 'noAttempt' });
+    if (p === '/v1/daily/move' && req.method === 'POST') {
+      if (Number(b.moveNo) !== cur.chain.length - 1) return reply(409, { error: 'stale', chain: cur.chain });
+      const word = String(b.word || '').toLowerCase().replace(/[^a-z]/g, '');
+      const last = cur.chain.at(-1);
+      if (changedAt(last, word) < 0) return reply(400, { error: 'oneLetter' });
+      const why = cur.chain.includes(word) ? 'used' : !isWord(word) ? 'notWord' : null;
+      if (why) { cur.pen += PENALTY_MS; markState(); return reply(400, { error: why, penalty: PENALTY_MS, pen: cur.pen }); }
+      cur.chain.push(word); markState();
+      if (word !== q.to) return reply(200, { chain: cur.chain, pen: cur.pen });
+      // ゴール：時間はサーバーで計る。記録 = 実際の時間 + 罰
+      cur.done = true; cur.real = now - cur.start; cur.total = cur.real + cur.pen; cur.moves = cur.chain.length - 1;
+      const e = D.players[gid];
+      if (cur.n === 1 && !cur.hinted && !e.ranked) e.ranked = { moves: cur.moves, real: cur.real, pen: cur.pen, total: cur.total, at: now };
+      const got = grant(G, 'daily:' + day, !cur.hinted && cur.moves === q.par ? 100 : 50);
+      const list = dailyRank(day); const rank = list.findIndex((x) => x.gid === gid);
+      return reply(200, { done: true, moves: cur.moves, par: q.par, real: cur.real, pen: cur.pen, total: cur.total, ranked: !!(e.ranked && cur.n === 1 && !cur.hinted), rank: rank >= 0 ? rank + 1 : null, got, coins: G.coins });
+    }
+    if (p === '/v1/daily/hint' && req.method === 'POST') {
+      if (b.pay !== 'coins') return reply(501, { error: 'adNotVerified' });
+      const w = nextStep(cur.chain.at(-1), q.to, cur.chain);
+      if (!w) return reply(409, { error: 'noPath' }); // 道がないときはコインを使わない
+      if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
+      G.coins -= HINT_COST; cur.hinted = true; markState();
+      return reply(200, { hint: w, coins: G.coins, hinted: true });
+    }
+    return send(res, 404, { error: 'notFound' });
+  }
+
+  // ── 部屋 ──
+  if (p === '/v1/rooms' && req.method === 'POST') {
+    if (!dictOk(req)) return reply(426, DICT_ERR);
+    const host = { id: newId(), gid, name: cleanName(b.name), ready: true, seen: Date.now() };
+    const room = { code: newCode(), host: host.id, settings: cleanSettings(b), rev: 1, status: 'lobby', players: [host], watchers: [], touched: Date.now() };
+    rooms.set(room.code, room); roomsDirty = true;
+    return reply(200, { token: guestToken(gid), room: view(room, host.id) });
+  }
+  const m = /^\/v1\/r\/(\d{6})(?:\/(join|ready|settings|team|start|move|again|leave|kick))?$/.exec(p);
+  if (!m) return send(res, 404, { error: 'notFound' });
+  if (codeBlocked(ip)) return send(res, 429, { error: 'tooManyCodes' }); // 部屋コードの総当たりを止める
+  const room = rooms.get(m[1]);
+  if (!room || room.status === 'closed') { codeFailed(ip); return send(res, 404, { error: 'noRoom' }); }
+  const mine = room.players.find((x) => x.gid === gid && !x.left) || null;
+  const watcher = !mine && room.watchers.find((w) => w.gid === gid);
+
+  // 入る（いっぱいか対戦中なら観戦）。同じゲストがもう一度入ると、同じ席に戻る（アプリを開き直したとき）
+  if (m[2] === 'join' && req.method === 'POST') {
+    if (!dictOk(req)) return reply(426, DICT_ERR);
+    settle(room);
+    if (mine) { mine.seen = Date.now(); return reply(200, { token: guestToken(gid), room: view(room, mine.id), back: true }); }
+    if (room.status === 'lobby' && seats(room).length < room.settings.maxPlayers) {
+      const pl = { id: newId(), gid, name: cleanName(b.name), ready: false, seen: Date.now(), team: null };
+      room.players.push(pl);
+      bumpAndMark(room);
+      return reply(200, { token: guestToken(gid), room: view(room, pl.id) });
+    }
+    if (watcher) return reply(200, { token: guestToken(gid), room: view(room, null), watching: true });
+    if (room.watchers.length >= MAX_WATCH) return reply(409, { error: 'full' });
+    room.watchers.push({ gid });
+    bumpAndMark(room);
+    return reply(200, { token: guestToken(gid), room: view(room, null), watching: true });
+  }
+  if (!mine && !watcher) return send(res, 403, { error: 'notInRoom' });
+  if (mine) mine.seen = Date.now(); // 30秒以内に戻れば同じ席で続けられる
+  settle(room);
+  const myId = mine ? mine.id : null;
+
+  // 見る（変化があるまで待つ）
+  if (!m[2] && req.method === 'GET') {
+    const since = Number(url.searchParams.get('since') || 0);
+    if (room.rev > since) return send(res, 200, view(room, myId));
+    const set = waiters.get(room.code) || new Set();
+    waiters.set(room.code, set);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true; set.delete(finish); clearTimeout(t1); clearTimeout(t2);
+      if (mine) mine.seen = Date.now();
+      if (!res.writableEnded) send(res, 200, view(room, myId));
+    };
+    set.add(finish);
+    const t1 = setTimeout(finish, WAIT_MS);
+    const wake = room.status === 'playing' ? (room.settings.mode === 'speed' ? Math.min(room.deadline, Date.now() + 1000) : room.deadline + GRACE_MS + 50)
+      : room.status === 'between' && room.nextAt ? room.nextAt + 50 : 0;
+    const t2 = wake ? setTimeout(() => { settle(room); finish(); }, Math.max(0, wake - Date.now())) : null;
+    req.on('close', () => { done = true; set.delete(finish); clearTimeout(t1); clearTimeout(t2); });
+    return;
+  }
+  // 観戦者は回答も設定もできない（抜けるのだけはできる）
+  if (!mine) {
+    if (m[2] === 'leave') { room.watchers = room.watchers.filter((w) => w.gid !== gid); bumpAndMark(room); return reply(200, { ok: true }); }
+    return reply(403, { error: 'watching' });
+  }
+  const isHost = room.host === mine.id;
+  const me = mine;
+
+  if (m[2] === 'ready') {
+    if (room.status !== 'lobby') return reply(409, { error: 'notLobby' });
+    me.ready = b.ready !== false; bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
+  if (m[2] === 'settings') {
+    if (!isHost || room.status !== 'lobby') return reply(403, { error: 'hostOnly' });
+    const before = JSON.stringify(room.settings);
+    room.settings = cleanSettings(b, room.settings);
+    while (seats(room).length > room.settings.maxPlayers) {
+      const last = seats(room).filter((x) => x.id !== room.host).pop();
+      last.left = true; room.watchers.push({ gid: last.gid });
+    }
+    if (JSON.stringify(room.settings) !== before) unready(room); // 設定が変わったら Ready をやり直す
+    bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
+  if (m[2] === 'team') {
+    if (!isHost || room.status !== 'lobby') return reply(403, { error: 'hostOnly' });
+    const t = room.players.find((x) => x.id === b.id && !x.left);
+    if (!t || ![0, 1].includes(Number(b.team))) return reply(400, { error: 'badTeam' });
+    if (t.team !== Number(b.team)) { t.team = Number(b.team); room.settings = { ...room.settings, teamPick: 'manual' }; unready(room); }
+    bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
+  if (m[2] === 'start') {
+    if (!isHost) return reply(403, { error: 'hostOnly' });
+    if (room.status !== 'lobby') return reply(409, { error: 'notLobby' });
+    const s = seats(room);
+    const team = room.settings.mode === 'team';
+    if (s.length < (team ? 4 : 2)) return reply(409, { error: 'needPlayers', room: view(room, myId) });
+    if (team && s.length % 2) return reply(409, { error: 'evenTeams', room: view(room, myId) });
+    if (team && room.settings.teamPick === 'manual' && !(s.every((x) => x.team === 0 || x.team === 1) && s.filter((x) => x.team === 0).length * 2 === s.length))
+      return reply(409, { error: 'unevenTeams', room: view(room, myId) });
+    const li = levelInfo(room.settings.len, room.settings.mode, s.length)[room.settings.level];
+    if (!li.ok) return reply(409, { error: 'levelUnavailable', reason: li.reason, room: view(room, myId) });
+    if (s.some((x) => !x.ready && x.id !== room.host)) return reply(409, { error: 'notReady', room: view(room, myId) });
+    startMatch(room); bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
+  if (m[2] === 'kick') {
+    if (!isHost || room.status !== 'lobby') return reply(403, { error: 'hostOnly' }); // 試合が始まったら外せない
+    const t = room.players.find((x) => x.id === b.id && x.id !== room.host && !x.left);
+    if (t) { t.left = true; bumpAndMark(room); }
+    return reply(200, view(room, myId));
+  }
+
+  // 1手：試合ID・ラウンド・問題番号・手の番号が今のものと合わない回答（古い回答）ははじく
+  if (m[2] === 'move') {
+    if (room.status !== 'playing') return reply(409, { error: 'notPlaying', room: view(room, myId) });
+    if (b.matchId !== room.matchId || Number(b.round) !== room.round || Number(b.puzzleNo) !== room.puzzleNo) return reply(409, { error: 'stale', room: view(room, myId) });
+    if (Date.now() < room.startAt) return reply(409, { error: 'notStarted', room: view(room, myId) });
+    if (me.out || me.elim || !alive(room).includes(me)) return reply(409, { error: 'out', room: view(room, myId) });
+    const word = String(b.word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (room.settings.mode === 'speed') {
+      const ch = room.chains[me.id];
+      if (!ch || room.fin[me.id]) return reply(409, { error: 'out', room: view(room, myId) });
+      if (Number(b.moveNo) !== ch.length - 1) return reply(409, { error: 'stale', room: view(room, myId) });
+      const elapsed = Date.now() - room.startAt;
+      if (elapsed + room.pen[me.id] >= room.limitMs) return reply(409, { error: 'time', room: view(room, myId) });
+      const cur = ch[ch.length - 1].w;
+      const at = changedAt(cur, word);
+      if (at < 0) return reply(400, { error: 'oneLetter' });
+      const why = ch.some((c) => c.w === word) ? 'used' : !isWord(word) ? 'notWord' : null;
+      if (why) { room.pen[me.id] += PENALTY_MS; bumpAndMark(room); return reply(400, { error: why, penalty: PENALTY_MS, room: view(room, myId) }); }
+      ch.push({ w: word, at });
+      if (word === room.to) {
+        room.fin[me.id] = { t: elapsed + room.pen[me.id], pen: room.pen[me.id], steps: ch.length - 1, at: Date.now() };
+        settleSpeed(room, Date.now());
+      }
+      bumpAndMark(room);
+      return reply(200, view(room, myId));
+    }
+    if (room.turn !== me.id) return reply(409, { error: 'notYourTurn', room: view(room, myId) });
+    if (Number(b.moveNo) !== room.chain.length - 1) return reply(409, { error: 'stale', room: view(room, myId) });
+    // 時間切れと回答が重なったら、サーバーの時刻で締め切りを過ぎていれば受け付けない（通信の遅れの分だけ少し待つ）
+    if (Date.now() > room.deadline + GRACE_MS) { settle(room); return reply(409, { error: 'time', room: view(room, myId) }); }
+    const cur = room.chain[room.chain.length - 1].w;
+    const at = changedAt(cur, word);
+    if (word.length !== cur.length || at < 0) return reply(400, { error: 'oneLetter' });
+    const why = room.chain.some((c) => c.w === word) ? 'used' : !isWord(word) ? 'notWord' : null;
+    if (why) {
+      room.badWord = { w: word, by: me.id, at, why };
+      if (room.settings.rule === 'strict') { fail(room, me.id, why); bumpAndMark(room); return reply(200, view(room, myId)); }
+      room.deadline -= PENALTY_MS; // Normal：入れ直し。残り時間を2秒減らす
+      bumpAndMark(room);
+      return reply(400, { error: why, penalty: PENALTY_MS, room: view(room, myId) });
+    }
+    room.badWord = null;
+    room.moveNo++;
+    room.chain.push({ w: word, by: me.id, at });
+    if (word === room.to) {
+      endRound(room, { winner: room.settings.mode === 'team' ? null : me.id, team: room.settings.mode === 'team' ? me.team : null, reason: 'goal', by: me.id });
+    } else { passTurn(room, me.id); checkStuck(room); }
+    bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
+
+  // 同じメンバーでもう一度（対戦が終わったら、ホストがロビーに戻す）。試合の情報はすべて初めに戻す
+  if (m[2] === 'again') {
+    if (!room.matchOver) return reply(409, { error: 'notOver' });
+    if (!isHost) { me.ready = true; bumpAndMark(room); return reply(200, view(room, myId)); }
+    room.status = 'lobby'; room.matchOver = false; room.result = null; room.winner = null; room.chain = null; room.chains = null;
+    room.playoff = 0; room.playoffIds = null; room.matchId = null; room.round = 0; room.puzzleNo = 0; room.moveNo = 0;
+    room.teamScore = [0, 0]; room.badWord = null; room.lastFail = null; room.fin = null; room.pen = null;
+    room.from = null; room.to = null; room.turn = null;
+    for (const x of room.players) { x.out = false; x.elim = false; x.dropped = false; x.lives = LIVES; x.score = 0; x.ready = x.id === room.host; }
+    bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
+
+  if (m[2] === 'leave') {
+    me.left = true;
+    ensureHost(room);
+    if (room.status === 'playing' || room.status === 'between') removeFromMatch(room, me, 'left');
+    if (!seats(room).length) room.status = 'closed';
+    bumpAndMark(room);
+    return reply(200, { ok: true });
+  }
+  return send(res, 405, { error: 'method' });
+}
+// デイリーを始めた直後の状態（status() と同じ形）
+function status_(D, gid, day, q, now, G) {
+  const me = D.players[gid]; const cur = me.attempts[me.cur];
+  return { day, from: q.from, to: q.to, par: q.par, resetIn: (day + 1) * 86400000 - now, dict: DICT_VERSION, attempts: me.attempts.length, ranked: me.ranked || null, rewarded: !!G.ledger['daily:' + day], coins: G.coins, current: { n: cur.n, chain: cur.chain, pen: cur.pen, hinted: cur.hinted, elapsed: 0 } };
+}
 
 const server = http.createServer(async (req, res) => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -412,208 +924,30 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname.replace(/\/+$/, '') || '/';
   try {
     if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
-    if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size, dict: DICT_VERSION });
-    const j = /^\/j\/(\d{6})$/.exec(p);
-    if (j && req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(INVITE(j[1])); }
-    if (limited(ip)) return send(res, 429, { error: 'busy' });
-
-    // 部屋を作る（作った人がホスト）
-    if (p === '/v1/rooms' && req.method === 'POST') {
-      const b = await readJson(req);
-      const host = { id: newId(), name: cleanName(b.name), token: token(), ready: true, seen: Date.now() };
-      const room = { code: newCode(), host: host.id, settings: cleanSettings(b), rev: 1, status: 'lobby', players: [host], watchers: [], touched: Date.now() };
-      rooms.set(room.code, room);
-      return send(res, 200, { token: host.token, room: view(room, host.id) });
-    }
-    const m = /^\/v1\/r\/(\d{6})(?:\/(join|ready|settings|team|start|move|again|leave|kick))?$/.exec(p);
-    if (!m) return send(res, 404, { error: 'notFound' });
-    const room = rooms.get(m[1]);
-    if (!room) return send(res, 404, { error: 'noRoom' });
-
-    // 入る（いっぱいか対戦中なら観戦）
-    if (m[2] === 'join' && req.method === 'POST') {
-      settle(room);
-      const b = await readJson(req);
-      if (room.status === 'lobby' && seats(room).length < room.settings.maxPlayers) {
-        const pl = { id: newId(), name: cleanName(b.name), token: token(), ready: false, seen: Date.now(), team: null };
-        room.players.push(pl);
-        bump(room);
-        return send(res, 200, { token: pl.token, room: view(room, pl.id) });
-      }
-      if (room.status === 'closed') return send(res, 404, { error: 'noRoom' });
-      if (room.watchers.length >= MAX_WATCH) return send(res, 409, { error: 'full' });
-      const w = { token: token() };
-      room.watchers.push(w);
-      bump(room);
-      return send(res, 200, { token: w.token, room: view(room, null), watching: true });
-    }
-
-    const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    const me = who(room, tok);
-    const watcher = !me && room.watchers.some((w) => w.token === tok);
-    if (!me && !watcher) return send(res, 403, { error: 'notInRoom' });
-    if (me) me.seen = Date.now(); // 30秒以内に戻れば同じ席で続けられる
-    settle(room);
-    const myId = me ? me.id : null;
-
-    // 見る（変化があるまで待つ）
-    if (!m[2] && req.method === 'GET') {
-      const since = Number(url.searchParams.get('since') || 0);
-      if (room.rev > since) return send(res, 200, view(room, myId));
-      const set = waiters.get(room.code) || new Set();
-      waiters.set(room.code, set);
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true; set.delete(finish); clearTimeout(t1); clearTimeout(t2);
-        if (me) me.seen = Date.now();
-        if (!res.writableEnded) send(res, 200, view(room, myId));
-      };
-      set.add(finish);
-      const t1 = setTimeout(finish, WAIT_MS);
-      const wake = room.status === 'playing' ? (room.settings.mode === 'speed' ? Math.min(room.deadline, Date.now() + 1000) : room.deadline + GRACE_MS + 50)
-        : room.status === 'between' && room.nextAt ? room.nextAt + 50 : 0;
-      const t2 = wake ? setTimeout(() => { settle(room); finish(); }, Math.max(0, wake - Date.now())) : null;
-      req.on('close', () => { done = true; set.delete(finish); clearTimeout(t1); clearTimeout(t2); });
-      return;
-    }
-    if (!me) return send(res, 403, { error: 'watching' });
-    const b = req.method === 'POST' ? await readJson(req) : {};
-    const isHost = room.host === me.id;
-
-    if (m[2] === 'ready') {
-      if (room.status !== 'lobby') return send(res, 409, { error: 'notLobby' });
-      me.ready = b.ready !== false; bump(room);
-      return send(res, 200, view(room, myId));
-    }
-    if (m[2] === 'settings') {
-      if (!isHost || room.status !== 'lobby') return send(res, 403, { error: 'hostOnly' });
-      const before = JSON.stringify(room.settings);
-      room.settings = cleanSettings(b, room.settings);
-      // 人数を減らして入りきらない人は観戦に回す（後から入った人から）
-      while (seats(room).length > room.settings.maxPlayers) {
-        const last = seats(room).filter((x) => x.id !== room.host).pop();
-        last.left = true; room.watchers.push({ token: last.token });
-      }
-      if (JSON.stringify(room.settings) !== before) unready(room); // 設定が変わったら Ready をやり直す
-      bump(room);
-      return send(res, 200, view(room, myId));
-    }
-    if (m[2] === 'team') {
-      // 手動のチーム分け（ホストだけ、ロビーでだけ）
-      if (!isHost || room.status !== 'lobby') return send(res, 403, { error: 'hostOnly' });
-      const t = room.players.find((x) => x.id === b.id && !x.left);
-      if (!t || ![0, 1].includes(Number(b.team))) return send(res, 400, { error: 'badTeam' });
-      if (t.team !== Number(b.team)) { t.team = Number(b.team); room.settings = { ...room.settings, teamPick: 'manual' }; unready(room); }
-      bump(room);
-      return send(res, 200, view(room, myId));
-    }
-    if (m[2] === 'start') {
-      if (!isHost) return send(res, 403, { error: 'hostOnly' });
-      if (room.status !== 'lobby') return send(res, 409, { error: 'notLobby' });
-      const s = seats(room);
-      const team = room.settings.mode === 'team';
-      if (s.length < (team ? 4 : 2)) return send(res, 409, { error: 'needPlayers', room: view(room, myId) });
-      if (team && s.length % 2) return send(res, 409, { error: 'evenTeams', room: view(room, myId) });
-      if (team && room.settings.teamPick === 'manual' && !(s.every((x) => x.team === 0 || x.team === 1) && s.filter((x) => x.team === 0).length * 2 === s.length))
-        return send(res, 409, { error: 'unevenTeams', room: view(room, myId) });
-      if (s.some((x) => !x.ready && x.id !== room.host)) return send(res, 409, { error: 'notReady', room: view(room, myId) });
-      startMatch(room); bump(room);
-      return send(res, 200, view(room, myId));
-    }
-    if (m[2] === 'kick') {
-      // 試合が始まったら外せない
-      if (!isHost || room.status !== 'lobby') return send(res, 403, { error: 'hostOnly' });
-      const t = room.players.find((x) => x.id === b.id && x.id !== room.host && !x.left);
-      if (t) { t.left = true; bump(room); }
-      return send(res, 200, view(room, myId));
-    }
-
-    // 1手
-    if (m[2] === 'move') {
-      if (room.status !== 'playing') return send(res, 409, { error: 'notPlaying', room: view(room, myId) });
-      if (Date.now() < room.startAt) return send(res, 409, { error: 'notStarted', room: view(room, myId) });
-      if (me.out || me.elim || !alive(room).includes(me)) return send(res, 409, { error: 'out', room: view(room, myId) });
-      const word = String(b.word || '').toLowerCase().replace(/[^a-z]/g, '');
-      if (room.settings.mode === 'speed') {
-        const ch = room.chains[me.id];
-        if (!ch || room.fin[me.id]) return send(res, 409, { error: 'out', room: view(room, myId) });
-        const elapsed = Date.now() - room.startAt;
-        if (elapsed + room.pen[me.id] >= room.limitMs) return send(res, 409, { error: 'time', room: view(room, myId) });
-        const cur = ch[ch.length - 1].w;
-        const at = changedAt(cur, word);
-        if (at < 0) return send(res, 400, { error: 'oneLetter' }); // アプリでは送れない形。罰なし
-        const why = ch.some((c) => c.w === word) ? 'used' : !isWord(word) ? 'notWord' : null;
-        if (why) { room.pen[me.id] += PENALTY_MS; bump(room); return send(res, 400, { error: why, penalty: PENALTY_MS, room: view(room, myId) }); }
-        ch.push({ w: word, at });
-        if (word === room.to) {
-          room.fin[me.id] = { t: elapsed + room.pen[me.id], steps: ch.length - 1, at: Date.now() };
-          settleSpeed(room, Date.now());
-        }
-        bump(room);
-        return send(res, 200, view(room, myId));
-      }
-      if (room.turn !== me.id) return send(res, 409, { error: 'notYourTurn', room: view(room, myId) });
-      const cur = room.chain[room.chain.length - 1].w;
-      const at = changedAt(cur, word);
-      if (word.length !== cur.length || at < 0) return send(res, 400, { error: 'oneLetter' });
-      const why = room.chain.some((c) => c.w === word) ? 'used' : !isWord(word) ? 'notWord' : null;
-      if (why) {
-        room.badWord = { w: word, by: me.id, at, why };
-        if (room.settings.rule === 'strict') { fail(room, me.id, why); bump(room); return send(res, 200, view(room, myId)); }
-        // Normal：入れ直し。残り時間を2秒減らす
-        room.deadline -= PENALTY_MS;
-        bump(room);
-        return send(res, 400, { error: why, penalty: PENALTY_MS, room: view(room, myId) });
-      }
-      room.badWord = null;
-      room.moveNo++;
-      room.chain.push({ w: word, by: me.id, at });
-      if (word === room.to) {
-        endRound(room, { winner: room.settings.mode === 'team' ? null : me.id, team: room.settings.mode === 'team' ? me.team : null, reason: 'goal', by: me.id });
-      } else { passTurn(room, me.id); checkStuck(room); }
-      bump(room);
-      return send(res, 200, view(room, myId));
-    }
-
-    // 同じメンバーでもう一度（対戦が終わったら、ホストがロビーに戻す）
-    if (m[2] === 'again') {
-      if (!room.matchOver) return send(res, 409, { error: 'notOver' });
-      if (!isHost) { me.ready = true; bump(room); return send(res, 200, view(room, myId)); }
-      room.status = 'lobby'; room.matchOver = false; room.result = null; room.winner = null; room.chain = null; room.chains = null;
-      room.playoff = 0; room.playoffIds = null;
-      for (const x of room.players) { x.out = false; x.elim = false; x.dropped = false; x.lives = LIVES; if (x.id === room.host) x.ready = true; }
-      bump(room);
-      return send(res, 200, view(room, myId));
-    }
-
-    // 抜ける
-    if (m[2] === 'leave') {
-      me.left = true;
-      if (room.host === me.id) { const next = seats(room)[0]; if (next) room.host = next.id; }
-      if (room.status === 'playing' || room.status === 'between') removeFromMatch(room, me, 'left');
-      if (!seats(room).length) room.status = 'closed';
-      bump(room);
-      return send(res, 200, { ok: true });
-    }
-    return send(res, 405, { error: 'method' });
+    await handle(req, res, ip, url, p);
   } catch (e) {
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: 'server' });
   }
 });
 
-setInterval(() => {
-  const now = Date.now();
+// 1秒ごと：時間切れの処理、誰もいない部屋の削除、保存
+function sweep(now = Date.now()) {
   for (const room of rooms.values()) {
     settle(room, now);
     // 誰も来なくなった部屋（全員の最後の通信から30分）は消す。招待コードも使えなくなる
     const last = Math.max(room.touched || 0, ...room.players.filter((x) => !x.left).map((x) => x.seen || 0));
-    if (room.status === 'closed' || now - last > IDLE_MS) { rooms.delete(room.code); waiters.delete(room.code); }
+    if (room.status === 'closed' || now - last > IDLE_MS) { rooms.delete(room.code); waiters.delete(room.code); roomsDirty = true; }
   }
-  if (hits.size > 5000) hits.clear();
-}, 1000).unref();
+  if (hits.size > 20000) hits.clear();
+  if (codeFails.size > 20000) codeFails.clear();
+}
+function persist() { try { saveState(); saveRooms(); } catch (e) { console.error('save', e); } }
+const restored = loadRooms();
+if (restored) console.log(`restored ${restored} rooms`);
+setInterval(() => { sweep(); pruneDaily(); persist(); }, 1000).unref();
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { server, rooms, settle, LEVELS, autoSec, DICT_VERSION };
+module.exports = { server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken };

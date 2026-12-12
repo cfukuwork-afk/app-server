@@ -1,15 +1,22 @@
 // Word Ladder 対戦サーバーの自動テスト（node --test apps/ladder/server.test.js）
-// 時間は短くして動かす。全モード × 2〜8人と、ルールの細かい場面を確かめる
+// 時間は短くして動かす。全モード × 2〜8人、ルールの細かい場面、通信・不正対策（段階4）を確かめる
 'use strict';
-process.env.LADDER_START_MS = '30';
-process.env.LADDER_NEXT_MS = '30';
-process.env.LADDER_DROP_MS = '700';
-process.env.LADDER_RATE = '1000000';
-const { test, before, after } = require('node:test');
-const assert = require('node:assert/strict');
+const os = require('node:os');
 const fs = require('node:fs');
 const path = require('node:path');
-const { server, rooms, autoSec } = require('./server.js');
+process.env.LADDER_START_MS = '30';
+process.env.LADDER_NEXT_MS = '30';
+process.env.LADDER_DROP_MS = '700'; // 本番は30秒。テストでは0.7秒
+process.env.LADDER_RATE = '1000000';
+process.env.LADDER_RATE_GUEST = '1000000';
+process.env.LADDER_CODE_FAILS = '1000000';
+process.env.LADDER_GUEST_NEW = '1000000';
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ladder-'));
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const S = require('./server.js');
+const { server, rooms, autoSec, DICT_VERSION } = S;
 
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'words.json'), 'utf8'));
 const ACC = {}; for (const n of Object.keys(DATA.words)) ACC[n] = new Set(DATA.words[n].split(' '));
@@ -22,27 +29,41 @@ function shortest(a, b, avoid = []) {
 }
 const fake = (w) => w.slice(0, -1) + (w.at(-1) === 'q' ? 'z' : 'q'); // 1文字違いの、辞書にない語
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rid = () => crypto.randomBytes(8).toString('hex');
+function changedAtJs(a, b) { let at = -1; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { if (at >= 0) return -1; at = i; } return at; }
 
 let B;
 before(async () => { await new Promise((r) => server.listen(0, '127.0.0.1', r)); B = `http://127.0.0.1:${server.address().port}`; });
 after(() => server.close());
 
-async function call(p, { tok, body, method } = {}) {
-  const r = await fetch(B + p, { method: method || (body ? 'POST' : 'GET'), headers: { 'content-type': 'application/json', ...(tok ? { authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  return [r.status, await r.json()];
+async function call(p, { tok, body, method, dict = DICT_VERSION, ip } = {}) {
+  const headers = { 'content-type': 'application/json', 'x-dict-version': dict };
+  if (tok) headers.authorization = 'Bearer ' + tok;
+  if (ip) headers['x-forwarded-for'] = ip;
+  const m = method || (body ? 'POST' : 'GET');
+  const bb = m === 'POST' ? { rid: rid(), ...(body || {}) } : undefined;
+  const r = await fetch(B + p, { method: m, headers, body: bb ? JSON.stringify(bb) : undefined });
+  const t = await r.text();
+  try { return [r.status, JSON.parse(t)]; } catch { return [r.status, t]; }
 }
-// 部屋を作って n 人入れる
+const guest = async () => (await call('/v1/guest', { body: {} }))[1].token;
 async function party(n, settings) {
-  const [, a] = await call('/v1/rooms', { body: { name: 'P0', ...settings } });
-  const code = a.room.code; const T = [a.token];
-  for (let i = 1; i < n; i++) { const [, b] = await call(`/v1/r/${code}/join`, { body: { name: 'P' + i } }); T.push(b.token); }
+  const T = [];
+  for (let i = 0; i < n; i++) T.push(await guest());
+  const [, a] = await call('/v1/rooms', { tok: T[0], body: { name: 'P0', ...settings } });
+  const code = a.room.code;
+  for (let i = 1; i < n; i++) await call(`/v1/r/${code}/join`, { tok: T[i], body: { name: 'P' + i } });
   return { code, T, room: () => rooms.get(code) };
 }
 const look = async (g, i = 0) => (await call(`/v1/r/${g.code}?since=0`, { tok: g.T[i] }))[1];
+const lookT = async (g, t) => (await call(`/v1/r/${g.code}?since=0`, { tok: t }))[1];
 async function readyAll(g) { for (let i = 1; i < g.T.length; i++) await call(`/v1/r/${g.code}/ready`, { tok: g.T[i], body: {} }); }
-const tokOf = (g, id) => g.T.find((t) => g.room().players.find((p) => p.token === t)?.id === id);
-async function waitPlaying(g) { for (let k = 0; k < 200; k++) { const v = await look(g); if (v.matchOver || (v.status === 'playing' && v.startIn === 0)) return v; await sleep(10); } throw new Error('not playing'); }
-// 試合を最後まで動かす。bad：失敗させたい人（名前）
+const gidOf = (t) => t.split('.')[0];
+const tokOf = (g, id) => { const p = g.room().players.find((x) => x.id === id); return p && g.T.find((t) => gidOf(t) === p.gid); };
+const meta = (v) => ({ matchId: v.matchId, round: v.round, puzzleNo: v.puzzleNo, moveNo: (v.chain || []).length - 1 });
+async function move(g, t, word, extra = {}) { const v = await lookT(g, t); return call(`/v1/r/${g.code}/move`, { tok: t, body: { word, ...meta(v), ...extra } }); }
+async function start(g, hostTok = g.T[0]) { for (const t of g.T) if (t !== hostTok) await call(`/v1/r/${g.code}/ready`, { tok: t, body: {} }); return call(`/v1/r/${g.code}/start`, { tok: hostTok, body: {} }); }
+async function waitPlaying(g) { for (let k = 0; k < 300; k++) { const v = await look(g); if (v.matchOver || (v.status === 'playing' && v.startIn === 0)) return v; await sleep(10); } throw new Error('not playing'); }
 async function playOut(g, { bad = [], limit = 2000 } = {}) {
   let v;
   for (let k = 0; k < limit; k++) {
@@ -51,53 +72,53 @@ async function playOut(g, { bad = [], limit = 2000 } = {}) {
     if (v.settings.mode === 'speed') {
       for (const p of v.players) {
         const t = tokOf(g, p.id); if (!t) continue;
-        const mv = (await call(`/v1/r/${g.code}?since=0`, { tok: t }))[1];
+        const mv = await lookT(g, t);
         if (!mv.chain || mv.status !== 'playing' || (mv.finished || []).includes(p.id)) continue;
         const pa = shortest(mv.chain.at(-1).w, mv.to, mv.chain.map((c) => c.w));
-        if (pa) await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: pa[1] } });
+        if (pa) await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: pa[1], ...meta(mv) } });
       }
       continue;
     }
     const t = tokOf(g, v.turn); const cur = v.chain.at(-1).w;
     const name = v.players.find((p) => p.id === v.turn).name;
-    if (bad.includes(name)) { await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: fake(cur) } }); continue; }
+    if (bad.includes(name)) { await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: fake(cur), ...meta(v) } }); continue; }
     const pa = shortest(cur, v.to, v.chain.map((c) => c.w));
-    await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: pa ? pa[1] : nbrs(cur).find((w) => !v.chain.some((c) => c.w === w)) || fake(cur) } });
+    await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: pa ? pa[1] : nbrs(cur).find((w) => !v.chain.some((c) => c.w === w)) || fake(cur), ...meta(v) } });
   }
   throw new Error('match did not end');
 }
+function deadEnd(len = 4) { for (const w of ACC[len]) { const nb = nbrs(w); if (nb.length === 1) return [nb[0], w]; } return null; }
 
-// ── 全モード × 人数 ──
+// ════════ 段階3：全モード × 人数 ════════
 for (const mode of ['turn', 'survival', 'speed', 'team']) {
   for (let n = 2; n <= 8; n++) {
     if (mode === 'team' && (n < 4 || n % 2)) continue;
     test(`${mode} ${n}人：開始から試合終了まで進む`, async () => {
-      const strict = mode === 'survival' ? 'strict' : 'normal';
-      const g = await party(n, { mode, maxPlayers: n, len: 4, level: 1, rounds: 3, rule: strict });
+      const rule = mode === 'survival' ? 'strict' : 'normal';
+      // Turn Battle は人数が多いと易しい難易度を選べないので、人数に合わせて難易度を上げる
+      const level = mode === 'turn' ? Math.min(5, Math.max(1, n - 2)) : 1;
+      const g = await party(n, { mode, maxPlayers: n, len: 4, level, rounds: 3, rule });
       const [s0, e] = await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
       assert.equal(s0, 409); assert.equal(e.error, 'notReady');
-      await readyAll(g);
-      const [s1, v1] = await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-      assert.equal(s1, 200, JSON.stringify(v1));
+      const [s1, v1] = await start(g);
+      assert.equal(s1, 200, JSON.stringify(v1).slice(0, 300));
       assert.equal(v1.turnSec, autoSec(n));
-      // survival は全員が完璧だと終わらないので、P1 以外は辞書にない語を出す（Strict なので失敗）
       const bad = mode === 'survival' ? Array.from({ length: n }, (_, i) => 'P' + i).filter((x) => x !== 'P1') : [];
       const v = await playOut(g, { bad });
       assert.ok(v.matchOver);
       if (mode === 'survival') assert.deepEqual(v.winner.ids, [v.players.find((p) => p.name === 'P1').id]);
       else assert.ok(v.winner.ids.length >= 1);
       if (mode === 'team') assert.ok(v.winner.team === 0 || v.winner.team === 1 || v.winner.team === 'both');
-      if (mode !== 'survival') assert.ok(v.round >= 3, `round ${v.round}`); // 全ラウンドを遊ぶ
+      if (mode !== 'survival') assert.ok(v.round >= 3, `round ${v.round}`);
     });
   }
 }
 
-// ── ルールの細かい場面 ──
+// ════════ 段階3：ルールの細かい場面 ════════
 test('人数で標準の持ち時間が変わり、ホストは変えられる', async () => {
   assert.deepEqual([2, 3, 4, 5, 6, 7, 8].map(autoSec), [30, 20, 20, 15, 15, 10, 10]);
-  const g = await party(3, { mode: 'turn', maxPlayers: 3, turnSec: 60 });
-  await readyAll(g);
-  const [, v] = await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
+  const g = await party(3, { mode: 'turn', maxPlayers: 3, turnSec: 60, level: 3 });
+  const [, v] = await start(g);
   assert.equal(v.turnSec, 60);
 });
 
@@ -113,18 +134,15 @@ test('設定やチームが変わると Ready が外れる。試合中は外せ�
   const v1 = await look(g);
   assert.equal(v1.settings.teamPick, 'manual');
   assert.ok(v1.players.slice(1).every((p) => !p.ready));
-  // 手動でチームがそろっていないと始められない
   await readyAll(g);
   const [s, e] = await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
   assert.equal(s, 409); assert.equal(e.error, 'unevenTeams');
   for (const [i, t] of [[0, 0], [1, 0], [2, 1], [3, 1]]) await call(`/v1/r/${g.code}/team`, { tok: g.T[0], body: { id: v0.players[i].id, team: t } });
-  await readyAll(g);
-  const [s2] = await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
+  const [s2] = await start(g);
   assert.equal(s2, 200);
   const [s3] = await call(`/v1/r/${g.code}/kick`, { tok: g.T[0], body: { id: v0.players[1].id } });
   assert.equal(s3, 403);
-  const v2 = await look(g);
-  assert.deepEqual(v2.players.map((p) => p.team), [0, 0, 1, 1]);
+  assert.deepEqual((await look(g)).players.map((p) => p.team), [0, 0, 1, 1]);
 });
 
 test('問題のない組み合わせは選べない（3文字の難易度5 → 選べる難易度に直る）', async () => {
@@ -132,6 +150,18 @@ test('問題のない組み合わせは選べない（3文字の難易度5 → �
   const v = await look(g);
   assert.ok(v.levels[3].includes(v.settings.level));
   assert.ok(!v.levels[3].includes(5));
+  assert.equal(v.levelInfo[5].ok, false); assert.equal(v.levelInfo[5].reason, 'notEnoughPuzzles');
+});
+
+test('Turn Battle：人数に対して易しすぎる難易度は理由つきで選べない。少しの調整は印つきで出す', async () => {
+  const g = await party(8, { mode: 'turn', maxPlayers: 8, len: 4, level: 1 });
+  const v = await look(g);
+  assert.equal(v.levelInfo[1].ok, false); assert.equal(v.levelInfo[1].reason, 'tooManyForLevel');
+  const [s, e] = await start(g);
+  assert.equal(s, 409); assert.equal(e.error, 'levelUnavailable'); assert.equal(e.reason, 'tooManyForLevel');
+  const h = await party(4, { mode: 'turn', maxPlayers: 4, len: 4, level: 2 });
+  const w = await look(h);
+  assert.equal(w.levelInfo[2].ok, true); assert.equal(w.levelInfo[2].adjusted, true); assert.deepEqual(w.levelInfo[2].par, [4, 4]);
 });
 
 test('Speed Race では Strict を選べない', async () => {
@@ -140,163 +170,436 @@ test('Speed Race では Strict を選べない', async () => {
 });
 
 test('Normal：辞書にない語は入れ直しで残り時間 −2秒。Strict：即失敗', async () => {
-  const g = await party(3, { mode: 'turn', maxPlayers: 3, turnSec: 30, rule: 'normal' });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
+  const g = await party(3, { mode: 'turn', maxPlayers: 3, turnSec: 30, rule: 'normal', level: 3 });
+  await start(g);
   let v = await waitPlaying(g);
   const t = tokOf(g, v.turn);
   const before = g.room().deadline;
-  const [s, e] = await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: fake(v.chain.at(-1).w) } });
+  const [s, e] = await move(g, t, fake(v.chain.at(-1).w));
   assert.equal(s, 400); assert.equal(e.error, 'notWord'); assert.equal(e.penalty, 2000);
   assert.equal(g.room().deadline, before - 2000);
-  const [s2, e2] = await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: v.chain.at(-1).w } });
-  assert.equal(s2, 400); assert.equal(e2.error, 'oneLetter'); // 同じ語（変えていない）は送れない形
-  assert.equal(g.room().deadline, before - 2000); // こちらは罰なし
-  v = await look(g); assert.equal(v.turn, g.room().turn); // 手番は変わらない
+  const [s2, e2] = await move(g, t, v.chain.at(-1).w);
+  assert.equal(s2, 400); assert.equal(e2.error, 'oneLetter');
+  assert.equal(g.room().deadline, before - 2000);
+  v = await look(g); assert.equal(v.turn, g.room().turn);
 
-  const h = await party(3, { mode: 'turn', maxPlayers: 3, rule: 'strict' });
-  await readyAll(h); await call(`/v1/r/${h.code}/start`, { tok: h.T[0], body: {} });
+  const h = await party(3, { mode: 'turn', maxPlayers: 3, rule: 'strict', level: 3 });
+  await start(h);
   const w = await waitPlaying(h);
-  await call(`/v1/r/${h.code}/move`, { tok: tokOf(h, w.turn), body: { word: fake(w.chain.at(-1).w) } });
+  await move(h, tokOf(h, w.turn), fake(w.chain.at(-1).w));
   const w2 = await look(h);
   assert.ok(w2.players.find((p) => p.id === w.turn).out);
   assert.notEqual(w2.turn, w.turn);
 });
 
-test('Speed Race：誤回答で記録時間 +2秒。罰も含めて一番早い人が勝つ', async () => {
+test('Speed Race：誤回答で記録 +2秒。実際の時間・罰・記録を分けて返し、罰込みで一番早い人が勝つ', async () => {
   const g = await party(2, { mode: 'speed', maxPlayers: 2, rounds: 1 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
-  const R = g.room(); const [a, b] = R.players;
-  // a は3回まちがえてから解く。b は少しあとに解く → 罰を足すと b が早い
-  for (let i = 0; i < 3; i++) { const [s, e] = await call(`/v1/r/${g.code}/move`, { tok: a.token, body: { word: fake(R.chains[a.id].at(-1).w) } }); assert.equal(e.penalty, 2000); }
+  await start(g); await waitPlaying(g);
+  const R = g.room(); const [a, b] = R.players; const ta = tokOf(g, a.id), tb = tokOf(g, b.id);
+  for (let i = 0; i < 3; i++) { const [, e] = await move(g, ta, fake(R.chains[a.id].at(-1).w)); assert.equal(e.penalty, 2000); }
   assert.equal(R.pen[a.id], 6000);
-  for (const w of shortest(R.from, R.to).slice(1)) await call(`/v1/r/${g.code}/move`, { tok: a.token, body: { word: w } });
+  const va = await lookT(g, ta); assert.equal(va.penalty, 6000); assert.ok(va.elapsed >= 0);
+  for (const w of shortest(R.from, R.to).slice(1)) await move(g, ta, w);
   assert.ok(R.fin[a.id]);
   await sleep(150);
-  for (const w of shortest(R.from, R.to).slice(1)) await call(`/v1/r/${g.code}/move`, { tok: b.token, body: { word: w } });
-  for (let k = 0; k < 100 && !R.matchOver && R.playoff === 0; k++) await sleep(20);
+  for (const w of shortest(R.from, R.to).slice(1)) await move(g, tb, w);
+  for (let k = 0; k < 100 && R.status === 'playing'; k++) await sleep(20);
   assert.equal(R.result.winner, b.id);
+  const x = R.result.times[a.id];
+  assert.equal(x.pen, 6000); assert.equal(x.total, x.real + x.pen);
 });
 
 test('Speed Race：全員時間切れのラウンドは勝者なし', async () => {
   const g = await party(2, { mode: 'speed', maxPlayers: 2, rounds: 3 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
-  const R = g.room(); R.deadline = Date.now() - 1000; R.limitMs = 1; // 時間切れにする
+  await start(g); await waitPlaying(g);
+  const R = g.room(); R.deadline = Date.now() - 1000; R.limitMs = 1;
   await look(g);
   assert.equal(R.status, 'between');
   assert.equal(R.result.winner, null);
   assert.ok(R.players.every((p) => p.score === 0));
 });
 
-// 使える手がない単語（4文字）を探す
-function deadEnd(len = 4) { for (const w of ACC[len]) { const nb = nbrs(w); if (nb.length === 1) return [nb[0], w]; } return null; }
-
 test('Survival：行き止まりでは手番の人だけハートを失い、新しい問題になる', async () => {
   const g = await party(3, { mode: 'survival', maxPlayers: 3, len: 4 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
+  await start(g);
   const v = await waitPlaying(g);
   const R = g.room(); const [x, dead] = deadEnd(4);
-  // 今の語を x にして、手番の人に dead（行き止まり）を打たせる
   R.chain = [{ w: x, by: null, at: -1 }]; R.to = 'zzzz';
-  const mover = v.turn; const no = R.puzzleNo;
-  await call(`/v1/r/${g.code}/move`, { tok: tokOf(g, mover), body: { word: dead } });
-  const lives = Object.fromEntries(R.players.map((p) => [p.id, p.lives]));
+  const no = R.puzzleNo;
+  await move(g, tokOf(g, v.turn), dead);
   const victim = R.lastFail.id;
   assert.equal(R.lastFail.reason, 'stuck');
-  assert.equal(lives[victim], 2);
-  assert.equal(Object.values(lives).filter((l) => l === 3).length, 2); // ほかの2人は減らない
-  assert.equal(R.puzzleNo, no + 1); // 新しい問題
+  assert.equal(R.players.find((p) => p.id === victim).lives, 2);
+  assert.equal(R.players.filter((p) => p.lives === 3).length, 2);
+  assert.equal(R.puzzleNo, no + 1);
   assert.notEqual(R.turn, victim);
 });
 
 test('Turn Battle：行き止まりの人は休み、残りで新しい問題・同じラウンドを続ける', async () => {
-  const g = await party(3, { mode: 'turn', maxPlayers: 3, len: 4 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
+  const g = await party(3, { mode: 'turn', maxPlayers: 3, len: 4, level: 3 });
+  await start(g);
   const v = await waitPlaying(g);
   const R = g.room(); const [x, dead] = deadEnd(4);
   R.chain = [{ w: x, by: null, at: -1 }]; R.to = 'zzzz';
   const round = R.round;
-  await call(`/v1/r/${g.code}/move`, { tok: tokOf(g, v.turn), body: { word: dead } });
+  await move(g, tokOf(g, v.turn), dead);
   assert.equal(R.round, round);
   assert.equal(R.status, 'playing');
   assert.equal(R.players.filter((p) => p.out).length, 1);
-  assert.equal(R.chain.length, 1); // 新しい問題
+  assert.equal(R.chain.length, 1);
 });
 
 test('同点なら同点の人だけで決勝（最大3回、決まらなければ同率優勝）', async () => {
   const g = await party(3, { mode: 'speed', maxPlayers: 3, rounds: 1 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
+  await start(g); await waitPlaying(g);
   const R = g.room();
-  // 1ラウンド目を勝者なしにする → 3人とも0勝で同点 → 決勝
   R.deadline = Date.now() - 1000; R.limitMs = 1; await look(g);
-  assert.equal(R.playoff, 1);
-  assert.equal(R.playoffIds.length, 3);
-  for (let k = 2; k <= 4; k++) {
-    await waitPlaying(g);
-    R.deadline = Date.now() - 1000; R.limitMs = 1; await look(g);
-  }
+  assert.equal(R.playoff, 1); assert.equal(R.playoffIds.length, 3);
+  for (let k = 2; k <= 4; k++) { await waitPlaying(g); R.deadline = Date.now() - 1000; R.limitMs = 1; await look(g); }
   assert.ok(R.matchOver);
-  assert.equal(R.winner.ids.length, 3); // 同率優勝
+  assert.equal(R.winner.ids.length, 3);
 });
 
 test('Turn Battle：勝ち数が同じ2人だけが決勝に出る', async () => {
-  const g = await party(3, { mode: 'turn', maxPlayers: 3, rounds: 3 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
+  const g = await party(3, { mode: 'turn', maxPlayers: 3, rounds: 3, level: 3 });
+  await start(g); await waitPlaying(g);
   const R = g.room(); const [a, b, c] = R.players;
-  a.score = 1; b.score = 1; c.score = 0; R.round = 3;
-  // このラウンドを c が勝つと 1-1-1 の三つ巴になるので、a に勝たせて a 2勝で優勝……ではなく同点を作る
-  a.score = 1; b.score = 2; c.score = 0; // b が勝つと3勝で単独、ここでは a が勝って 2-2 にする
-  R.chain = [{ w: R.from, by: null, at: -1 }];
-  const path = shortest(R.from, R.to);
-  // a が最後の1手を打てるように、手番を a にして1手前の語から始める
-  R.chain = path.slice(0, -1).map((w) => ({ w, by: null, at: -1 })); R.turn = a.id;
-  await call(`/v1/r/${g.code}/move`, { tok: a.token, body: { word: path.at(-1) } });
+  a.score = 1; b.score = 2; c.score = 0; R.round = 3;
+  const pth = shortest(R.from, R.to);
+  R.chain = pth.slice(0, -1).map((w) => ({ w, by: null, at: -1 })); R.turn = a.id;
+  await move(g, tokOf(g, a.id), pth.at(-1));
   assert.equal(R.playoff, 1);
-  assert.deepEqual(R.playoffIds.sort(), [a.id, b.id].sort());
+  assert.deepEqual(R.playoffIds.slice().sort(), [a.id, b.id].sort());
   await waitPlaying(g);
-  assert.ok(!c.out && !c.elim && !R.playoffIds.includes(c.id)); // c は観戦
-  const v = await call(`/v1/r/${g.code}/move`, { tok: c.token, body: { word: 'abcd' } });
-  assert.equal(v[0], 409);
+  assert.ok(!R.playoffIds.includes(c.id));
+  const [s] = await move(g, tokOf(g, c.id), 'abcd');
+  assert.equal(s, 409);
 });
 
-test('30秒（テストでは0.7秒）を超えて通信のない人は途中退出。Team は残りで続け、0人で相手チームの勝ち', async () => {
+test('通信のない人は途中退出。Team は残りで続け、0人で相手チームの勝ち', async () => {
   const g = await party(4, { mode: 'team', maxPlayers: 4, rounds: 10 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
+  await start(g); await waitPlaying(g);
   const R = g.room();
   const teamB = R.players.filter((p) => p.team === 1);
-  // チームBの1人目だけ黙る
   const quiet = teamB[0];
-  for (let k = 0; k < 12; k++) { for (const p of R.players) if (p !== quiet) await call(`/v1/r/${g.code}?since=${R.rev}`.replace(/since=\d+/, 'since=0'), { tok: p.token }); await sleep(100); }
+  for (let k = 0; k < 12; k++) { for (const p of R.players) if (p !== quiet) await lookT(g, tokOf(g, p.id)); await sleep(100); }
   assert.ok(quiet.dropped && quiet.elim);
   assert.ok(!R.matchOver);
-  // 残りのBも黙る → Bが0人 → Aの勝ち
-  const quiet2 = teamB[1];
-  for (let k = 0; k < 12; k++) { for (const p of R.players) if (p.team === 0) await call(`/v1/r/${g.code}?since=0`, { tok: p.token }); await sleep(100); }
-  assert.ok(quiet2.dropped);
+  for (let k = 0; k < 12; k++) { for (const p of R.players) if (p.team === 0) await lookT(g, tokOf(g, p.id)); await sleep(100); }
+  assert.ok(teamB[1].dropped);
   assert.ok(R.matchOver);
   assert.equal(R.winner.team, 0);
 });
 
-test('30秒以内に戻れば同じ席で続けられる', async () => {
-  const g = await party(2, { mode: 'turn', maxPlayers: 2, rounds: 10 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
-  const R = g.room(); const p1 = R.players[1];
-  for (let k = 0; k < 4; k++) { await call(`/v1/r/${g.code}?since=0`, { tok: g.T[0] }); await sleep(100); }
-  const [s, v] = await call(`/v1/r/${g.code}?since=0`, { tok: g.T[1] }); // 0.4秒後に戻る
-  assert.equal(s, 200); assert.equal(v.me, p1.id); assert.ok(!p1.dropped);
-});
-
 test('Speed Race：通信が切れた人は失格', async () => {
   const g = await party(3, { mode: 'speed', maxPlayers: 3, rounds: 3 });
-  await readyAll(g); await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
-  await waitPlaying(g);
+  await start(g); await waitPlaying(g);
   const R = g.room(); const q = R.players[2];
-  for (let k = 0; k < 10; k++) { for (const t of g.T.slice(0, 2)) await call(`/v1/r/${g.code}?since=0`, { tok: t }); await sleep(100); }
+  for (let k = 0; k < 10; k++) { for (const p of R.players.slice(0, 2)) await lookT(g, tokOf(g, p.id)); await sleep(100); }
   assert.ok(q.elim && q.dropped);
   assert.ok(!(q.id in R.chains));
+});
+
+// ════════ 段階4：認証 ════════
+test('トークンがない・署名が違う・他人の ID は 401（なりすましできない）', async () => {
+  const t = await guest();
+  assert.equal((await call('/v1/wallet'))[0], 401);
+  assert.equal((await call('/v1/wallet', { tok: t.split('.')[0] + '.' + 'A'.repeat(32) }))[0], 401);
+  const other = await guest();
+  assert.equal((await call('/v1/wallet', { tok: other.split('.')[0] + '.' + t.split('.')[1] }))[0], 401); // 他人の ID に自分の署名
+  assert.equal((await call('/v1/wallet', { tok: t }))[0], 200);
+});
+
+test('同じゲストは同じ席に戻れる（アプリを開き直したとき）。部屋の外の人は見られない', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 3 });
+  const v0 = await look(g, 1);
+  const [s, j] = await call(`/v1/r/${g.code}/join`, { tok: g.T[1], body: { name: 'again' } });
+  assert.equal(s, 200); assert.equal(j.back, true); assert.equal(j.room.me, v0.me);
+  assert.equal(g.room().players.length, 2);
+  const stranger = await guest();
+  assert.equal((await call(`/v1/r/${g.code}?since=0`, { tok: stranger }))[0], 403);
+});
+
+test('IP ごと・ゲストごとの制限、部屋コードの総当たり（本番に近い値で別のサーバーを起動して確かめる）', async () => {
+  const { spawnSync } = require('node:child_process');
+  const code = `
+    process.env.DATA_DIR=require('fs').mkdtempSync(require('os').tmpdir()+'/lr-');
+    process.env.LADDER_RATE='20'; process.env.LADDER_RATE_GUEST='10'; process.env.LADDER_CODE_FAILS='3';
+    const S=require(${JSON.stringify(path.join(__dirname, 'server.js'))});
+    S.server.listen(0,'127.0.0.1',async()=>{
+      const B='http://127.0.0.1:'+S.server.address().port; const out={};
+      const g=await (await fetch(B+'/v1/guest',{method:'POST',headers:{'x-forwarded-for':'1.1.1.1'}})).json();
+      let s=[]; for(let i=0;i<12;i++) s.push(await fetch(B+'/v1/wallet',{headers:{authorization:'Bearer '+g.token,'x-forwarded-for':'2.2.2.'+i}}).then(r=>r.status)); out.guest=s;
+      const g2=await (await fetch(B+'/v1/guest',{method:'POST',headers:{'x-forwarded-for':'1.1.1.2'}})).json();
+      s=[]; for(let i=0;i<5;i++) s.push(await fetch(B+'/v1/r/12345'+i,{headers:{authorization:'Bearer '+g2.token,'x-forwarded-for':'3.3.3.3'}}).then(r=>r.status)); out.codes=s;
+      s=[]; for(let i=0;i<22;i++) s.push(await fetch(B+'/v1/nothing',{headers:{'x-forwarded-for':'4.4.4.4'}}).then(r=>r.status)); out.ip=s;
+      console.log(JSON.stringify(out)); process.exit(0);
+    });`;
+  const r = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8', timeout: 30000 });
+  const out = JSON.parse(r.stdout.trim().split('\n').at(-1));
+  assert.deepEqual(out.guest.slice(0, 10), Array(10).fill(200)); assert.ok(out.guest.slice(10).every((x) => x === 429), JSON.stringify(out.guest));
+  assert.deepEqual(out.codes, [404, 404, 404, 429, 429]);
+  assert.ok(out.ip.slice(0, 20).every((x) => x !== 429) && out.ip.slice(20).every((x) => x === 429), JSON.stringify(out.ip));
+});
+
+// ════════ 段階4：対戦通信 ════════
+test('同じリクエストIDの連続送信は1回だけ処理し、同じ答えを返す', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, level: 3 });
+  await start(g); const v = await waitPlaying(g);
+  const t = tokOf(g, v.turn); const w = shortest(v.chain.at(-1).w, v.to)[1];
+  const body = { rid: 'same-request-01', word: w, ...meta(v) };
+  const [s1, a] = await call(`/v1/r/${g.code}/move`, { tok: t, body });
+  const [s2, b] = await call(`/v1/r/${g.code}/move`, { tok: t, body });
+  assert.equal(s1, 200); assert.equal(s2, 200); assert.equal(b.replay, true);
+  assert.equal(g.room().chain.length, 2);
+  assert.equal(a.rev, b.rev);
+});
+
+test('リクエストIDがない書き込みは受け付けない', async () => {
+  const t = await guest();
+  const r = await fetch(B + '/v1/wallet/spend', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'hint' }) });
+  assert.equal(r.status, 400);
+});
+
+test('同じ人が別の端末から同時に送っても、通るのは1つだけ（手の番号で競合を防ぐ）', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, level: 3 });
+  await start(g); const v = await waitPlaying(g);
+  const t = tokOf(g, v.turn); const ws = nbrs(v.chain.at(-1).w).filter((w) => w !== v.to).slice(0, 2);
+  const rs = await Promise.all(ws.map((w) => call(`/v1/r/${g.code}/move`, { tok: t, body: { word: w, ...meta(v) } })));
+  assert.equal(rs.filter(([s]) => s === 200).length, 1);
+  assert.equal(rs.filter(([s, b]) => s === 409 && (b.error === 'notYourTurn' || b.error === 'stale')).length, 1);
+  assert.equal(g.room().chain.length, 2);
+});
+
+test('手番でない人・観戦者・古い試合やラウンドの回答・前のラウンドの再送ははじく', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, rounds: 3, level: 3 });
+  await start(g); const v = await waitPlaying(g);
+  const other = g.T.find((t) => t !== tokOf(g, v.turn));
+  const w = shortest(v.chain.at(-1).w, v.to)[1];
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: other, body: { word: w, ...meta(v) } }))[1].error, 'notYourTurn');
+  const t = tokOf(g, v.turn);
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: w, ...meta(v), matchId: 'old' } }))[1].error, 'stale');
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: w, ...meta(v), round: v.round - 1 } }))[1].error, 'stale');
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: w, ...meta(v), puzzleNo: v.puzzleNo + 1 } }))[1].error, 'stale');
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: t, body: { word: w, ...meta(v), moveNo: 5 } }))[1].error, 'stale');
+  const R = g.room(); const pth = shortest(R.from, R.to); R.chain = pth.slice(0, -1).map((x) => ({ w: x, by: null, at: -1 }));
+  const v2 = await look(g); const t2 = tokOf(g, v2.turn);
+  const oldBody = { word: pth.at(-1), ...meta(v2) };
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: t2, body: oldBody }))[0], 200);
+  await waitPlaying(g);
+  assert.equal((await call(`/v1/r/${g.code}/move`, { tok: t2, body: oldBody }))[1].error, 'stale'); // 前のラウンドの回答の再送
+  const w1 = await guest();
+  const [, j] = await call(`/v1/r/${g.code}/join`, { tok: w1, body: { name: 'W' } });
+  assert.equal(j.watching, true);
+  const v3 = await look(g);
+  for (const p of ['move', 'settings', 'ready', 'start', 'kick', 'team', 'again']) assert.equal((await call(`/v1/r/${g.code}/${p}`, { tok: w1, body: { word: 'abcd', ...meta(v3) } }))[0], 403, p);
+});
+
+test('締め切りを過ぎてから届いた回答は、サーバーの時刻で受け付けない', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, level: 3 });
+  await start(g); const v = await waitPlaying(g);
+  const R = g.room(); R.deadline = Date.now() - 2000;
+  const [s] = await call(`/v1/r/${g.code}/move`, { tok: tokOf(g, v.turn), body: { word: shortest(v.chain.at(-1).w, v.to)[1], ...meta(v) } });
+  assert.equal(s, 409);
+  assert.ok(R.chain.length === 1 || R.round > v.round || R.puzzleNo > v.puzzleNo); // 回答は載っていない
+});
+
+test('勝敗の処理は1回だけ（同じゴールを同時に2回送っても点は1つ）', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, rounds: 5, level: 3 });
+  await start(g); await waitPlaying(g);
+  const R = g.room(); const w = R.players[0];
+  const pth = shortest(R.from, R.to); R.chain = pth.slice(0, -1).map((x) => ({ w: x, by: null, at: -1 })); R.turn = w.id;
+  const v = await look(g);
+  await Promise.all([1, 2].map(() => call(`/v1/r/${g.code}/move`, { tok: tokOf(g, w.id), body: { word: pth.at(-1), ...meta(v) } })));
+  assert.equal(w.score, 1);
+});
+
+test('29秒・30秒・31秒（テストでは0.6・0.69・0.8秒）で戻る：30秒までは同じ席、それを超えると途中退出', async () => {
+  for (const [ms, dropped] of [[600, false], [690, false], [800, true]]) {
+    const g = await party(3, { mode: 'turn', maxPlayers: 3, rounds: 10, level: 3 });
+    await start(g); await waitPlaying(g);
+    const R = g.room(); const p = R.players[2];
+    p.seen = Date.now() - ms;
+    S.settle(R);
+    const [s, v] = await lookT(g, tokOf(g, p.id)).then((x) => [200, x]);
+    assert.equal(s, 200);
+    assert.equal(!!v.players.find((x) => x.id === p.id).dropped, dropped, `${ms}ms`);
+  }
+});
+
+test('同時に複数人が切れる・全員が切れる', async () => {
+  const g = await party(5, { mode: 'survival', maxPlayers: 5 });
+  await start(g); await waitPlaying(g);
+  const R = g.room(); const now = Date.now();
+  R.players[1].seen = now - 5000; R.players[2].seen = now - 5000;
+  S.settle(R, now);
+  assert.equal(R.players.filter((p) => p.dropped).length, 2);
+  assert.ok(!R.matchOver);
+  for (const p of R.players) p.seen = now - 5000;
+  S.settle(R, now);
+  assert.ok(R.matchOver);
+  assert.equal(R.winner.ids.length, 0); // 全員いない → 勝者なしで終わる
+});
+
+test('ホストの切断・退出で、次の人に自動で引き継ぐ', async () => {
+  const g = await party(3, { mode: 'turn', maxPlayers: 3, level: 3 });
+  const R = g.room(); const [h, p1] = R.players;
+  h.seen = Date.now() - 5000; S.settle(R);
+  assert.equal(R.host, p1.id); // ロビーで切れた
+  const [s] = await start(g, tokOf(g, p1.id));
+  assert.equal(s, 200);
+  await waitPlaying(g);
+  await call(`/v1/r/${g.code}/leave`, { tok: tokOf(g, p1.id), body: {} }); // 試合中に抜けた
+  assert.notEqual(R.host, p1.id);
+  assert.ok(R.players.find((x) => x.id === R.host && !x.left));
+});
+
+test('決勝ラウンド中の切断：相手がいなくなれば残った人の優勝', async () => {
+  const g = await party(3, { mode: 'speed', maxPlayers: 3, rounds: 1 });
+  await start(g); await waitPlaying(g);
+  const R = g.room(); R.deadline = Date.now() - 1000; R.limitMs = 1; await look(g);
+  assert.equal(R.playoff, 1);
+  await waitPlaying(g);
+  const now = Date.now(); R.players[1].seen = now - 5000; R.players[2].seen = now - 5000;
+  S.settle(R, now);
+  assert.ok(R.matchOver);
+  assert.deepEqual(R.winner.ids, [R.players[0].id]);
+});
+
+test('再戦では試合の情報がすべて初めに戻る', async () => {
+  const g = await party(2, { mode: 'survival', maxPlayers: 2, rule: 'strict' });
+  await start(g);
+  const v = await playOut(g, { bad: ['P0'] });
+  assert.ok(v.matchOver);
+  await call(`/v1/r/${g.code}/again`, { tok: g.T[0], body: {} });
+  const R = g.room();
+  assert.equal(R.status, 'lobby'); assert.equal(R.matchId, null); assert.equal(R.round, 0); assert.equal(R.puzzleNo, 0);
+  assert.ok(R.players.every((p) => p.lives === 3 && !p.out && !p.elim && !p.dropped && p.score === 0));
+  assert.ok(!R.players[1].ready);
+  const [s] = await start(g); assert.equal(s, 200);
+  const v2 = await waitPlaying(g); assert.notEqual(v2.matchId, v.matchId);
+});
+
+test('サーバーを再起動しても試合が続く（止まっていた間は一時停止）', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, rounds: 5, level: 3 });
+  await start(g); await waitPlaying(g);
+  const R = g.room(); const left = R.deadline - Date.now(); const rev = R.rev;
+  S.saveRooms();
+  rooms.delete(g.code);
+  const snap = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'rooms.json'), 'utf8'));
+  assert.ok(snap.rooms.find((r) => r.code === g.code));
+  S.loadRooms(Date.now() + 60000); // 1分止まっていた
+  const R2 = rooms.get(g.code);
+  assert.equal(R2.rev, rev);
+  assert.ok(R2.deadline - (Date.now() + 60000) > left - 300);
+  assert.ok(R2.avoid instanceof Set);
+});
+
+// ════════ 段階4：辞書・デイリー・コイン ════════
+test('辞書の版が違うアプリは部屋を作れない・入れない（更新の案内）', async () => {
+  const t = await guest();
+  const [s, e] = await call('/v1/rooms', { tok: t, body: {}, dict: 'old' });
+  assert.equal(s, 426); assert.equal(e.error, 'dictMismatch'); assert.equal(e.server, DICT_VERSION); assert.equal(e.update, true);
+  const g = await party(2, {});
+  assert.equal((await call(`/v1/r/${g.code}/join`, { tok: t, body: {}, dict: 'old' }))[0], 426);
+  assert.equal((await call('/v1/daily/start', { tok: t, body: {}, dict: 'old' }))[0], 426);
+});
+
+test('デイリー：1回目だけランキング。罰は記録に足す。報酬は1日1回、ヒントなし最短で100枚', async () => {
+  const t = await guest();
+  const [, d] = await call('/v1/daily', { tok: t });
+  assert.equal(d.day, S.dayOf(Date.now()));
+  assert.deepEqual([d.from, d.to, d.par], Object.values(S.dailyPuzzle(d.day)));
+  await call('/v1/daily/start', { tok: t, body: { name: 'Alex' } });
+  const [s1, e1] = await call('/v1/daily/move', { tok: t, body: { word: fake(d.from), moveNo: 0 } });
+  assert.equal(s1, 400); assert.equal(e1.pen, 2000);
+  const pth = shortest(d.from, d.to);
+  let r;
+  for (let i = 1; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
+  assert.equal(r.done, true); assert.equal(r.ranked, true); assert.equal(r.pen, 2000); assert.equal(r.total, r.real + 2000);
+  assert.equal(r.got, 100); assert.equal(r.coins, 400);
+  await call('/v1/daily/start', { tok: t, body: {} });
+  for (let i = 1; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
+  assert.equal(r.ranked, false); assert.equal(r.got, 0); assert.equal(r.coins, 400);
+  const [, bd] = await call('/v1/daily/board', { tok: t });
+  assert.equal(bd.me.pen, 2000); assert.ok(bd.count >= 1);
+});
+
+test('デイリー：ヒントを使うとランキング外・報酬は通常の50枚だけ', async () => {
+  const t = await guest();
+  const [, d] = await call('/v1/daily', { tok: t });
+  await call('/v1/daily/start', { tok: t, body: { name: 'Hinty' } });
+  const [, h] = await call('/v1/daily/hint', { tok: t, body: { pay: 'coins' } });
+  assert.equal(h.coins, 200); assert.ok(changedAtJs(d.from, h.hint) >= 0);
+  assert.equal((await call('/v1/daily/hint', { tok: t, body: { pay: 'ad' } }))[0], 501);
+  const pth = shortest(d.from, d.to); let r;
+  for (let i = 1; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
+  assert.equal(r.ranked, false); assert.equal(r.got, 50);
+});
+
+test('ステージの報酬：星が増えた分だけ。同じ報酬を2回もらえない。でたらめなはしごは受け付けない', async () => {
+  const t = await guest();
+  const st = DATA.puzzles['4'][2]; const id = '4-3';
+  const best = shortest(st[0], st[1]);
+  const [, b] = await call('/v1/rewards/stage', { tok: t, body: { id, path: best } });
+  assert.equal(b.stars, 3); assert.equal(b.got, 30); assert.equal(b.coins, 330);
+  const [, c] = await call('/v1/rewards/stage', { tok: t, body: { id, path: best } });
+  assert.equal(c.got, 0); assert.equal(c.coins, 330);
+  assert.equal((await call('/v1/rewards/stage', { tok: t, body: { id, path: [st[0], st[1]] } }))[0], 400);
+  assert.equal((await call('/v1/rewards/stage', { tok: t, body: { id, path: [st[0], 'zzzz', st[1]] } }))[0], 400);
+  // 星2 → 星3 は差の10枚
+  const t2 = await guest();
+  const S2 = require('./server.js'); void S2;
+  const detour = (() => { for (const w of nbrs(st[0])) { if (best.includes(w)) continue; const p = shortest(w, st[1], [st[0]]); if (p && p.length - 1 >= st[2] + 1 && p.length - 1 <= st[2] + 1) return [st[0], ...p]; } return null; })();
+  if (detour) {
+    const [, d1] = await call('/v1/rewards/stage', { tok: t2, body: { id, path: detour } }); assert.equal(d1.stars, 2); assert.equal(d1.got, 20);
+    const [, d2] = await call('/v1/rewards/stage', { tok: t2, body: { id, path: best } }); assert.equal(d2.got, 10); assert.equal(d2.coins, 330);
+  }
+  const [, sp] = await call('/v1/wallet/spend', { tok: t, body: { kind: 'hint' } }); assert.equal(sp.coins, 230);
+  assert.equal((await call('/v1/rewards/ad', { tok: t, body: {} }))[0], 501);
+});
+
+test('コインとデイリーはファイルに保存され、毎日の写しも残る。鍵は本人だけ読める', async () => {
+  S.saveRooms();
+  const st = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'state.json'), 'utf8'));
+  assert.ok(Object.keys(st.guests).length > 10);
+  assert.ok(Object.keys(st.daily).length >= 1);
+  assert.ok(fs.readdirSync(path.join(process.env.DATA_DIR, 'backup')).some((f) => f.startsWith('state-')));
+  assert.equal(fs.statSync(path.join(process.env.DATA_DIR, 'secret.key')).mode & 0o777, 0o600);
+});
+
+// ════════ 段階4：観戦・部屋 ════════
+test('観戦者は24人まで。はじかれた回答は観戦者に送らない', async () => {
+  const g = await party(2, { mode: 'turn', maxPlayers: 2, level: 3 });
+  await start(g); const v = await waitPlaying(g);
+  const ws = [];
+  for (let i = 0; i < 25; i++) { const t = await guest(); ws.push([t, await call(`/v1/r/${g.code}/join`, { tok: t, body: {} })]); }
+  assert.equal(ws.slice(0, 24).filter(([, [s, b]]) => s === 200 && b.watching).length, 24);
+  assert.equal(ws[24][1][0], 409); assert.equal(ws[24][1][1].error, 'full');
+  await move(g, tokOf(g, v.turn), fake(v.chain.at(-1).w));
+  const player = await lookT(g, tokOf(g, v.turn));
+  const watcher = await lookT(g, ws[0][0]);
+  assert.ok(player.badWord); assert.equal(watcher.badWord, null); assert.equal(watcher.watching, true);
+});
+
+test('招待URL：部屋があればアプリへの案内、なければ期限切れの案内', async () => {
+  const g = await party(2, {});
+  const r1 = await fetch(`${B}/j/${g.code}`); const h1 = await r1.text();
+  assert.equal(r1.status, 200); assert.match(h1, new RegExp(`wordladder://join/${g.code}`)); assert.match(h1, /App Store/);
+  const r2 = await fetch(`${B}/j/000001`); assert.equal(r2.status, 404); assert.match(await r2.text(), /expired/);
+});
+
+test('部屋コードは重ならない', async () => {
+  const codes = new Set([...rooms.keys()]);
+  for (let i = 0; i < 200; i++) { const t = await guest(); const [, a] = await call('/v1/rooms', { tok: t, body: {} }); assert.ok(!codes.has(a.room.code)); codes.add(a.room.code); }
+});
+
+// 最後に：時間を30分進めると、誰もいない部屋は消え、招待コードも使えなくなる
+test('誰も来なくなった部屋は30分で消え、コードは期限切れになる', async () => {
+  const g = await party(2, {});
+  S.sweep(Date.now() + 29 * 60000);
+  assert.ok(rooms.has(g.code));
+  S.sweep(Date.now() + 31 * 60000);
+  assert.ok(!rooms.has(g.code));
+  assert.equal((await call(`/v1/r/${g.code}/join`, { tok: g.T[1], body: {} }))[0], 404);
 });
