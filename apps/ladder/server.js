@@ -108,9 +108,11 @@ const view = (room, me) => ({
 });
 const seat = (room, tok) => room.players.findIndex((p) => p.token === tok);
 
+// ブラウザ版（試遊ページ）からも呼べるようにする。合言葉はヘッダーで送るのでクッキーは使わない
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 function send(res, code, body) {
   const s = JSON.stringify(body);
-  res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(s) });
+  res.writeHead(code, { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(s) });
   res.end(s);
 }
 function readJson(req) {
@@ -139,6 +141,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname.replace(/\/+$/, '') || '/';
   try {
+    if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
     if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size });
     const j = /^\/j\/(\d{6})$/.exec(p);
     if (j && req.method === 'GET') {
