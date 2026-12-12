@@ -11,6 +11,7 @@ process.env.LADDER_RATE = '1000000';
 process.env.LADDER_RATE_GUEST = '1000000';
 process.env.LADDER_CODE_FAILS = '1000000';
 process.env.LADDER_GUEST_NEW = '1000000';
+process.env.LADDER_ADMIN_KEY = 'test-admin-key-0123456789';
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ladder-'));
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -655,4 +656,85 @@ test('誰も来なくなった部屋は30分で消え、コードは期限切れ
   S.sweep(Date.now() + 31 * 60000);
   assert.ok(!rooms.has(g.code));
   assert.equal((await call(`/v1/r/${g.code}/join`, { tok: g.T[1], body: {} }))[0], 404);
+});
+
+// 行き止まりのはしごを作る：隣が1語しかない単語 x に、その隣 y を通って入る
+function deadEndChain(from, to) {
+  for (const x of ACC[from.length]) {
+    if (x === to || x === from) continue;
+    const nb = nbrs(x); if (nb.length !== 1) continue;
+    const y = nb[0]; const p = shortest(from, y, [x, to]);
+    if (p && !p.includes(x) && !p.includes(to)) return [...p, x];
+  }
+  return null;
+}
+
+test('ソロのヒント：サーバーで次の1手を計算してからコインを使う。行き止まりではコインを使わない。同じ要求の再送で二重に払わない', async () => {
+  const t = await guest();
+  const st = DATA.puzzles['4'][9]; const id = '4-10';
+  const [c1, h1] = await call('/v1/solo/hint', { tok: t, body: { id, chain: [st[0]] } });
+  assert.equal(c1, 200); assert.equal(h1.coins, 200); assert.equal(h1.cost, 100);
+  const sp = shortest(h1.hint, st[1], [st[0]]);
+  assert.ok(sp && sp.length - 1 === st[2] - 1, '次の1手は最短の道の上にある');
+  // 同じリクエストIDで送り直しても、もう1回は払わない
+  const body = { rid: rid(), id, chain: [st[0]] };
+  const a = await call('/v1/solo/hint', { tok: t, body });
+  const b = await call('/v1/solo/hint', { tok: t, body });
+  assert.equal(a[1].coins, 100); assert.equal(b[1].coins, 100); assert.equal(b[1].replay, true);
+  // 行き止まり：409 でコインはそのまま
+  const dead = deadEndChain(st[0], st[1]);
+  assert.ok(dead, '行き止まりのはしごが作れる');
+  const [c3, h3] = await call('/v1/solo/hint', { tok: t, body: { id, chain: dead } });
+  assert.equal(c3, 409); assert.equal(h3.error, 'noPath'); assert.equal(h3.coins, 100);
+  // でたらめなはしご・ゴール済み・知らないステージ
+  assert.equal((await call('/v1/solo/hint', { tok: t, body: { id, chain: [st[0], 'zzzz'] } }))[0], 400);
+  assert.equal((await call('/v1/solo/hint', { tok: t, body: { id, chain: shortest(st[0], st[1]) } }))[0], 400);
+  assert.equal((await call('/v1/solo/hint', { tok: t, body: { id: '9-1', chain: [st[0]] } }))[0], 400);
+  // コインが足りない
+  await call('/v1/solo/hint', { tok: t, body: { id, chain: [st[0]] } });
+  const [c4, h4] = await call('/v1/solo/hint', { tok: t, body: { id, chain: [st[0]] } });
+  assert.equal(c4, 402); assert.equal(h4.coins, 0);
+});
+
+test('オフラインでためたクリアを後から送る：同じリクエストIDは1回分だけ。星が上がったときは差額だけ', async () => {
+  const t = await guest();
+  const st = DATA.puzzles['3'][4]; const id = '3-5';
+  const best = shortest(st[0], st[1]);
+  let longer = null;
+  for (const w of nbrs(st[0])) { if (best.includes(w)) continue; const p = shortest(w, st[1], [st[0]]); if (p && p.length - 1 >= st[2] + 2) { longer = [st[0], ...p]; break; } }
+  if (longer && longer.length - 1 > st[2] + 2) longer = null; // 星1になってしまう道は使わない
+  const claim = { rid: rid(), id, path: longer || best };
+  const [, r1] = await call('/v1/rewards/stage', { tok: t, body: claim });
+  const [, r2] = await call('/v1/rewards/stage', { tok: t, body: claim }); // 通信が切れて結果を受け取れず、もう一度送った
+  assert.equal(r2.replay, true); assert.equal(r2.coins, r1.coins);
+  const [, r3] = await call('/v1/rewards/stage', { tok: t, body: { id, path: best } });
+  assert.equal(r3.stars, 3); assert.equal(r3.got, (3 - r1.stars) * 10); assert.equal(r3.coins, 300 + 30);
+});
+
+test('分析：イベントとサーバーの回数を集計できる。鍵がなければ集計は見えない。IP や名前は記録しない', async () => {
+  const t = await guest();
+  for (const n of ['session_start', 'tutorial_start', 'tutorial_done']) await call('/v1/events', { tok: t, body: { events: [{ n }] } });
+  const [, ev] = await call('/v1/events', { tok: t, body: { events: [
+    { n: 'stage_start', p: { id: '4-1' } }, { n: 'stage_clear', p: { id: '4-1', stars: 3 } },
+    { n: 'stage_start', p: { id: '4-1' } }, { n: 'stage_quit', p: { id: '4-1' } },
+    { n: 'ad_show', p: { type: 'interstitial' } }, { n: 'ad_left', p: { type: 'interstitial' } },
+    { n: 'net_error', p: { kind: 'timeout' } }, { n: 'hack', p: {} }, { n: 'stage_start', p: { id: '<script>' } },
+  ] } });
+  assert.equal(ev.took, 8);
+  const g = await party(3, { mode: 'speed' }); await readyAll(g);
+  await call(`/v1/r/${g.code}/start`, { tok: g.T[0], body: {} });
+  assert.equal((await call('/v1/admin/stats'))[0], 404);
+  const r = await fetch(B + '/v1/admin/stats?days=7', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  assert.equal(r.status, 200);
+  const s = await r.json();
+  assert.ok(s.daily.at(-1).dau >= 4); assert.ok(s.wau >= 4); assert.ok(s.mau >= 4);
+  assert.ok(s.tutorialRate > 0);
+  const row = s.stages.find((x) => x.id === '4-1'); assert.equal(row.start, 2); assert.equal(row.clear, 1); assert.equal(row.quit, 1);
+  assert.ok(s.modes.speed.matches >= 1); assert.equal(s.modes.speed.avgPlayers >= 3, true);
+  assert.ok(s.rooms.created >= 1 && s.rooms.filled >= 1);
+  assert.equal(s.ads.shown.interstitial >= 1, true); assert.ok(s.ads.leftAfterAdRate > 0);
+  assert.ok(s.netErrors['net_error:timeout'] >= 1);
+  assert.ok(s.retention.d1 === null || typeof s.retention.d1.rate === 'number');
+  const raw = JSON.stringify(S.state.analytics);
+  assert.ok(!/127\.0\.0\.1|Player/.test(raw), 'IP や名前は入らない');
 });

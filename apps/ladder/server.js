@@ -600,6 +600,87 @@ function grant(g, key, coins) {
   return coins;
 }
 
+// ── 分析（個人を特定しない集計） ──
+// 使うのはゲストID（ランダム）とサーバーの日付だけ。IP・端末情報・名前は記録しない
+// 日ごとの利用者の一覧は95日、回数の集計は400日で消す（プライバシーポリシーに書く）
+const ADMIN_KEY = process.env.LADDER_ADMIN_KEY || ''; // 集計を見るための鍵。未設定なら集計の画面は使えない
+const EVENTS = new Set(['session_start', 'tutorial_start', 'tutorial_done', 'tutorial_skip', 'stage_start', 'stage_clear', 'stage_quit', 'stage_dead_end',
+  'ad_show', 'ad_reward_start', 'ad_reward_done', 'ad_left', 'net_error']);
+const A = state.analytics || (state.analytics = { days: {} });
+function aDay(day) { return A.days[day] || (A.days[day] = { act: {}, c: {}, st: {} }); }
+function aCount(key, n = 1, day = dayOf(Date.now())) { const d = aDay(day); d.c[key] = (d.c[key] || 0) + n; markState(); }
+function aSeen(gid, now = Date.now()) {
+  const d = aDay(dayOf(now));
+  if (!d.act[gid]) { d.act[gid] = 1; markState(); }
+}
+function aStage(id, k, day = dayOf(Date.now())) {
+  if (!/^[3-6]-\d{1,3}$/.test(id)) return;
+  const st = aDay(day).st; const r = st[id] || (st[id] = [0, 0, 0, 0]); // 開始・クリア・やめた・行き止まり
+  r[k]++; markState();
+}
+function pruneAnalytics(now = Date.now()) {
+  const today = dayOf(now);
+  for (const k of Object.keys(A.days)) {
+    if (Number(k) < today - 400) { delete A.days[k]; markState(); }
+    else if (Number(k) < today - 95 && A.days[k].act) { A.days[k].n = Object.keys(A.days[k].act).length; delete A.days[k].act; markState(); }
+  }
+}
+const sub = (v) => (typeof v === 'string' && /^[a-z0-9_-]{1,24}$/.test(v) ? v : '');
+function takeEvent(gid, e) {
+  const n = String(e?.n || '');
+  if (!EVENTS.has(n)) return false;
+  const p = e.p && typeof e.p === 'object' ? e.p : {};
+  if (n.startsWith('stage_')) aStage(String(p.id || ''), { stage_start: 0, stage_clear: 1, stage_quit: 2, stage_dead_end: 3 }[n]);
+  aCount(n);
+  const kind = sub(p.type) || sub(p.kind);
+  if (kind) aCount(n + ':' + kind);
+  return true;
+}
+function stats(days = 30, now = Date.now()) {
+  const today = dayOf(now);
+  const actOf = (d) => A.days[d]?.act || null;
+  const uniq = (from, to) => { const u = new Set(); for (let d = from; d <= to; d++) for (const g of Object.keys(actOf(d) || {})) u.add(g); return u.size; };
+  const daily = [];
+  for (let d = today - days + 1; d <= today; d++) {
+    const r = A.days[d] || { c: {} }; const dau = actOf(d) ? Object.keys(actOf(d)).length : (r.n || 0);
+    const dp = Object.keys(state.daily[d]?.players || {}).length;
+    daily.push({ day: new Date(d * 86400000).toISOString().slice(0, 10), dau, dailyPlayers: dp, dailyRate: dau ? dp / dau : null });
+  }
+  // 継続率：その日に初めて来たゲストのうち、n日後にも来た割合（集計期間の全コホートの合計）
+  const ret = {};
+  for (const n of [1, 7, 30]) {
+    let base = 0, back = 0;
+    for (const [g, G] of Object.entries(state.guests)) {
+      const d0 = dayOf(G.created);
+      if (d0 + n > today || d0 < today - days - n) continue;
+      if (!actOf(d0 + n) && !(A.days[d0 + n]?.n)) continue; // その日の一覧がもうない
+      base++; if (actOf(d0 + n)?.[g]) back++;
+    }
+    ret['d' + n] = base ? { rate: back / base, cohort: base } : null;
+  }
+  const sum = (key) => { let t = 0; for (let d = today - days + 1; d <= today; d++) t += A.days[d]?.c?.[key] || 0; return t; };
+  const keys = new Set(); for (let d = today - days + 1; d <= today; d++) for (const k of Object.keys(A.days[d]?.c || {})) keys.add(k);
+  const counts = Object.fromEntries([...keys].sort().map((k) => [k, sum(k)]));
+  const stages = {};
+  for (let d = today - days + 1; d <= today; d++) for (const [id, r] of Object.entries(A.days[d]?.st || {})) {
+    const s = stages[id] || (stages[id] = [0, 0, 0, 0]); r.forEach((v, i) => { s[i] += v; });
+  }
+  const stageRows = Object.entries(stages).map(([id, [start, clear, quit, dead]]) => ({ id, start, clear, quit, dead, clearRate: start ? clear / start : null, quitRate: start ? quit / start : null }));
+  const modes = {};
+  for (const m of ['turn', 'survival', 'speed', 'team']) { const c = counts['match_start:' + m] || 0; modes[m] = { matches: c, avgPlayers: c ? (counts['match_players:' + m] || 0) / c : null }; }
+  const rate = (a, b) => (counts[b] ? (counts[a] || 0) / counts[b] : null);
+  return {
+    days, daily, wau: uniq(today - 6, today), mau: uniq(today - 29, today), retention: ret,
+    tutorialRate: rate('tutorial_done', 'tutorial_start'), modes,
+    rooms: { created: counts.room_create || 0, filled: counts.room_filled || 0, joinRate: rate('room_filled', 'room_create') },
+    ads: { shown: Object.fromEntries(Object.entries(counts).filter(([k]) => k.startsWith('ad_show:')).map(([k, v]) => [k.slice(8), v])),
+      rewardCompleteRate: rate('ad_reward_done', 'ad_reward_start'), leftAfterAdRate: rate('ad_left', 'ad_show') },
+    netErrors: Object.fromEntries(Object.entries(counts).filter(([k]) => k.startsWith('net_error')).map(([k, v]) => [k, v])),
+    counts, stages: stageRows,
+    note: '広告収益は AdMob の実績を見る（ここには入らない）',
+  };
+}
+
 // ── 招待ページ（アプリが入っていなければ App Store へ案内） ──
 const APPSTORE = process.env.LADDER_APPSTORE || '';
 const INVITE = (code, known) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Ladder</title>
@@ -641,6 +722,12 @@ async function handle(req, res, ip, url, p) {
     return res.end(INVITE(j[1], !!r && r.status !== 'closed'));
   }
   if (over('ip:' + ip, RATE)) return send(res, 429, { error: 'busy' });
+  if (p === '/v1/admin/stats' && req.method === 'GET') {
+    const k = String(req.headers['x-admin-key'] || '');
+    if (!ADMIN_KEY || k.length !== ADMIN_KEY.length || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(ADMIN_KEY))) return send(res, 404, { error: 'notFound' });
+    const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days')) || 30));
+    return send(res, 200, stats(days));
+  }
 
   // ゲストを作る（ID とトークンを渡す）。同じ IP から作れるのは1時間に30まで（同じ家・店で8人なら十分）
   if (p === '/v1/guest' && req.method === 'POST') {
@@ -652,6 +739,7 @@ async function handle(req, res, ip, url, p) {
   if (!who) return send(res, 401, { error: 'auth' });
   const gid = who.id, G = who.g;
   if (over('g:' + gid, RATE_GUEST)) return send(res, 429, { error: 'busy' });
+  aSeen(gid);
   const b = req.method === 'POST' ? await readJson(req) : {};
   const rid = typeof b.rid === 'string' && b.rid.length >= 8 && b.rid.length <= 64 ? b.rid : null;
   if (req.method === 'POST' && !rid) return send(res, 400, { error: 'rid' }); // 書き込みにはリクエストIDが必要
@@ -682,6 +770,27 @@ async function handle(req, res, ip, url, p) {
     return reply(200, { coins: G.coins });
   }
   if (p === '/v1/rewards/ad' && req.method === 'POST') return reply(501, { error: 'adNotVerified' }); // 広告の報酬はサーバー側の確認（AdMob SSV）を作ってから
+  // ソロのヒント：今のはしごを送ってもらい、サーバーで次の1手を計算してからコインを使う（道がなければ使わない）
+  if (p === '/v1/solo/hint' && req.method === 'POST') {
+    const m = /^([3-6])-(\d+)$/.exec(String(b.id || ''));
+    const st = m && (DATA.puzzles[m[1]] || [])[Number(m[2]) - 1];
+    if (!st) return reply(400, { error: 'badStage' });
+    const chain = Array.isArray(b.chain) ? b.chain.map((w) => String(w).toLowerCase()).slice(0, 200) : [];
+    const ok = chain.length >= 1 && chain[0] === st[0] && chain.at(-1) !== st[1]
+      && chain.every((w, i) => isWord(w) && (i === 0 || changedAt(chain[i - 1], w) >= 0)) && new Set(chain).size === chain.length;
+    if (!ok) return reply(400, { error: 'badChain' });
+    const w = nextStep(chain.at(-1), st[1], chain);
+    if (!w) return reply(409, { error: 'noPath', coins: G.coins }); // 行き止まり：コインは使わない
+    if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
+    G.coins -= HINT_COST; markState();
+    return reply(200, { hint: w, coins: G.coins, cost: HINT_COST });
+  }
+  // 分析のイベント（まとめて送る。1回50件まで）
+  if (p === '/v1/events' && req.method === 'POST') {
+    const list = Array.isArray(b.events) ? b.events.slice(0, 50) : [];
+    let took = 0; for (const e of list) if (takeEvent(gid, e)) took++;
+    return reply(200, { took });
+  }
 
   // ── デイリー ──
   if (p.startsWith('/v1/daily')) {
@@ -741,7 +850,7 @@ async function handle(req, res, ip, url, p) {
     if (!dictOk(req)) return reply(426, DICT_ERR);
     const host = { id: newId(), gid, name: cleanName(b.name), ready: true, seen: Date.now() };
     const room = { code: newCode(), host: host.id, settings: cleanSettings(b), rev: 1, status: 'lobby', players: [host], watchers: [], touched: Date.now() };
-    rooms.set(room.code, room); roomsDirty = true;
+    rooms.set(room.code, room); roomsDirty = true; aCount('room_create');
     return reply(200, { token: guestToken(gid), room: view(room, host.id) });
   }
   const m = /^\/v1\/r\/(\d{6})(?:\/(join|ready|settings|team|start|move|again|leave|kick))?$/.exec(p);
@@ -761,6 +870,7 @@ async function handle(req, res, ip, url, p) {
       const pl = { id: newId(), gid, name: cleanName(b.name), ready: false, seen: Date.now(), team: null };
       room.players.push(pl);
       bumpAndMark(room);
+      if (seats(room).length === 2) aCount('room_filled'); // 2人目が入った部屋（参加率）
       return reply(200, { token: guestToken(gid), room: view(room, pl.id) });
     }
     if (watcher) return reply(200, { token: guestToken(gid), room: view(room, null), watching: true });
@@ -840,7 +950,7 @@ async function handle(req, res, ip, url, p) {
     const li = levelInfo(room.settings.len, room.settings.mode, s.length)[room.settings.level];
     if (!li.ok) return reply(409, { error: 'levelUnavailable', reason: li.reason, room: view(room, myId) });
     if (s.some((x) => !x.ready && x.id !== room.host)) return reply(409, { error: 'notReady', room: view(room, myId) });
-    startMatch(room); bumpAndMark(room);
+    startMatch(room); bumpAndMark(room); aCount('match_start:' + room.settings.mode); aCount('match_players:' + room.settings.mode, s.length);
     return reply(200, view(room, myId));
   }
   if (m[2] === 'kick') {
@@ -957,7 +1067,7 @@ function sweep(now = Date.now()) {
 function persist() { try { saveState(); saveRooms(); } catch (e) { console.error('save', e); } }
 const restored = loadRooms();
 if (restored) console.log(`restored ${restored} rooms`);
-setInterval(() => { sweep(); pruneDaily(); persist(); }, 1000).unref();
+setInterval(() => { sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
