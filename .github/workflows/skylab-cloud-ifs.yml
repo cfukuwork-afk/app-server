@@ -1,0 +1,77 @@
+name: skylab-cloud-ifs
+# 実験（H-C11）：ECMWF IFS の単独実行（Single Runs API）の層別の雲で、1〜3 日先の晴れ間の表が良くなるか
+# probe=1：API の形を確かめるだけ。それ以外：地域ごとに IFS の雲を取得 → 書き出し済みの雲の行（ctr-*）と突き合わせて比べる
+on:
+  workflow_dispatch:
+    inputs:
+      probe: {description: '1 にすると API を確かめるだけ', default: '0'}
+      regions: {description: '地域', default: 'uk,europe,nordic_arctic,japan,arctic_na'}
+      dump_run: {description: '雲の行（ctr-*）を書き出した実行 ID', default: '47472703324'}
+      ifs_model: {description: 'Single Runs API のモデル名', default: 'ecmwf_ifs'}
+      step: {description: '何日おきの 00Z 実行を使うか', default: '4'}
+      from_run: {description: 'IFS を取得済みの実行 ID（指定すると取得を飛ばす）', default: ''}
+      tag: {description: '結果の保存先 results/cloud_ifs<tag>', default: ''}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  probe:
+    if: inputs.probe == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd skylab-train && MODE=probe python3 experiment_cloud_ifs_layers.py
+  fetch:
+    if: inputs.probe != '1' && inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        name: [uk, europe, nordic_arctic, japan, arctic_na, us]
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/download-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {path: skylab-train/dumps, name: 'ctr-${{ matrix.name }}', run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: fetch
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && MODE=fetch REGION=${{ matrix.name }} IFS_MODEL=${{ inputs.ifs_model }} STEP=${{ inputs.step }} DUMPS=dumps OUT=out python3 experiment_cloud_ifs_layers.py
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'ifs-${{ matrix.name }}', path: 'skylab-train/out/ifs_${{ matrix.name }}.json.gz', retention-days: 30}
+  eval:
+    needs: fetch
+    if: always() && inputs.probe != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'ctr-*', run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run == ''
+        with: {path: skylab-train/ifs, pattern: 'ifs-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/ifs, pattern: 'ifs-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: eval
+        run: cd skylab-train && MODE=eval DUMPS=dumps IFSDIR=ifs OUT=out python3 experiment_cloud_ifs_layers.py 2>&1 | tee eval_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_ifs_layers*.json /tmp/res/ 2>/dev/null || true
+          tail -200 skylab-train/eval_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_ifs${{ inputs.tag }}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab cloud IFS layers experiment (H-C11)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
