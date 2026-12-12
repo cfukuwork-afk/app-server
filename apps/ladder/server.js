@@ -1,7 +1,8 @@
 // Word Ladder（英単語のはしご）のフレンド通信対戦 — 外部ライブラリなし・Node.js 22
-//  - 部屋を作ると招待コード（5文字）ができる。友だちがコードで入ると対戦が始まる
-//  - 交互に1文字ずつ変える。1手10秒。一度使った単語は使えない。存在しない単語を出したら負け
-//  - ゴールの単語を作った人の勝ち。時間切れ・退出は相手の勝ち
+//  - 部屋を作ると招待コード（6桁の数字）ができる。友だちがコードで入ると対戦が始まる
+//  - 交互に1文字ずつ変える。1手の持ち時間は 10/20/30 秒。一度使った単語は使えない。存在しない単語を出したら負け
+//  - ゴールの単語を作った人の勝ち。時間切れ・進める単語がない・退出は相手の勝ち
+//  - 1/3/5 勝先取。ラウンドごとに先攻と後攻を入れ替える
 //  - 時間と勝ち負けはサーバーが決める（端末の時計は使わない）
 //  - 変化は長めの待ち受け（GET /v1/r/<code>?since=<rev>）で届く。Wi-Fi でも 4G/5G でも同じ HTTP で動く
 'use strict';
@@ -11,7 +12,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 
 const PORT = Number(process.env.PORT || 3108);
-const TURN_MS = 10000; // 1手の持ち時間
+const NEXT_MS = 4000; // ラウンドの間（結果を見る時間）
 const START_MS = 3000; // 2人そろってから始まるまで（カウントダウン）
 const GRACE_MS = 800; // 通信の遅れの分だけ少し待つ
 const WAIT_MS = 20000; // 長めの待ち受けの最長
@@ -22,6 +23,16 @@ const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'words.json'), 'utf
 const ACCEPT = {};
 for (const n of [3, 4, 5, 6]) ACCEPT[n] = new Set(DATA.words[n].split(' '));
 const isWord = (w) => !!ACCEPT[w.length] && ACCEPT[w.length].has(w);
+const ABC = 'abcdefghijklmnopqrstuvwxyz';
+// まだ進める単語があるか
+function hasMove(cur, used) {
+  for (let i = 0; i < cur.length; i++) for (const c of ABC) {
+    if (c === cur[i]) continue;
+    const v = cur.slice(0, i) + c + cur.slice(i + 1);
+    if (isWord(v) && !used.has(v)) return true;
+  }
+  return false;
+}
 function changedAt(a, b) {
   if (a.length !== b.length) return -1;
   let at = -1;
@@ -38,17 +49,16 @@ const pick = (n) => {
 };
 
 const rooms = new Map(); // code -> room
-const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => {
   for (;;) {
-    let c = '';
-    for (let i = 0; i < 5; i++) c += CODE_ABC[crypto.randomInt(CODE_ABC.length)];
+    const c = String(crypto.randomInt(100000, 1000000));
     if (!rooms.has(c)) return c;
   }
 };
 const token = () => crypto.randomBytes(16).toString('hex');
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Player';
 
+const turnMs = (room) => room.rules.turnSec * 1000;
 function newRound(room, first) {
   const q = pick(room.len);
   room.from = q.from; room.to = q.to; room.par = q.par;
@@ -56,16 +66,27 @@ function newRound(room, first) {
   room.turn = first;
   room.status = 'playing';
   room.startAt = Date.now() + START_MS;
-  room.deadline = room.startAt + TURN_MS;
+  room.deadline = room.startAt + turnMs(room);
   room.winner = -1; room.reason = '';
   room.rematch = [false, false];
+  room.first = first;
+  room.nextAt = 0;
   room.round = (room.round || 0) + 1;
+}
+// ラウンドの終わり：勝った人に1点。勝ち数に届いたら対戦の終わり、まだなら少し後に次のラウンド
+function finishRound(room, winner, reason) {
+  room.status = 'over'; room.winner = winner; room.reason = reason;
+  room.score[winner]++;
+  room.matchOver = room.score[winner] >= room.rules.firstTo || reason === 'left';
+  room.nextAt = room.matchOver ? 0 : Date.now() + NEXT_MS;
 }
 // 時間切れを確かめる（見に来たときと、定期的に）
 function settle(room, now = Date.now()) {
   if (room.status === 'playing' && now > room.deadline + GRACE_MS) {
-    room.status = 'over'; room.winner = 1 - room.turn; room.reason = 'time';
-    room.score[room.winner]++;
+    finishRound(room, 1 - room.turn, 'time');
+    bump(room);
+  } else if (room.status === 'over' && room.nextAt && now >= room.nextAt) {
+    newRound(room, 1 - room.first);
     bump(room);
   }
 }
@@ -77,7 +98,8 @@ function bump(room) {
 }
 // 相手に見せる形（合言葉は入れない）
 const view = (room, me) => ({
-  code: room.code, len: room.len, rev: room.rev, status: room.status, round: room.round || 0,
+  code: room.code, len: room.len, rules: room.rules, rev: room.rev, status: room.status, round: room.round || 0,
+  matchOver: !!room.matchOver, nextIn: room.nextAt ? Math.max(0, room.nextAt - Date.now()) : 0,
   from: room.from, to: room.to, par: room.par, chain: room.chain, turn: room.turn,
   startIn: room.startAt ? Math.max(0, room.startAt - Date.now()) : 0,
   timeLeft: room.status === 'playing' ? Math.max(0, room.deadline - Date.now()) : 0,
@@ -110,7 +132,7 @@ function limited(ip) {
 
 const INVITE = (code) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Ladder</title>
 <style>body{font-family:system-ui,sans-serif;background:#0d1424;color:#eef3ff;text-align:center;padding:40px 20px}b{font-size:44px;letter-spacing:8px;display:block;margin:20px;background:#1c2640;border-radius:14px;padding:14px}a{color:#7fd3ff}</style>
-<h1>Word Ladder</h1><p>Friend battle / フレンド対戦</p><b>${code}</b><p><a href="rungle://join/${code}">Open the app / アプリで開く</a></p><p>Enter this code in the app / アプリでこのコードを入力</p>`;
+<h1>Word Ladder</h1><p>Friend battle / フレンド対戦</p><b>${code}</b><p><a href="wordladder://join/${code}">Open the app / アプリで開く</a></p><p>Enter this code in the app / アプリでこのコードを入力</p>`;
 
 const server = http.createServer(async (req, res) => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -118,7 +140,7 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname.replace(/\/+$/, '') || '/';
   try {
     if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size });
-    const j = /^\/j\/([A-Z0-9]{5})$/.exec(p);
+    const j = /^\/j\/(\d{6})$/.exec(p);
     if (j && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(INVITE(j[1]));
@@ -129,11 +151,13 @@ const server = http.createServer(async (req, res) => {
     if (p === '/v1/rooms' && req.method === 'POST') {
       const b = await readJson(req);
       const len = [3, 4, 5, 6].includes(Number(b.len)) ? Number(b.len) : 4;
-      const room = { code: newCode(), len, rev: 1, status: 'waiting', players: [{ name: cleanName(b.name), token: token() }], score: [0, 0], chain: [], turn: 0, touched: Date.now() };
+      const turnSec = [10, 20, 30].includes(Number(b.turnSec)) ? Number(b.turnSec) : 20;
+      const firstTo = [1, 3, 5].includes(Number(b.firstTo)) ? Number(b.firstTo) : 3;
+      const room = { code: newCode(), len, rules: { len, turnSec, firstTo }, rev: 1, status: 'waiting', players: [{ name: cleanName(b.name), token: token() }], score: [0, 0], chain: [], turn: 0, touched: Date.now() };
       rooms.set(room.code, room);
       return send(res, 200, { token: room.players[0].token, room: view(room, 0) });
     }
-    const m = /^\/v1\/r\/([A-Z0-9]{5})(?:\/(join|move|rematch|leave))?$/.exec(p);
+    const m = /^\/v1\/r\/(\d{6})(?:\/(join|move|rematch|leave))?$/.exec(p);
     if (!m) return send(res, 404, { error: 'notFound' });
     const room = rooms.get(m[1]);
     if (!room) return send(res, 404, { error: 'noRoom' });
@@ -189,18 +213,19 @@ const server = http.createServer(async (req, res) => {
       if (!isWord(word)) {
         // 存在しない単語を出したら負け
         room.chain.push({ w: word, by: me, at, bad: true });
-        room.status = 'over'; room.winner = 1 - me; room.reason = 'notWord';
-        room.score[room.winner]++;
+        finishRound(room, 1 - me, 'notWord');
         bump(room);
         return send(res, 200, view(room, me));
       }
       room.chain.push({ w: word, by: me, at });
       if (word === room.to) {
-        room.status = 'over'; room.winner = me; room.reason = 'goal';
-        room.score[me]++;
+        finishRound(room, me, 'goal');
+      } else if (!hasMove(word, new Set(room.chain.map((c) => c.w)))) {
+        // 相手に進める単語が残っていなければ、この手で勝ち
+        finishRound(room, me, 'stuck');
       } else {
         room.turn = 1 - me;
-        room.deadline = Date.now() + TURN_MS;
+        room.deadline = Date.now() + turnMs(room);
       }
       bump(room);
       return send(res, 200, view(room, me));
@@ -208,10 +233,14 @@ const server = http.createServer(async (req, res) => {
 
     // もう1回（2人とも押したら次の対戦。先手は前の後手）
     if (m[2] === 'rematch' && req.method === 'POST') {
-      if (room.status !== 'over' || room.players.length < 2) return send(res, 409, { error: 'notOver', room: view(room, me) });
+      if (room.status !== 'over' || !room.matchOver || room.players.length < 2) return send(res, 409, { error: 'notOver', room: view(room, me) });
       if (room.players.some((x) => x.left)) return send(res, 409, { error: 'left', room: view(room, me) });
       room.rematch[me] = true;
-      if (room.rematch[0] && room.rematch[1]) newRound(room, room.round % 2 === 0 ? 0 : 1);
+      if (room.rematch[0] && room.rematch[1]) {
+        // 新しい対戦：スコアを戻し、前の対戦の最後と逆の人から
+        room.score = [0, 0]; room.round = 0; room.matchOver = false;
+        newRound(room, 1 - room.first);
+      }
       bump(room);
       return send(res, 200, view(room, me));
     }
@@ -219,9 +248,10 @@ const server = http.createServer(async (req, res) => {
     // 抜ける（対戦中なら相手の勝ち）
     if (m[2] === 'leave' && req.method === 'POST') {
       room.players[me].left = true;
-      if (room.status === 'playing' && room.players.length === 2) {
+      if (room.players.length === 2 && !room.matchOver && (room.status === 'playing' || room.status === 'over')) {
+        // 対戦の途中で抜けたら、点数はそのままで相手の勝ち
         room.status = 'over'; room.winner = 1 - me; room.reason = 'left';
-        room.score[room.winner]++;
+        room.matchOver = true; room.nextAt = 0;
       }
       if (room.status === 'waiting') room.status = 'closed';
       bump(room);
