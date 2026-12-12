@@ -753,3 +753,18 @@ test('回答の順番：Turn は席の順、Team はチームを交互に。今�
   assert.equal(w.order[0], w.turn);
   for (let i = 1; i < w.order.length; i++) assert.notEqual(team[w.order[i]], team[w.order[i - 1]], 'チームが交互');
 });
+
+test('管理用の鍵：まちがえるのは1つの IP から1時間に5回まで。鍵のファイルは本人だけが読める権限', async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await fetch(B + '/v1/admin/stats', { headers: { 'x-admin-key': 'nope' + i, 'x-forwarded-for': '203.0.113.9' } })).status, 404);
+  const r = await fetch(B + '/v1/admin/stats', { headers: { 'x-admin-key': 'test-admin-key-0123456789', 'x-forwarded-for': '203.0.113.9' } });
+  assert.equal(r.status, 404, '5回まちがえた IP は正しい鍵でも断る');
+  const ok = await fetch(B + '/v1/admin/stats', { headers: { 'x-admin-key': 'test-admin-key-0123456789', 'x-forwarded-for': '203.0.113.10' } });
+  assert.equal(ok.status, 200);
+  // 環境変数がないときにサーバーが作る鍵のファイル
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladder-key-'));
+  const { spawnSync } = require('node:child_process');
+  spawnSync(process.execPath, ['-e', `process.env.DATA_DIR=${JSON.stringify(dir)}; delete process.env.LADDER_ADMIN_KEY; require(${JSON.stringify(path.join(__dirname, 'server.js'))}); process.exit(0)`], { env: { ...process.env, LADDER_ADMIN_KEY: '' } });
+  const st = fs.statSync(path.join(dir, 'admin.key'));
+  assert.equal(st.mode & 0o777, 0o600); assert.ok(fs.readFileSync(path.join(dir, 'admin.key'), 'utf8').trim().length >= 40);
+  assert.ok(!fs.readdirSync(path.join(dir, 'backup')).some((f) => /admin/.test(f)), 'サーバーの毎日の写しに鍵は入らない');
+});

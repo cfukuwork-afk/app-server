@@ -628,6 +628,7 @@ function grant(g, key, coins) {
 // 集計を見るための鍵：環境変数 LADDER_ADMIN_KEY、なければサーバーのデータ置き場に初回だけ作る admin.key（ログ・Git には出さない）
 const ADMIN_FILE = path.join(DATA_DIR, 'admin.key');
 if (!process.env.LADDER_ADMIN_KEY && !fs.existsSync(ADMIN_FILE)) writeAtomic(ADMIN_FILE, crypto.randomBytes(32).toString('base64url'));
+const adminFails = new Map(); // 管理用の鍵をまちがえた時刻（IP ごと）
 const ADMIN_KEY = process.env.LADDER_ADMIN_KEY || fs.readFileSync(ADMIN_FILE, 'utf8').trim();
 const EVENTS = new Set(['session_start', 'tutorial_start', 'tutorial_done', 'tutorial_skip', 'stage_start', 'stage_clear', 'stage_quit', 'stage_dead_end',
   'ad_show', 'ad_reward_start', 'ad_reward_done', 'ad_left', 'net_error']);
@@ -753,8 +754,13 @@ async function handle(req, res, ip, url, p) {
   }
   if (over('ip:' + ip, RATE)) return send(res, 429, { error: 'busy' });
   if (p === '/v1/admin/stats' && req.method === 'GET') {
+    // 鍵をまちがえるのは1つの IP から1時間に5回まで（それを超えると鍵が合っていても断る）
+    if ((adminFails.get(ip) || []).filter((t) => Date.now() - t < 3600000).length >= 5) return send(res, 404, { error: 'notFound' });
     const k = String(req.headers['x-admin-key'] || '');
-    if (!ADMIN_KEY || k.length !== ADMIN_KEY.length || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(ADMIN_KEY))) return send(res, 404, { error: 'notFound' });
+    if (!ADMIN_KEY || k.length !== ADMIN_KEY.length || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(ADMIN_KEY))) {
+      adminFails.set(ip, [...(adminFails.get(ip) || []).filter((t) => Date.now() - t < 3600000), Date.now()]);
+      return send(res, 404, { error: 'notFound' });
+    }
     const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days')) || 30));
     return send(res, 200, stats(days));
   }
