@@ -549,7 +549,8 @@ const server = http.createServer(async (req, res) => {
     const pre = '/' + pm[1];
     const rest = req.url.slice(pre.length) || '/';
     const h = {};
-    for (const k of ['content-type', 'content-length', 'authorization', 'accept', 'accept-language', 'user-agent', 'if-none-match', 'range']) if (req.headers[k]) h[k] = req.headers[k];
+    // x-dict-version：Word Ladder の辞書の版（無いと部屋に入れない）。x-admin-key：集計を見る鍵（ログには出さない）
+    for (const k of ['content-type', 'content-length', 'authorization', 'accept', 'accept-language', 'user-agent', 'if-none-match', 'range', 'x-dict-version', 'x-admin-key']) if (req.headers[k]) h[k] = req.headers[k];
     h['x-forwarded-for'] = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '');
     h['x-forwarded-prefix'] = pre;
     h['host'] = 'tripfold.net';
