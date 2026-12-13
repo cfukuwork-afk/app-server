@@ -42,6 +42,7 @@ const STAR_COINS = 10; // 星1つ10枚（星1=10、星2=20、星3=30）
 const MAX_PLAYOFF = 3;
 
 // ── 辞書（アプリと同じ一覧） ──
+const V = require('./verify');
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'words.json'), 'utf8'));
 const DICT_VERSION = DATA.version || 'v1';
 const LENS = Object.keys(DATA.words).map(Number).sort();
@@ -444,7 +445,7 @@ function view(room, me) {
     teamScore: room.teamScore || [0, 0],
     lastFail: room.lastFail && now - room.lastFail.at < 4000 ? room.lastFail : null,
     players: seats(room).map((p) => ({
-      id: p.id, name: p.name, ready: !!p.ready, team: p.team ?? null, score: p.score || 0, lives: p.lives ?? LIVES,
+      id: p.id, name: p.name, ready: !!p.ready && !isBusy(p), busy: isBusy(p), team: p.team ?? null, score: p.score || 0, lives: p.lives ?? LIVES,
       out: !!p.out || !!p.elim, elim: !!p.elim, dropped: !!p.dropped, here: now - (p.seen || 0) < 10000,
     })),
     watchers: room.watchers.length,
@@ -673,7 +674,9 @@ if (!process.env.LADDER_ADMIN_KEY && !fs.existsSync(ADMIN_FILE)) writeAtomic(ADM
 const adminFails = new Map(); // 管理用の鍵をまちがえた時刻（IP ごと）
 const ADMIN_KEY = process.env.LADDER_ADMIN_KEY || fs.readFileSync(ADMIN_FILE, 'utf8').trim();
 const EVENTS = new Set(['session_start', 'tutorial_start', 'tutorial_done', 'tutorial_skip', 'stage_start', 'stage_clear', 'stage_quit', 'stage_dead_end',
-  'ad_show', 'ad_reward_start', 'ad_reward_done', 'ad_left', 'net_error']);
+  'ad_show', 'ad_reward_start', 'ad_reward_done', 'ad_left', 'net_error',
+  // 段階9：広告の読み込み・表示・推定収益（推定は SDK の値。確定は AdMob の実績を管理者が入れる）
+  'ad_load_ok', 'ad_load_fail', 'ad_impression', 'ad_paid', 'iap_buy', 'iap_fail', 'iap_cancel', 'iap_pending', 'iap_restore']);
 // 分析のデータはゲームの運営に要る記録（ゲスト・コイン・部屋）とは別のファイルに置く
 const ANALYTICS_FILE = path.join(DATA_DIR, 'analytics.json');
 const A = readJsonFile(ANALYTICS_FILE, state.analytics || { days: {} });
@@ -707,6 +710,11 @@ function takeEvent(gid, e) {
   aCount(n);
   const kind = sub(p.type) || sub(p.kind);
   if (kind) aCount(n + ':' + kind);
+  // 推定収益：通貨ごとにマイクロ単位で足す（1件 1万ドル相当以上は捨てる）
+  if (n === 'ad_paid') {
+    const micros = Math.round(Number(p.micros)); const cur = /^[A-Z]{3}$/.test(String(p.cur)) ? p.cur : null;
+    if (cur && micros > 0 && micros < 1e10) aCount(`rev_est:${cur}:${kind || 'other'}`, micros);
+  }
   return true;
 }
 function stats(days = 30, now = Date.now()) {
@@ -746,11 +754,194 @@ function stats(days = 30, now = Date.now()) {
     days, daily, wau: uniq(today - 6, today), mau: uniq(today - 29, today), retention: ret,
     tutorialRate: rate('tutorial_done', 'tutorial_start'), modes,
     rooms: { created: counts.room_create || 0, filled: counts.room_filled || 0, joinRate: rate('room_filled', 'room_create') },
-    ads: { shown: Object.fromEntries(Object.entries(counts).filter(([k]) => k.startsWith('ad_show:')).map(([k, v]) => [k.slice(8), v])),
-      rewardCompleteRate: rate('ad_reward_done', 'ad_reward_start'), leftAfterAdRate: rate('ad_left', 'ad_show') },
+    ads: adStats(counts, daily, days, today),
     netErrors: Object.fromEntries(Object.entries(counts).filter(([k]) => k.startsWith('net_error')).map(([k, v]) => [k, v])),
     counts, stages: stageRows,
-    note: '広告収益は AdMob の実績を見る（ここには入らない）',
+    note: '収益の確定値は AdMob の実績（confirmed）。estimated はアプリの SDK が知らせた推定',
+  };
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// 段階9：広告と購入。コイン・お試しの期限・持ち物はサーバーが正
+// ════════════════════════════════════════════════════════════════
+const BUNDLE_ID = process.env.LADDER_BUNDLE_ID || 'com.fukuda.wordladder';
+// 商品（すべて買い切り）。セットは中身を展開して持ち物にする
+const LOOKS = { theme: ['aurora', 'dusk', 'forest'], tile: ['glass', 'round', 'gold'], effect: ['confetti', 'stars'] };
+const ALL_LOOKS = [...LOOKS.theme.map((x) => 'theme:' + x), ...LOOKS.tile.map((x) => 'tile:' + x), ...LOOKS.effect.map((x) => 'effect:' + x)];
+const PRODUCTS = {
+  'wordladder.removeads': ['removeads'],
+  ...Object.fromEntries(Object.entries(LOOKS).flatMap(([k, xs]) => xs.map((x) => [`wordladder.${k}.${x}`, [`${k}:${x}`]]))),
+  'wordladder.themes.all': LOOKS.theme.map((x) => 'theme:' + x),
+  'wordladder.tiles.all': LOOKS.tile.map((x) => 'tile:' + x),
+  'wordladder.effects.all': LOOKS.effect.map((x) => 'effect:' + x),
+  'wordladder.looks.all': ALL_LOOKS,
+  'wordladder.premium': ['removeads', ...ALL_LOOKS],
+};
+// 同じ購入（originalTransactionId）を使えるゲストの数：機種変更・入れ直し・データ削除のあとの復元のため。それより多いと共有とみなして断る
+const IAP_MAX_GUESTS = 5;
+if (!state.iapTx) state.iapTx = {}; // originalTransactionId -> [gid, ...]
+if (!state.adTx) state.adTx = {}; // AdMob の transaction_id -> 受けた時刻（7日で消す）
+function entitlements(G) {
+  const items = new Set(); const products = [];
+  for (const t of Object.values(G.iap || {})) {
+    if (t.revoked) continue;
+    products.push(t.p); for (const it of PRODUCTS[t.p] || []) items.add(it);
+  }
+  return { products: [...new Set(products)].sort(), items: [...items].sort(), adsRemoved: items.has('removeads') };
+}
+function walletView(G, now = nowMs()) {
+  const trials = {}; for (const [k, v] of Object.entries(G.trials || {})) if (v > now) trials[k] = v;
+  return { coins: G.coins, stages: G.stages, now, trials, hints: G.hints || 0, ...entitlements(G) };
+}
+/** 購入を1件受け付ける（アプリからの確認・復元、Apple からの通知の両方で使う） */
+function acceptTx(gid, G, tx, now = Date.now()) {
+  if (tx.bundleId !== BUNDLE_ID) return { ok: false, why: 'bundle' };
+  if (!PRODUCTS[tx.productId]) return { ok: false, why: 'product' };
+  if (tx.type && tx.type !== 'Non-Consumable') return { ok: false, why: 'type' };
+  if (!['Production', 'Sandbox'].includes(tx.environment)) return { ok: false, why: 'environment' }; // TestFlight と審査は Sandbox
+  if (tx.environment === 'Sandbox' && process.env.LADDER_IAP_SANDBOX === '0') return { ok: false, why: 'sandbox' };
+  const ot = String(tx.originalTransactionId || tx.transactionId);
+  const users = state.iapTx[ot] || (state.iapTx[ot] = []);
+  const live = users.filter((x) => state.guests[x]);
+  if (!live.includes(gid) && live.length >= IAP_MAX_GUESTS) return { ok: false, why: 'tooManyGuests' };
+  state.iapTx[ot] = [...new Set([...live, gid])];
+  G.iap = G.iap || {};
+  const revoked = !!tx.revocationDate;
+  G.iap[ot] = { p: tx.productId, at: Number(tx.purchaseDate) || now, env: tx.environment, ...(revoked ? { revoked: Number(tx.revocationDate), why: tx.revocationReason ?? null } : {}) };
+  markState();
+  return { ok: true, productId: tx.productId, revoked };
+}
+/** 返金・取り消し：その購入を使っている全員から外す */
+function revokeTx(ot, at) {
+  for (const gid of state.iapTx[String(ot)] || []) {
+    const G = state.guests[gid]; const t = G?.iap?.[String(ot)];
+    if (t && !t.revoked) { t.revoked = at || Date.now(); markState(); }
+  }
+}
+
+// ── 広告の設定（サーバーで変えられる。アプリは最後に受け取った設定か、安全な初期値で動く）──
+const ADS_FILE = path.join(DATA_DIR, 'ads-config.json');
+const AD_PLACES = ['home', 'stages', 'lobby', 'matchResult', 'localSetup', 'localResult', 'dailySelect', 'dailyResult', 'ranking', 'history', 'vocab', 'stats'];
+const ADS_DEFAULT = {
+  v: 1,
+  banner: Object.fromEntries(AD_PLACES.map((k) => [k, true])),
+  interstitial: { soloClears: 2, soloRetries: 3, afterOnline: true, afterLocal: true, afterDaily: true, dailyPerDay: 1, minIntervalSec: 90, graceStages: 3 },
+  rewarded: { coins: true, daily: true, hint: true, double: true, trial: true, coinsPerDay: 10 },
+};
+let adsConfig = { ...ADS_DEFAULT, ...readJsonFile(ADS_FILE, {}) };
+function cleanAdsConfig(b) {
+  const c = JSON.parse(JSON.stringify(ADS_DEFAULT));
+  const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.max(lo, Math.min(hi, Math.round(Number(v)))) : d);
+  for (const k of AD_PLACES) if (typeof b?.banner?.[k] === 'boolean') c.banner[k] = b.banner[k];
+  const i = b?.interstitial || {};
+  c.interstitial = { soloClears: num(i.soloClears, 0, 50, 2), soloRetries: num(i.soloRetries, 0, 50, 3), afterOnline: i.afterOnline !== false, afterLocal: i.afterLocal !== false,
+    afterDaily: i.afterDaily !== false, dailyPerDay: num(i.dailyPerDay, 0, 5, 1), minIntervalSec: num(i.minIntervalSec, 30, 3600, 90), graceStages: num(i.graceStages, 0, 50, 3) };
+  const r = b?.rewarded || {};
+  for (const k of ['coins', 'daily', 'hint', 'double', 'trial']) if (typeof r[k] === 'boolean') c.rewarded[k] = r[k];
+  c.rewarded.coinsPerDay = num(r.coinsPerDay, 0, 50, 10);
+  c.v = (adsConfig.v || 1) + 1;
+  return c;
+}
+
+// ── リワード広告：先に「何の報酬か」をサーバーに登録し（nonce）、AdMob の SSV が届いたら渡す ──
+const AD_REWARD = { coins: 100, daily: 200 };
+const AD_INTENT_MS = 3600000; // 登録から1時間を過ぎた SSV は受けない
+const AD_LATE_MS = 120000; // 2分たっても届かなければ「届いていない」と知らせる（復旧の案内）
+// SSV の ad_unit（リワード広告ユニットIDの / より後ろの数字）。環境変数か、管理者が入れた admob.json。
+// 本番で空のときは SSV を受けない（他人の AdMob アプリから、この住所に署名つきの呼び出しを向けられるのを防ぐ）
+const ADMOB_FILE = path.join(DATA_DIR, 'admob.json');
+const admobUnits = () => new Set([...String(process.env.LADDER_ADMOB_REWARDED_UNITS || '').split(','), ...(readJsonFile(ADMOB_FILE, {}).rewardedUnits || [])].map((x) => String(x).trim()).filter((x) => /^\d{6,}$/.test(x)));
+let ADMOB_UNITS = admobUnits();
+function adEligible(G, kind, x, now) {
+  const day = dayOf(now);
+  if (!adsConfig.rewarded[kind]) return 'off';
+  if (kind === 'coins') { if ((G.ledger['adcoins:' + day] || 0) >= adsConfig.rewarded.coinsPerDay) return 'limit'; }
+  else if (kind === 'daily') { if (G.ledger['addaily:' + day]) return 'taken'; }
+  else if (kind === 'double') {
+    const fc = G.firstClear?.[x.stage];
+    if (!fc || now - fc.at > 3600000) return 'noClear';
+    if (G.ledger['double:' + x.stage]) return 'taken';
+  } else if (kind === 'trial') {
+    const it = String(x.item || '');
+    if (!ALL_LOOKS.includes(it)) return 'badItem';
+    if (entitlements(G).items.includes(it)) return 'owned';
+  } else if (kind !== 'hint') return 'kind';
+  return null;
+}
+function adGrant(G, it, now) {
+  const day = dayOf(now);
+  if (it.kind === 'coins') { G.coins += AD_REWARD.coins; G.ledger['adcoins:' + day] = (G.ledger['adcoins:' + day] || 0) + 1; return { coins: AD_REWARD.coins }; }
+  if (it.kind === 'daily') { G.ledger['addaily:' + day] = now; G.coins += AD_REWARD.daily; return { coins: AD_REWARD.daily }; }
+  if (it.kind === 'hint') { G.hints = (G.hints || 0) + 1; return { hints: 1 }; }
+  if (it.kind === 'double') { const got = G.firstClear[it.stage].got; G.ledger['double:' + it.stage] = now; G.coins += got; return { coins: got }; }
+  if (it.kind === 'trial') { G.trials = G.trials || {}; G.trials[it.item] = Math.max(now, G.trials[it.item] || 0) + 86400000; return { trial: it.item, until: G.trials[it.item] }; }
+  return {};
+}
+function intentView(it, now) {
+  const st = it.st === 'wait' && now - it.at > AD_LATE_MS ? 'late' : it.st;
+  return { nonce: it.n, kind: it.kind, st, result: it.result || null, why: it.why || null, at: it.at };
+}
+function pruneAds(now = Date.now()) {
+  for (const [k, t] of Object.entries(state.adTx)) if (now - t > 7 * 86400000) { delete state.adTx[k]; markState(); }
+  for (const G of Object.values(state.guests)) if (G.ads) for (const [n, it] of Object.entries(G.ads)) if (now - it.at > 3 * 86400000) { delete G.ads[n]; markState(); }
+}
+/** AdMob の SSV を受ける。確かめられた分だけ渡す（同じ transaction_id は1回だけ） */
+async function handleSsv(rawQuery, now = nowMs()) {
+  const v = await V.verifyAdmobSsv(rawQuery);
+  if (!v.ok) { aCount('ssv_reject:' + v.why); return [400, { error: v.why }]; }
+  const q = v.p;
+  const tx = String(q.transaction_id || '');
+  if (!tx) return [400, { error: 'noTx' }];
+  if (state.adTx[tx]) return [200, { ok: true, dup: true }]; // 二重：AdMob の再送には 200 を返す
+  const ts = Number(q.timestamp);
+  if (!(ts > now - AD_INTENT_MS && ts < now + 300000)) { aCount('ssv_reject:time'); return [400, { error: 'time' }]; }
+  if (!ADMOB_UNITS.size && process.env.NODE_ENV === 'production') { aCount('ssv_reject:noUnits'); return [400, { error: 'unitNotConfigured' }]; }
+  if (ADMOB_UNITS.size && !ADMOB_UNITS.has(String(q.ad_unit))) { aCount('ssv_reject:unit'); return [400, { error: 'unit' }]; }
+  if (!(Number(q.reward_amount) >= 1)) return [400, { error: 'amount' }];
+  const gid = String(q.user_id || '');
+  const G = state.guests[gid];
+  if (!G || tomb.has(tombOf(gid))) { aCount('ssv_reject:guest'); return [400, { error: 'guest' }]; } // 削除したゲストは広告で生き返らない
+  const it = G.ads?.[String(q.custom_data || '')];
+  if (!it || it.st !== 'wait' || now - it.at > AD_INTENT_MS) { aCount('ssv_reject:intent'); return [400, { error: 'intent' }]; }
+  state.adTx[tx] = now;
+  const why = adEligible(G, it.kind, it, now);
+  if (why) { it.st = 'refused'; it.why = why; it.tx = tx; markState(); return [200, { ok: false, why }]; }
+  it.result = adGrant(G, it, now); it.st = 'done'; it.tx = tx; it.doneAt = now; markState();
+  aCount('ad_grant:' + it.kind);
+  return [200, { ok: true }];
+}
+
+// 広告の集計：表示数・完了数・取得の成功率・広告のあとの離脱・推定と確定の収益・eCPM・ARPDAU
+function adStats(counts, daily, days, today) {
+  const pick = (pre) => Object.fromEntries(Object.entries(counts).filter(([k]) => k.startsWith(pre)).map(([k, v]) => [k.slice(pre.length), v]));
+  const shown = pick('ad_show:'); const imp = pick('ad_impression:');
+  const ok = counts.ad_load_ok || 0, fail = counts.ad_load_fail || 0;
+  const dauSum = daily.reduce((a, d) => a + d.dau, 0);
+  const est = {}; // 通貨 -> { total, byFormat }
+  for (const [k, v] of Object.entries(counts)) {
+    const m = /^rev_est:([A-Z]{3}):(.+)$/.exec(k); if (!m) continue;
+    const e = est[m[1]] || (est[m[1]] = { micros: 0, byFormat: {} }); e.micros += v; e.byFormat[m[2]] = (e.byFormat[m[2]] || 0) + v;
+  }
+  const impTotal = Object.values(imp).reduce((a, b) => a + b, 0) || Object.values(shown).reduce((a, b) => a + b, 0);
+  const money = (micros) => micros / 1e6;
+  const estimated = Object.fromEntries(Object.entries(est).map(([c, e]) => [c, { revenue: money(e.micros), byFormat: Object.fromEntries(Object.entries(e.byFormat).map(([f, v]) => [f, money(v)])),
+    ecpm: impTotal ? money(e.micros) / impTotal * 1000 : null, arpdau: dauSum ? money(e.micros) / dauSum : null }]));
+  // AdMob の確定値（管理者が AdMob の実績から入れた日ごとの値）
+  const conf = {}; let confImp = 0;
+  for (let d = today - days + 1; d <= today; d++) {
+    const r = A.admob?.[d]; if (!r) continue;
+    conf[r.cur] = (conf[r.cur] || 0) + r.micros; confImp += r.impressions || 0;
+  }
+  const confirmed = Object.fromEntries(Object.entries(conf).map(([c, m]) => [c, { revenue: money(m), ecpm: confImp ? money(m) / confImp * 1000 : null, arpdau: dauSum ? money(m) / dauSum : null }]));
+  return {
+    shown, impressions: imp, rewardStarted: counts.ad_reward_start || 0, rewardCompleted: counts.ad_reward_done || 0,
+    rewardCompleteRate: counts.ad_reward_start ? (counts.ad_reward_done || 0) / counts.ad_reward_start : null,
+    loadOk: ok, loadFail: fail, fillRate: ok + fail ? ok / (ok + fail) : null, loadFailBy: pick('ad_load_fail:'),
+    leftAfterAdRate: counts.ad_show ? (counts.ad_left || 0) / counts.ad_show : null,
+    rewardsGranted: pick('ad_grant:'),
+    revenue: { estimated, confirmed, confirmedDays: Object.keys(A.admob || {}).filter((d) => d > today - days).length },
+    iap: { bought: pick('iap_buy:'), failed: counts.iap_fail || 0, cancelled: counts.iap_cancel || 0, pending: counts.iap_pending || 0, restored: counts.iap_restore || 0 },
   };
 }
 
@@ -774,14 +965,15 @@ function send(res, code, body) {
   res.writeHead(code, { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(s) });
   res.end(s);
 }
-function readJson(req) {
+function readJson(req, max = 4096) {
   return new Promise((ok) => {
     let b = '';
-    req.on('data', (c) => { b += c; if (b.length > 4096) req.destroy(); });
+    req.on('data', (c) => { b += c; if (b.length > max) req.destroy(); });
     req.on('end', () => { try { const v = JSON.parse(b || '{}'); ok(v && typeof v === 'object' ? v : {}); } catch { ok({}); } });
     req.on('error', () => ok({}));
   });
 }
+const isBusy = (x) => !!x.busy && Date.now() - x.busy < 120000;
 const unready = (room) => { for (const p of room.players) if (p.id !== room.host) p.ready = false; };
 const dictOk = (req) => req.headers['x-dict-version'] === DICT_VERSION;
 const DICT_ERR = { error: 'dictMismatch', server: DICT_VERSION, update: true }; // アプリを更新してもらう
@@ -795,7 +987,7 @@ async function handle(req, res, ip, url, p) {
     return res.end(INVITE(j[1], !!r && r.status !== 'closed'));
   }
   if (over('ip:' + ip, RATE)) return send(res, 429, { error: 'busy' });
-  if (p === '/v1/admin/stats' && req.method === 'GET') {
+  if (p.startsWith('/v1/admin/')) {
     // 鍵をまちがえるのは1つの IP から1時間に5回まで（それを超えると鍵が合っていても断る）
     if ((adminFails.get(ip) || []).filter((t) => Date.now() - t < 3600000).length >= 5) return send(res, 404, { error: 'notFound' });
     const k = String(req.headers['x-admin-key'] || '');
@@ -803,8 +995,64 @@ async function handle(req, res, ip, url, p) {
       adminFails.set(ip, [...(adminFails.get(ip) || []).filter((t) => Date.now() - t < 3600000), Date.now()]);
       return send(res, 404, { error: 'notFound' });
     }
-    const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days')) || 30));
-    return send(res, 200, stats(days));
+    if (p === '/v1/admin/stats' && req.method === 'GET') {
+      const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days')) || 30));
+      return send(res, 200, stats(days));
+    }
+    const ab = req.method === 'POST' ? await readJson(req) : {};
+    // 広告の頻度・掲載画面を変える（アプリは次に設定を取りに来たときに使う）
+    if (p === '/v1/admin/ads/config' && req.method === 'POST') {
+      adsConfig = cleanAdsConfig(ab); writeAtomic(ADS_FILE, JSON.stringify(adsConfig));
+      return send(res, 200, adsConfig);
+    }
+    // AdMob の確定収益を日ごとに入れる（AdMob の管理画面・レポートの値）
+    if (p === '/v1/admin/admob' && req.method === 'POST') {
+      const d = Date.parse(String(ab.date || '') + 'T00:00:00Z');
+      const micros = Math.round(Number(ab.revenue) * 1e6); const cur = String(ab.currency || '');
+      if (!Number.isFinite(d) || !(micros >= 0) || !/^[A-Z]{3}$/.test(cur)) return send(res, 400, { error: 'bad' });
+      A.admob = A.admob || {}; A.admob[dayOf(d)] = { micros, cur, impressions: Math.max(0, Math.round(Number(ab.impressions) || 0)) }; aDirty = true;
+      return send(res, 200, { ok: true });
+    }
+    // リワード広告ユニット（SSV の ad_unit）を入れる。AdMob で広告ユニットを作ったら1回だけ
+    if (p === '/v1/admin/admob/units' && req.method === 'POST') {
+      const list = (Array.isArray(ab.rewardedUnits) ? ab.rewardedUnits : []).map(String).filter((x) => /^\d{6,}$/.test(x));
+      writeAtomic(ADMOB_FILE, JSON.stringify({ rewardedUnits: list })); ADMOB_UNITS = admobUnits();
+      return send(res, 200, { rewardedUnits: [...ADMOB_UNITS] });
+    }
+    // SSV が届かなかった報酬の復旧：AdMob の実績で視聴を確かめてから、登録した nonce に1回だけ渡す
+    if (p === '/v1/admin/ads/recover' && req.method === 'POST') {
+      const G = state.guests[String(ab.guest || '')]; const it = G?.ads?.[String(ab.nonce || '')];
+      if (!G || !it) return send(res, 404, { error: 'notFound' });
+      if (it.st === 'done') return send(res, 200, { ok: true, already: true });
+      const why = adEligible(G, it.kind, it, nowMs());
+      if (why) return send(res, 409, { error: why });
+      it.result = adGrant(G, it, nowMs()); it.st = 'done'; it.tx = 'manual:' + String(ab.note || '').slice(0, 60); it.doneAt = nowMs(); markState(); aCount('ad_grant_manual:' + it.kind);
+      return send(res, 200, { ok: true, result: it.result });
+    }
+    return send(res, 404, { error: 'notFound' });
+  }
+  // AdMob からの SSV（Google の署名を確かめる。ゲストのトークンは付かない）
+  if (p === '/v1/ads/ssv' && req.method === 'GET') {
+    const raw = String(req.url || '').split('?')[1] || '';
+    const [code, body] = await handleSsv(raw);
+    return send(res, code, body);
+  }
+  // 広告の設定（アプリの起動時・前面に戻ったときに取る）
+  if (p === '/v1/ads/config' && req.method === 'GET') return send(res, 200, adsConfig);
+  // App Store Server Notifications V2（返金・取り消し）。Apple の署名を確かめる
+  if (p === '/v1/iap/notify' && req.method === 'POST') {
+    const nb = await readJson(req, 65536);
+    const outer = V.verifyAppleJws(String(nb.signedPayload || ''));
+    if (!outer.ok) return send(res, 400, { error: outer.why });
+    const n = outer.tx; const inner = n.data?.signedTransactionInfo ? V.verifyAppleJws(n.data.signedTransactionInfo) : null;
+    if (inner && !inner.ok) return send(res, 400, { error: 'inner:' + inner.why });
+    if (n.data?.bundleId && n.data.bundleId !== BUNDLE_ID) return send(res, 400, { error: 'bundle' });
+    aCount('iap_notify:' + sub(String(n.notificationType || '').toLowerCase()));
+    if (inner && ['REFUND', 'REVOKE'].includes(n.notificationType)) revokeTx(inner.tx.originalTransactionId || inner.tx.transactionId, Number(inner.tx.revocationDate) || Date.now());
+    if (inner && n.notificationType === 'REFUND_REVERSED') {
+      for (const gid of state.iapTx[String(inner.tx.originalTransactionId)] || []) { const t = state.guests[gid]?.iap?.[String(inner.tx.originalTransactionId)]; if (t) { delete t.revoked; markState(); } }
+    }
+    return send(res, 200, { ok: true });
   }
 
   // ゲストを作る（ID とトークンを渡す）。同じ IP から作れるのは1時間に30まで（同じ家・店で8人なら十分）
@@ -818,7 +1066,7 @@ async function handle(req, res, ip, url, p) {
   const gid = who.id, G = who.g;
   if (over('g:' + gid, RATE_GUEST)) return send(res, 429, { error: 'busy' });
   aSeen(gid);
-  const b = req.method === 'POST' ? await readJson(req) : {};
+  const b = req.method === 'POST' ? await readJson(req, p === '/v1/iap/verify' ? 262144 : 4096) : {};
   const rid = typeof b.rid === 'string' && b.rid.length >= 8 && b.rid.length <= 64 ? b.rid : null;
   if (req.method === 'POST' && !rid) return send(res, 400, { error: 'rid' }); // 書き込みにはリクエストIDが必要
   if (rid) { const hit = ridGet(gid, rid); if (hit) return send(res, hit.code, { ...hit.body, replay: true }); }
@@ -846,7 +1094,7 @@ async function handle(req, res, ip, url, p) {
   }
 
   // ── コイン ──
-  if (p === '/v1/wallet' && req.method === 'GET') return send(res, 200, { coins: G.coins, stages: G.stages });
+  if (p === '/v1/wallet' && req.method === 'GET') return send(res, 200, walletView(G));
   if (p === '/v1/rewards/stage' && req.method === 'POST') {
     // ソロのクリア：はしご全体を送ってもらい、サーバーで確かめてから星の差の分だけ払う
     const m = /^([3-6])-(\d+)$/.exec(String(b.id || ''));
@@ -859,16 +1107,46 @@ async function handle(req, res, ip, url, p) {
     const stars = starsFor(path_.length - 1, st[2]);
     const before = G.stages[b.id] || 0;
     let got = 0;
-    if (stars > before) { got = (stars - before) * STAR_COINS; G.stages[b.id] = stars; G.coins += got; markState(); }
+    if (stars > before) { got = (stars - before) * STAR_COINS; G.stages[b.id] = stars; G.coins += got; if (!before) { G.firstClear = G.firstClear || {}; G.firstClear[b.id] = { got, at: nowMs() }; } markState(); }
     return reply(200, { stars, best: G.stages[b.id] || stars, coins: G.coins, got });
   }
   if (p === '/v1/wallet/spend' && req.method === 'POST') {
     if (b.kind !== 'hint') return reply(400, { error: 'kind' });
+    if (b.free === true) { if (!(G.hints > 0)) return reply(402, { error: 'noFreeHint', coins: G.coins }); G.hints--; markState(); return reply(200, { coins: G.coins, hints: G.hints }); }
     if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
     G.coins -= HINT_COST; markState();
-    return reply(200, { coins: G.coins });
+    return reply(200, { coins: G.coins, hints: G.hints || 0 });
   }
-  if (p === '/v1/rewards/ad' && req.method === 'POST') return reply(501, { error: 'adNotVerified' }); // 広告の報酬はサーバー側の確認（AdMob SSV）を作ってから
+  if (p === '/v1/rewards/ad' && req.method === 'POST') return reply(410, { error: 'useIntent' }); // 広告の報酬は /v1/ads/intent と AdMob SSV で渡す
+  // リワード広告：見る前に「何の報酬か」を登録して nonce を受け取る（SSV の custom_data に入れる）
+  if (p === '/v1/ads/intent' && req.method === 'POST') {
+    const kind = String(b.kind || ''); const now = nowMs();
+    const x = { stage: /^[3-6]-\d{1,4}$/.test(String(b.stage || '')) ? String(b.stage) : null, item: String(b.item || '') };
+    const why = adEligible(G, kind, x, now);
+    if (why) return reply(409, { error: why });
+    G.ads = G.ads || {};
+    if (Object.values(G.ads).filter((it) => it.st === 'wait' && now - it.at < AD_INTENT_MS).length >= 5) return reply(429, { error: 'tooMany' });
+    const n = crypto.randomBytes(12).toString('base64url');
+    G.ads[n] = { n, kind, at: now, st: 'wait', ...(kind === 'double' ? { stage: x.stage } : {}), ...(kind === 'trial' ? { item: x.item } : {}) }; markState();
+    return reply(200, { nonce: n, userId: gid });
+  }
+  // 広告の結果（確認中・済・断り・届いていない）。再起動のあとも、ここで確定した報酬を受け取れる
+  const ai = /^\/v1\/ads\/intent\/([A-Za-z0-9_-]{16})$/.exec(p);
+  if (ai && req.method === 'GET') {
+    const it = G.ads?.[ai[1]]; if (!it) return send(res, 404, { error: 'notFound' });
+    return send(res, 200, { ...intentView(it, nowMs()), wallet: walletView(G) });
+  }
+  if (p === '/v1/ads/intents' && req.method === 'GET') {
+    const now = nowMs();
+    return send(res, 200, { list: Object.values(G.ads || {}).filter((it) => now - it.at < 86400000).map((it) => intentView(it, now)), wallet: walletView(G) });
+  }
+  // 購入の確認・復元：StoreKit 2 の署名つき取引を送ってもらい、Apple の署名を確かめてから持ち物にする
+  if (p === '/v1/iap/verify' && req.method === 'POST') {
+    const list = (Array.isArray(b.jws) ? b.jws : [b.jws]).filter((x) => typeof x === 'string').slice(0, 40);
+    const results = list.map((j) => { const v = V.verifyAppleJws(j); return v.ok ? acceptTx(gid, G, v.tx) : { ok: false, why: v.why }; });
+    for (const r of results) aCount(r.ok ? 'iap_verified' : 'iap_reject:' + r.why);
+    return reply(200, { results, ...walletView(G) });
+  }
   // ソロのヒント：今のはしごを送ってもらい、サーバーで次の1手を計算してからコインを使う（道がなければ使わない）
   if (p === '/v1/solo/hint' && req.method === 'POST') {
     const m = /^([3-6])-(\d+)$/.exec(String(b.id || ''));
@@ -880,9 +1158,10 @@ async function handle(req, res, ip, url, p) {
     if (!ok) return reply(400, { error: 'badChain' });
     const w = nextStep(chain.at(-1), st[1], chain);
     if (!w) return reply(409, { error: 'noPath', coins: G.coins }); // 行き止まり：コインは使わない
+    if (b.free === true) { if (!(G.hints > 0)) return reply(402, { error: 'noFreeHint', coins: G.coins }); G.hints--; markState(); return reply(200, { hint: w, coins: G.coins, cost: 0, hints: G.hints }); }
     if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
     G.coins -= HINT_COST; markState();
-    return reply(200, { hint: w, coins: G.coins, cost: HINT_COST });
+    return reply(200, { hint: w, coins: G.coins, cost: HINT_COST, hints: G.hints || 0 });
   }
   // 分析のイベント（まとめて送る。1回50件まで）
   if (p === '/v1/events' && req.method === 'POST') {
@@ -976,12 +1255,17 @@ async function handle(req, res, ip, url, p) {
       return reply(200, { chain: cur.chain, pen: cur.pen, undos: cur.undos });
     }
     if (p === '/v1/daily/hint' && req.method === 'POST') {
-      if (b.pay !== 'coins') return reply(501, { error: 'adNotVerified' });
+      if (b.pay !== 'coins' && b.pay !== 'ad') return reply(400, { error: 'pay' });
       const w = nextStep(cur.chain.at(-1), tq.to, cur.chain);
-      if (!w) return reply(409, { error: 'noPath' }); // 道がないときはコインを使わない
+      if (!w) return reply(409, { error: 'noPath' }); // 道がないときはコインも広告のヒントも使わない
+      if (b.pay === 'ad') { // 広告で受け取った無料ヒント（SSV で確かめた分だけ）
+        if (!(G.hints > 0)) return reply(402, { error: 'noFreeHint', coins: G.coins });
+        G.hints--; cur.hinted = true; markState();
+        return reply(200, { hint: w, coins: G.coins, hinted: true, hints: G.hints });
+      }
       if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
       G.coins -= HINT_COST; cur.hinted = true; markState();
-      return reply(200, { hint: w, coins: G.coins, hinted: true });
+      return reply(200, { hint: w, coins: G.coins, hinted: true, hints: G.hints || 0 });
     }
     void tD;
     return send(res, 404, { error: 'notFound' });
@@ -995,7 +1279,7 @@ async function handle(req, res, ip, url, p) {
     rooms.set(room.code, room); roomsDirty = true; aCount('room_create');
     return reply(200, { token: guestToken(gid), room: view(room, host.id) });
   }
-  const m = /^\/v1\/r\/(\d{6})(?:\/(join|ready|settings|team|start|move|again|leave|kick))?$/.exec(p);
+  const m = /^\/v1\/r\/(\d{6})(?:\/(join|ready|settings|team|start|move|again|leave|kick|busy))?$/.exec(p);
   if (!m) return send(res, 404, { error: 'notFound' });
   if (codeBlocked(ip)) return send(res, 429, { error: 'tooManyCodes' }); // 部屋コードの総当たりを止める
   const room = rooms.get(m[1]);
@@ -1055,8 +1339,16 @@ async function handle(req, res, ip, url, p) {
   const isHost = room.host === mine.id;
   const me = mine;
 
+  // 広告を見ている間（全画面広告）：Ready にしない。ホストが見ている間は試合を始められない（2分で自動的に解ける）
+  if (m[2] === 'busy') {
+    me.busy = b.on === true ? Date.now() : 0;
+    if (me.busy && me.id !== room.host && room.status === 'lobby') me.ready = false;
+    bumpAndMark(room);
+    return reply(200, view(room, myId));
+  }
   if (m[2] === 'ready') {
     if (room.status !== 'lobby') return reply(409, { error: 'notLobby' });
+    if (isBusy(me) && b.ready !== false) return reply(409, { error: 'busy', room: view(room, myId) });
     me.ready = b.ready !== false; bumpAndMark(room);
     return reply(200, view(room, myId));
   }
@@ -1091,7 +1383,8 @@ async function handle(req, res, ip, url, p) {
       return reply(409, { error: 'unevenTeams', room: view(room, myId) });
     const li = levelInfo(room.settings.len, room.settings.mode, s.length)[room.settings.level];
     if (!li.ok) return reply(409, { error: 'levelUnavailable', reason: li.reason, room: view(room, myId) });
-    if (s.some((x) => !x.ready && x.id !== room.host)) return reply(409, { error: 'notReady', room: view(room, myId) });
+    if (isBusy(me)) return reply(409, { error: 'hostBusy', room: view(room, myId) });
+    if (s.some((x) => (!x.ready || isBusy(x)) && x.id !== room.host)) return reply(409, { error: 'notReady', room: view(room, myId) });
     startMatch(room); bumpAndMark(room); aCount('match_start:' + room.settings.mode); aCount('match_players:' + room.settings.mode, s.length);
     return reply(200, view(room, myId));
   }
@@ -1205,8 +1498,9 @@ const restored = loadRooms();
 if (restored) console.log(`restored ${restored} rooms`);
 { const n = purgeDeleted(); if (n) console.log(`purged ${n} records of deleted guests`); }
 setInterval(() => { sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
+setInterval(() => pruneAds(), 3600000).unref();
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; aDirty = true; persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted };
+module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted, PRODUCTS, entitlements, handleSsv, V };

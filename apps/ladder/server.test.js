@@ -558,7 +558,7 @@ test('デイリー：ヒントを使うとランキング外・報酬は通常�
   await call('/v1/daily/start', { tok: t, body: { name: 'Hinty' } });
   const [, h] = await call('/v1/daily/hint', { tok: t, body: { pay: 'coins' } });
   assert.equal(h.coins, 200); assert.ok(changedAtJs(d.from, h.hint) >= 0);
-  assert.equal((await call('/v1/daily/hint', { tok: t, body: { pay: 'ad' } }))[0], 501);
+  assert.equal((await call('/v1/daily/hint', { tok: t, body: { pay: 'ad' } }))[0], 402); // 広告で受け取った無料ヒントがないと使えない
   const pth = shortest(d.from, d.to); let r;
   for (let i = 1; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
   assert.equal(r.ranked, false); assert.equal(r.got, 50);
@@ -725,7 +725,7 @@ test('ステージの報酬：星が増えた分だけ。同じ報酬を2回も�
     const [, d2] = await call('/v1/rewards/stage', { tok: t2, body: { id, path: best } }); assert.equal(d2.got, 10); assert.equal(d2.coins, 330);
   }
   const [, sp] = await call('/v1/wallet/spend', { tok: t, body: { kind: 'hint' } }); assert.equal(sp.coins, 230);
-  assert.equal((await call('/v1/rewards/ad', { tok: t, body: {} }))[0], 501);
+  assert.equal((await call('/v1/rewards/ad', { tok: t, body: {} }))[0], 410); // 古い入口は使わない（/v1/ads/intent と SSV）
 });
 
 test('コインとデイリーはファイルに保存され、毎日の写しも残る。鍵は本人だけ読める', async () => {
