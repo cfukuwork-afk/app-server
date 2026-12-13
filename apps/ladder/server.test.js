@@ -564,6 +564,94 @@ test('デイリー：ヒントを使うとランキング外・報酬は通常�
   assert.equal(r.ranked, false); assert.equal(r.got, 50);
 });
 
+test('デイリー：始め直しても同じ挑戦に戻る。再挑戦ボタンだけが新しい挑戦。途中でやめても1回目に数える', async () => {
+  const t = await guest();
+  const [, d] = await call('/v1/daily', { tok: t });
+  assert.equal(d.current, null); assert.deepEqual(d.rewards, { clear: 50, par: 100 });
+  const pth = shortest(d.from, d.to);
+  await call('/v1/daily/start', { tok: t, body: { name: 'Quit' } });
+  await call('/v1/daily/move', { tok: t, body: { word: pth[1], moveNo: 0 } });
+  const [, again] = await call('/v1/daily/start', { tok: t, body: {} }); // アプリを開き直して「挑戦する」
+  assert.equal(again.attempts, 1); assert.equal(again.current.n, 1); assert.deepEqual(again.current.chain, pth.slice(0, 2));
+  const [, re] = await call('/v1/daily/start', { tok: t, body: { retry: true } }); // 1回目を途中でやめて再挑戦
+  assert.equal(re.attempts, 2); assert.equal(re.current.n, 2); assert.deepEqual(re.current.chain, [d.from]);
+  let r; for (let i = 1; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
+  assert.equal(r.ranked, false); assert.equal(r.rank, null); assert.equal(r.got, 100); // 報酬は1日の最初のクリア
+  const [, bd] = await call('/v1/daily/board', { tok: t });
+  assert.equal(bd.me, null);
+  const [, h] = await call('/v1/daily/history', { tok: t });
+  const today = h.days[0];
+  assert.equal(today.day, d.day); assert.equal(today.attempts, 2); assert.equal(today.ranked, null); assert.equal(today.firstDone, false);
+  assert.equal(today.reward, 100); assert.equal(today.best.moves, d.par);
+});
+
+test('デイリー：1手戻るは手数に数えない（はしごの段数で数える）。時間は止まらない。古い操作は受け付けない', async () => {
+  const t = await guest();
+  const [, d] = await call('/v1/daily', { tok: t });
+  const pth = shortest(d.from, d.to);
+  const side = S.dailyPuzzle(d.day) && (() => { for (const v of (function n(w) { const o = []; for (let i = 0; i < w.length; i++) for (const c of 'abcdefghijklmnopqrstuvwxyz') { if (c === w[i]) continue; const x = w.slice(0, i) + c + w.slice(i + 1); if (isWord(x)) o.push(x); } return o; })(d.from)) if (v !== pth[1] && v !== d.to) return v; })();
+  await call('/v1/daily/start', { tok: t, body: { name: 'Undo' } });
+  await call('/v1/daily/move', { tok: t, body: { word: side, moveNo: 0 } });
+  assert.equal((await call('/v1/daily/undo', { tok: t, body: { moveNo: 0 } }))[0], 409); // 古い手数
+  const [, u] = await call('/v1/daily/undo', { tok: t, body: { moveNo: 1 } });
+  assert.deepEqual(u.chain, [d.from]); assert.equal(u.undos, 1);
+  assert.equal((await call('/v1/daily/undo', { tok: t, body: { moveNo: 0 } }))[0], 400); // もう戻せない
+  let r; for (let i = 1; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } }))[1];
+  assert.equal(r.moves, d.par); assert.equal(r.undos, 1); assert.equal(r.ranked, true); assert.equal(r.got, 100);
+});
+
+test('デイリー：手数も記録も同じなら同じ順位。ランキングにゲストIDやトークンを出さない。自分の順位は上位に入らなくても出る', async () => {
+  const [, d] = await call('/v1/daily', { tok: await guest() });
+  const day = d.day; const D = S.state.daily[day];
+  const before = Object.values(D.players).filter((e) => e.ranked).length;
+  // 記録を直接置いて並びを試す（時間はサーバーで計るので HTTP では同じ記録を作れない）
+  const put = (id, name, moves, total, at) => { D.players[id] = { name, attempts: [{ n: 1, done: true }], cur: 0, ranked: { moves, real: total, pen: 0, total, at } }; };
+  put('zz-a', 'TieA', 1, 1000, 1); put('zz-b', 'TieB', 1, 1000, 2); put('zz-c', 'Next', 1, 1500, 3);
+  for (let i = 0; i < 55; i++) put('zz-m' + i, 'M' + i, 2, 5000 + i, 10 + i);
+  const t = await guest();
+  const tg = Object.keys(S.state.guests).find((g) => S.guestToken(g) === t);
+  put(tg, 'Me', 99, 9000, 99);
+  const [, bd] = await call('/v1/daily/board', { tok: t });
+  const ranks = Object.fromEntries(bd.top.map((e) => [e.name, e.rank]));
+  assert.equal(ranks.TieA, ranks.TieB); assert.equal(ranks.Next, ranks.TieA + 2);
+  assert.equal(bd.top.length, 50); assert.equal(bd.count, before + 59);
+  assert.equal(bd.me.name, 'Me'); assert.equal(bd.me.rank, bd.count); assert.equal(bd.me.me, true);
+  const txt = JSON.stringify(bd);
+  assert.ok(!txt.includes('zz-')); assert.ok(!txt.includes(tg)); assert.ok(!/"gid"|token|chain/.test(txt));
+  for (const k of Object.keys(D.players)) if (k.startsWith('zz-') || k === tg) delete D.players[k];
+});
+
+test('デイリー：0時をまたいだ挑戦は1時間まで続けられ前の日の記録になる。過ぎたら終わり、新しい日の問題になる。端末の時計は関係ない', async () => {
+  const t = await guest();
+  const nowReal = Date.now(); const day0 = S.dayOf(nowReal);
+  S.setClockSkew((day0 + 1) * 86400000 - 60000 - nowReal); // 0時の1分前
+  try {
+    const [, d] = await call('/v1/daily', { tok: t });
+    assert.equal(d.day, day0); assert.ok(d.resetIn <= 60000);
+    const pth = shortest(d.from, d.to);
+    await call('/v1/daily/start', { tok: t, body: { name: 'Night' } });
+    await call('/v1/daily/move', { tok: t, body: { word: pth[1], moveNo: 0, day: day0 } });
+    S.setClockSkew((day0 + 1) * 86400000 + 30 * 60000 - nowReal); // 0時30分
+    const [, n] = await call('/v1/daily', { tok: t });
+    assert.equal(n.day, day0 + 1); assert.equal(n.current.day, day0); assert.equal(n.current.from, d.from); assert.ok(n.current.carryLeft > 0);
+    assert.ok(n.current.elapsed >= 30 * 60000); // 切れていた間も時間は進む
+    let r; for (let i = 2; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1, day: day0 } }))[1];
+    assert.equal(r.done, true); assert.equal(r.day, day0); assert.equal(r.ranked, true);
+    const [, h] = await call('/v1/daily/history', { tok: t });
+    assert.equal(h.days.find((x) => x.day === day0).reward, r.got);
+    // 2回目：0時をまたいで1時間を過ぎたら、その挑戦は終わり
+    const t2 = await guest();
+    S.setClockSkew((day0 + 1) * 86400000 - 1000 - nowReal);
+    await call('/v1/daily/start', { tok: t2, body: { name: 'Late' } });
+    S.setClockSkew((day0 + 1) * 86400000 + 61 * 60000 - nowReal);
+    const [s2, e2] = await call('/v1/daily/move', { tok: t2, body: { word: pth[1], moveNo: 0, day: day0 } });
+    assert.equal(s2, 409); assert.equal(e2.error, 'dayOver'); assert.equal(e2.status.day, day0 + 1); assert.equal(e2.status.current, null);
+    // 新しい日の1回目はランキングに載る
+    const [, nd] = await call('/v1/daily/start', { tok: t2, body: {} });
+    assert.equal(nd.day, day0 + 1); assert.equal(nd.current.n, 1); assert.equal(nd.current.day, day0 + 1);
+  } finally { S.setClockSkew(0); }
+});
+
 test('ステージの報酬：星が増えた分だけ。同じ報酬を2回もらえない。でたらめなはしごは受け付けない', async () => {
   const t = await guest();
   const st = DATA.puzzles['4'][2]; const id = '4-3';

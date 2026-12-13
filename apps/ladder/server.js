@@ -610,11 +610,32 @@ function nextStep(cur, to, used) {
   }
   return null;
 }
+// 順位：手数が少ない順 → 記録（実際の時間＋罰）が短い順。手数も記録も同じなら同じ順位（1,1,3…）。
+// 同じ順位のあいだの並びは、先にクリアした人が上
 function dailyRank(day) {
   const d = dailyOf(day);
-  return Object.entries(d.players).filter(([, e]) => e.ranked).map(([gid, e]) => ({ gid, name: e.name, ...e.ranked }))
+  const list = Object.entries(d.players).filter(([, e]) => e.ranked).map(([gid, e]) => ({ gid, name: e.name, ...e.ranked }))
     .sort((a, b) => a.moves - b.moves || a.total - b.total || a.at - b.at);
+  list.forEach((e, i) => { const p = list[i - 1]; e.rank = p && p.moves === e.moves && p.total === e.total ? p.rank : i + 1; });
+  return list;
 }
+// テストだけで時計を進める（本番では使わない。デイリーの日付の切り替えを試すため）
+let clockSkew = 0;
+const nowMs = () => Date.now() + clockSkew;
+// 日付をまたいだ挑戦：前の日に始めた挑戦は、UTC 0時から1時間までは続けられる（その日の記録・報酬になる）。
+// それを過ぎたら未完了で終わる。時間はサーバーで進み続けるので、またいでも有利にはならない
+const DAILY_CARRY_MS = Number(process.env.LADDER_DAILY_CARRY_MS || 3600000);
+function dailyActive(gid, now) {
+  const day = dayOf(now);
+  for (const d of [day, day - 1]) {
+    if (d < day && now - day * 86400000 > DAILY_CARRY_MS) break;
+    const e = state.daily[d]?.players[gid];
+    const cur = e && e.cur != null ? e.attempts[e.cur] : null;
+    if (cur && !cur.done) return { day: d, e, cur };
+  }
+  return null;
+}
+const rec = (o) => ({ moves: o.moves, real: o.real, pen: o.pen, total: o.total });
 const starsFor = (steps, par) => (steps <= par ? 3 : steps <= par + 2 ? 2 : 1);
 function grant(g, key, coins) {
   if (g.ledger[key]) return 0; // 同じ報酬は2回もらえない
@@ -830,54 +851,94 @@ async function handle(req, res, ip, url, p) {
 
   // ── デイリー ──
   if (p.startsWith('/v1/daily')) {
-    const now = Date.now(); const day = dayOf(now); const q = dailyPuzzle(day); const D = dailyOf(day);
+    const now = nowMs(); const day = dayOf(now); const q = dailyPuzzle(day); const D = dailyOf(day);
     const me = D.players[gid];
-    const cur = me && me.cur != null ? me.attempts[me.cur] : null;
-    const status = () => ({
-      day, from: q.from, to: q.to, par: q.par, resetIn: (day + 1) * 86400000 - now, dict: DICT_VERSION,
-      attempts: me ? me.attempts.length : 0, ranked: me ? me.ranked || null : null, rewarded: !!G.ledger['daily:' + day], coins: G.coins,
-      current: cur && !cur.done ? { n: cur.n, chain: cur.chain, pen: cur.pen, hinted: cur.hinted, elapsed: now - cur.start } : null,
-    });
+    const act = dailyActive(gid, now); // 続きの挑戦（今日の分、または0時をまたいだ昨日の分）
+    const curView = (a) => a && { day: a.day, n: a.cur.n, chain: a.cur.chain, pen: a.cur.pen, hinted: a.cur.hinted, undos: a.cur.undos || 0,
+      elapsed: now - a.cur.start, ...(a.day !== day ? { from: dailyPuzzle(a.day).from, to: dailyPuzzle(a.day).to, par: dailyPuzzle(a.day).par, carryLeft: Math.max(0, DAILY_CARRY_MS - (now - day * 86400000)) } : {}) };
+    const status = () => {
+      const m = D.players[gid];
+      return {
+        day, from: q.from, to: q.to, par: q.par, len: q.from.length, resetIn: (day + 1) * 86400000 - now, dict: DICT_VERSION,
+        attempts: m ? m.attempts.length : 0, cleared: !!(m && m.best), best: m?.best ? rec(m.best) : null,
+        ranked: m && m.ranked ? rec(m.ranked) : null, rewarded: !!G.ledger['daily:' + day], reward: m?.reward || 0, coins: G.coins,
+        current: curView(dailyActive(gid, now)), rewards: { clear: 50, par: 100 }, carryMs: DAILY_CARRY_MS,
+      };
+    };
     if (p === '/v1/daily' && req.method === 'GET') return send(res, 200, status());
     if (p === '/v1/daily/board' && req.method === 'GET') {
-      const list = dailyRank(day);
-      const mine = list.findIndex((e) => e.gid === gid);
-      return send(res, 200, { day, top: list.slice(0, 50).map((e, i) => ({ rank: i + 1, name: e.name, moves: e.moves, real: e.real, pen: e.pen, total: e.total, me: e.gid === gid })), me: mine >= 0 ? { rank: mine + 1, ...list[mine], gid: undefined } : null, count: list.length });
+      const want = Number(url.searchParams.get('day')); const bd = Number.isInteger(want) && want <= day && want >= day - 30 ? want : day;
+      const list = dailyRank(bd);
+      const mine = list.find((e) => e.gid === gid);
+      const row = (e) => ({ rank: e.rank, name: e.name, moves: e.moves, real: e.real, pen: e.pen, total: e.total, me: e.gid === gid });
+      return send(res, 200, { day: bd, top: list.slice(0, 50).map(row), me: mine ? row(mine) : null, count: list.length });
+    }
+    if (p === '/v1/daily/history' && req.method === 'GET') {
+      const out = [];
+      for (let d = day; d >= day - 30; d--) {
+        const e = state.daily[d]?.players[gid]; if (!e) continue;
+        const pz = dailyPuzzle(d); const list = dailyRank(d); const r = list.find((x) => x.gid === gid);
+        out.push({ day: d, date: new Date(d * 86400000).toISOString().slice(0, 10), from: pz.from, to: pz.to, par: pz.par, attempts: e.attempts.length,
+          best: e.best ? rec(e.best) : null, ranked: r ? { rank: r.rank, count: list.length, moves: r.moves, total: r.total, real: r.real, pen: r.pen } : null,
+          firstHinted: !!e.attempts[0]?.hinted, firstDone: !!e.attempts[0]?.done && !e.attempts[0]?.abandoned, reward: e.reward || 0 });
+      }
+      return send(res, 200, { days: out });
     }
     if (p === '/v1/daily/start' && req.method === 'POST') {
       if (!dictOk(req)) return reply(426, DICT_ERR);
+      // 途中の挑戦があれば、それを続ける（再挑戦ボタンのときだけ新しく始める）
+      if (act && !b.retry) return reply(200, status());
+      if (act && b.retry) { act.cur.done = true; act.cur.abandoned = true; act.cur.endAt = now; }
       const e = D.players[gid] || (D.players[gid] = { name: cleanName(b.name), attempts: [], ranked: null, cur: null });
       e.name = cleanName(b.name || e.name);
-      e.attempts.push({ n: e.attempts.length + 1, start: now, chain: [q.from], pen: 0, hinted: false, done: false });
+      if (e.cur != null && !e.attempts[e.cur].done) { const c = e.attempts[e.cur]; c.done = true; c.abandoned = true; c.endAt = now; }
+      e.attempts.push({ n: e.attempts.length + 1, start: now, chain: [q.from], pen: 0, hinted: false, undos: 0, done: false });
       e.cur = e.attempts.length - 1; markState();
-      return reply(200, status_(D, gid, day, q, now, G));
+      return reply(200, status());
     }
-    if (!cur || cur.done) return reply(409, { error: 'noAttempt' });
+    // ここからは続きの挑戦への操作。送られた day と違う（日付が変わって終わった）ときは知らせる
+    if (!act || (b.day != null && Number(b.day) !== act.day)) {
+      const ended = b.day != null && Number(b.day) !== day;
+      return reply(409, { error: ended ? 'dayOver' : 'noAttempt', status: status() });
+    }
+    const cur = act.cur; const tq = dailyPuzzle(act.day); const tD = dailyOf(act.day); const te = act.e;
     if (p === '/v1/daily/move' && req.method === 'POST') {
-      if (Number(b.moveNo) !== cur.chain.length - 1) return reply(409, { error: 'stale', chain: cur.chain });
+      if (Number(b.moveNo) !== cur.chain.length - 1) return reply(409, { error: 'stale', current: curView(act) });
       const word = String(b.word || '').toLowerCase().replace(/[^a-z]/g, '');
       const last = cur.chain.at(-1);
       if (changedAt(last, word) < 0) return reply(400, { error: 'oneLetter' });
       const why = cur.chain.includes(word) ? 'used' : !isWord(word) ? 'notWord' : null;
       if (why) { cur.pen += PENALTY_MS; markState(); return reply(400, { error: why, penalty: PENALTY_MS, pen: cur.pen }); }
       cur.chain.push(word); markState();
-      if (word !== q.to) return reply(200, { chain: cur.chain, pen: cur.pen });
-      // ゴール：時間はサーバーで計る。記録 = 実際の時間 + 罰
-      cur.done = true; cur.real = now - cur.start; cur.total = cur.real + cur.pen; cur.moves = cur.chain.length - 1;
-      const e = D.players[gid];
-      if (cur.n === 1 && !cur.hinted && !e.ranked) e.ranked = { moves: cur.moves, real: cur.real, pen: cur.pen, total: cur.total, at: now };
-      const got = grant(G, 'daily:' + day, !cur.hinted && cur.moves === q.par ? 100 : 50);
-      const list = dailyRank(day); const rank = list.findIndex((x) => x.gid === gid);
-      return reply(200, { done: true, moves: cur.moves, par: q.par, real: cur.real, pen: cur.pen, total: cur.total, ranked: !!(e.ranked && cur.n === 1 && !cur.hinted), rank: rank >= 0 ? rank + 1 : null, got, coins: G.coins });
+      if (word !== tq.to) return reply(200, { chain: cur.chain, pen: cur.pen });
+      // ゴール：時間はサーバーで計る。記録 = 実際の時間 + 罰。手数 = ゴールまでのはしごの段数（戻した手は数えない）
+      cur.done = true; cur.endAt = now; cur.real = now - cur.start; cur.total = cur.real + cur.pen; cur.moves = cur.chain.length - 1;
+      const clear = { moves: cur.moves, real: cur.real, pen: cur.pen, total: cur.total, at: now, n: cur.n, hinted: cur.hinted, undos: cur.undos || 0 };
+      if (!te.best || clear.moves < te.best.moves || (clear.moves === te.best.moves && clear.total < te.best.total)) te.best = clear;
+      const rankedNow = cur.n === 1 && !cur.hinted && !te.ranked;
+      if (rankedNow) te.ranked = { moves: cur.moves, real: cur.real, pen: cur.pen, total: cur.total, at: now };
+      const got = grant(G, 'daily:' + act.day, !cur.hinted && cur.moves === tq.par ? 100 : 50);
+      if (got) te.reward = got;
+      const list = dailyRank(act.day); const r = list.find((x) => x.gid === gid);
+      return reply(200, { done: true, day: act.day, moves: cur.moves, par: tq.par, real: cur.real, pen: cur.pen, total: cur.total, undos: cur.undos || 0, hinted: cur.hinted, n: cur.n,
+        ranked: rankedNow, rank: rankedNow && r ? r.rank : null, count: list.length, got, coins: G.coins, chain: cur.chain });
+    }
+    if (p === '/v1/daily/undo' && req.method === 'POST') {
+      // 1手戻る：手数には数えない。時間は止まらない（戻して考え直した時間は記録に入る）
+      if (Number(b.moveNo) !== cur.chain.length - 1) return reply(409, { error: 'stale', current: curView(act) });
+      if (cur.chain.length < 2) return reply(400, { error: 'nothingToUndo' });
+      cur.chain.pop(); cur.undos = (cur.undos || 0) + 1; markState();
+      return reply(200, { chain: cur.chain, pen: cur.pen, undos: cur.undos });
     }
     if (p === '/v1/daily/hint' && req.method === 'POST') {
       if (b.pay !== 'coins') return reply(501, { error: 'adNotVerified' });
-      const w = nextStep(cur.chain.at(-1), q.to, cur.chain);
+      const w = nextStep(cur.chain.at(-1), tq.to, cur.chain);
       if (!w) return reply(409, { error: 'noPath' }); // 道がないときはコインを使わない
       if (G.coins < HINT_COST) return reply(402, { error: 'notEnough', coins: G.coins });
       G.coins -= HINT_COST; cur.hinted = true; markState();
       return reply(200, { hint: w, coins: G.coins, hinted: true });
     }
+    void tD;
     return send(res, 404, { error: 'notFound' });
   }
 
@@ -1070,12 +1131,6 @@ async function handle(req, res, ip, url, p) {
   }
   return send(res, 405, { error: 'method' });
 }
-// デイリーを始めた直後の状態（status() と同じ形）
-function status_(D, gid, day, q, now, G) {
-  const me = D.players[gid]; const cur = me.attempts[me.cur];
-  return { day, from: q.from, to: q.to, par: q.par, resetIn: (day + 1) * 86400000 - now, dict: DICT_VERSION, attempts: me.attempts.length, ranked: me.ranked || null, rewarded: !!G.ledger['daily:' + day], coins: G.coins, current: { n: cur.n, chain: cur.chain, pen: cur.pen, hinted: cur.hinted, elapsed: 0 } };
-}
-
 const server = http.createServer(async (req, res) => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const url = new URL(req.url, 'http://x');
@@ -1108,4 +1163,4 @@ for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = tr
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken };
+module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken };
