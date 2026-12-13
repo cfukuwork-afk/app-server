@@ -694,6 +694,16 @@ test('データの削除：ゲスト・コイン・デイリーの記録・分�
   assert.equal((await call('/v1/wallet', { tok: t }))[0], 401);
   const [, bd] = await call('/v1/daily/board', { tok: t2 });
   assert.ok(!bd.top.some((x) => x.name === 'Gone'));
+  // バックアップから戻したつもりで消す前のデータを入れ直しても、墓標で消し直す。トークンも使えない
+  S.state.guests[gid] = { created: 1, coins: 999, ledger: {}, stages: {} };
+  S.state.daily[d.day].players[gid] = { name: 'Gone', best: 1 };
+  S.analytics().days[S.dayOf(Date.now())].act[gid] = 1;
+  assert.equal((await call('/v1/wallet', { tok: t }))[0], 401);
+  assert.ok(S.purgeDeleted() >= 3);
+  assert.equal(S.state.guests[gid], undefined); assert.equal(S.state.daily[d.day].players[gid], undefined);
+  assert.ok(!S.analytics().days[S.dayOf(Date.now())].act[gid]);
+  const fs = require('node:fs'); const raw = fs.readFileSync(require('node:path').join(process.env.DATA_DIR, 'deleted.json'), 'utf8');
+  assert.ok(!raw.includes(gid)); // 墓標にゲストIDそのものは残さない
 });
 
 test('ステージの報酬：星が増えた分だけ。同じ報酬を2回もらえない。でたらめなはしごは受け付けない', async () => {

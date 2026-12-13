@@ -527,6 +527,7 @@ function authGuest(req) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   const g = state.guests[m[1]];
   if (!g || g.revoked || (g.tv || 1) !== Number(m[2])) return null; // 失効したトークン
+  if (tomb.size && tomb.has(tombOf(m[1]))) return null; // 削除したゲスト（バックアップから戻っても使えない）
   return { id: m[1], g };
 }
 /** トークンを失効させる（stop：このゲストを使えなくする。false なら新しい版のトークンを返す） */
@@ -537,6 +538,24 @@ function revokeGuest(id, stop = false) {
   if (stop) g.revoked = true;
   markState();
   return stop ? null : guestToken(id);
+}
+// 削除したゲストの「墓標」：ゲストIDそのものではなく鍵つきハッシュだけを残す（個人を表す値は残さない）
+// バックアップから state.json などを戻しても、起動時と戻したあとにこの一覧で消し直すので、削除したデータは戻らない
+// 戻すときは deleted.json だけは今のものを使う（restore.js がそうする）
+const DELETED_FILE = path.join(DATA_DIR, 'deleted.json');
+const tomb = new Set(readJsonFile(DELETED_FILE, { h: [] }).h);
+const tombOf = (gid) => crypto.createHmac('sha256', KEY).update('deleted:' + gid).digest('base64url').slice(0, 22);
+function bury(gid) { tomb.add(tombOf(gid)); writeAtomic(DELETED_FILE, JSON.stringify({ h: [...tomb] })); }
+/** 墓標にあるゲストのデータを消す（ゲスト・デイリーの記録・分析の利用記録・部屋の名前）。消した数を返す */
+function purgeDeleted() {
+  let n = 0;
+  const dead = (gid) => typeof gid === 'string' && gid !== 'deleted' && tomb.has(tombOf(gid));
+  for (const gid of Object.keys(state.guests)) if (dead(gid)) { delete state.guests[gid]; n++; }
+  for (const d of Object.values(state.daily || {})) for (const gid of Object.keys(d.players || {})) if (dead(gid)) { delete d.players[gid]; n++; }
+  for (const d of Object.values(A.days || {})) for (const gid of Object.keys(d.act || {})) if (dead(gid)) { delete d.act[gid]; n++; aDirty = true; }
+  for (const room of rooms.values()) for (const x of room.players) if (dead(x.gid)) { x.name = '—'; x.gid = 'deleted'; x.left = true; n++; roomsDirty = true; }
+  if (n) markState();
+  return n;
 }
 function newGuest() {
   const id = 'g' + crypto.randomBytes(8).toString('hex');
@@ -822,7 +841,7 @@ async function handle(req, res, ip, url, p) {
     }
     for (const d of Object.values(state.daily)) if (d.players[gid]) delete d.players[gid];
     for (const d of Object.values(A.days)) if (d.act && d.act[gid]) { delete d.act[gid]; aDirty = true; }
-    delete state.guests[gid]; markState();
+    delete state.guests[gid]; markState(); bury(gid);
     return send(res, 200, { deleted: true });
   }
 
@@ -1184,9 +1203,10 @@ function sweep(now = Date.now()) {
 function persist() { try { saveState(); saveRooms(); saveAnalytics(); } catch (e) { console.error('save', e); } }
 const restored = loadRooms();
 if (restored) console.log(`restored ${restored} rooms`);
+{ const n = purgeDeleted(); if (n) console.log(`purged ${n} records of deleted guests`); }
 setInterval(() => { sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; aDirty = true; persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A };
+module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted };
