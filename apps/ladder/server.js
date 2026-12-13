@@ -1037,6 +1037,15 @@ async function handle(req, res, ip, url, p) {
     const [code, body] = await handleSsv(raw);
     return send(res, code, body);
   }
+  // 単語の意味データ（アプリに入れたものと同じ。技術的な保護なしで誰でも取れるようにする：CC BY-SA・CC BY の条件）
+  const md = /^\/v1\/data\/meaning\/?([a-z]\.json|README\.txt|[a-z]+\.txt)?$/.exec(p);
+  if (md && req.method === 'GET') {
+    const f = path.join(__dirname, 'meaning', md[1] || 'README.txt');
+    if (!fs.existsSync(f)) return send(res, 404, { error: 'notFound' });
+    const body = fs.readFileSync(f);
+    res.writeHead(200, { ...CORS, 'content-type': f.endsWith('.json') ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400', 'content-length': body.length });
+    return res.end(body);
+  }
   // 広告の設定（アプリの起動時・前面に戻ったときに取る）
   if (p === '/v1/ads/config' && req.method === 'GET') return send(res, 200, adsConfig);
   // App Store Server Notifications V2（返金・取り消し）。Apple の署名を確かめる

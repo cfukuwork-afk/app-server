@@ -261,3 +261,11 @@ test('広告の集計：表示・取得の成功率・離脱・推定収益と A
   assert.ok(st.retention && 'd1' in st.retention && 'd7' in st.retention && 'd30' in st.retention);
   assert.ok(ads.rewardsGranted.coins >= 1);
 });
+
+test('単語の意味データ：アプリに入れたものと同じデータを保護なしで配る（README と各ライセンス全文つき）', async () => {
+  const [c, readme] = await call('/v1/data/meaning/');
+  assert.equal(c, 200); assert.match(readme, /CC BY-SA 3\.0/); assert.match(readme, /Changes made/);
+  const [c2, a] = await call('/v1/data/meaning/a.json'); assert.equal(c2, 200); assert.ok(a.and !== undefined || Object.keys(a).length > 1000);
+  assert.equal((await call('/v1/data/meaning/wikt.txt'))[0], 200);
+  assert.notEqual((await call('/v1/data/meaning/../server.js'))[0], 200);
+});
