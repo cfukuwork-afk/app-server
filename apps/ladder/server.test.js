@@ -662,6 +662,40 @@ test('デイリー：0時をまたいだ挑戦は1時間まで続けられ前の
   } finally { S.setClockSkew(0); }
 });
 
+test('デイリー：前の日のランキングは UTC 1時に確定する（それまでは集計中）', async () => {
+  const t = await guest();
+  const nowReal = Date.now(); const day0 = S.dayOf(nowReal);
+  try {
+    S.setClockSkew((day0 + 1) * 86400000 + 30 * 60000 - nowReal); // 次の日の 0時30分
+    let [, b] = await call(`/v1/daily/board?day=${day0}`, { tok: t }); assert.equal(b.final, false);
+    [, b] = await call('/v1/daily/board', { tok: t }); assert.equal(b.final, false); // 今日の分は集計中
+    S.setClockSkew((day0 + 1) * 86400000 + 61 * 60000 - nowReal); // 1時を過ぎた
+    [, b] = await call(`/v1/daily/board?day=${day0}`, { tok: t }); assert.equal(b.final, true);
+  } finally { S.setClockSkew(0); }
+});
+
+test('データの削除：ゲスト・コイン・デイリーの記録・分析の利用記録を消し、部屋から抜ける。トークンは使えなくなる', async () => {
+  const t = await guest(); const t2 = await guest();
+  const gid = Object.keys(S.state.guests).find((g) => S.guestToken(g) === t);
+  const [, d] = await call('/v1/daily', { tok: t });
+  const pth = shortest(d.from, d.to);
+  await call('/v1/daily/start', { tok: t, body: { name: 'Gone' } });
+  for (let i = 1; i < pth.length; i++) await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1 } });
+  const [, r] = await call('/v1/rooms', { tok: t2, body: { name: 'Host' } });
+  await call(`/v1/r/${r.room.code}/join`, { tok: t, body: { name: 'Gone' } });
+  assert.ok(S.analytics().days[S.dayOf(Date.now())].act[gid]);
+  const [code, out] = await call('/v1/guest/delete', { tok: t, body: {} });
+  assert.equal(code, 200); assert.equal(out.deleted, true);
+  assert.equal(S.state.guests[gid], undefined);
+  assert.equal(S.state.daily[d.day].players[gid], undefined);
+  assert.ok(!S.analytics().days[S.dayOf(Date.now())].act[gid]);
+  const room = S.rooms.get(r.room.code);
+  assert.ok(room.players.every((x) => x.gid !== gid));
+  assert.equal((await call('/v1/wallet', { tok: t }))[0], 401);
+  const [, bd] = await call('/v1/daily/board', { tok: t2 });
+  assert.ok(!bd.top.some((x) => x.name === 'Gone'));
+});
+
 test('ステージの報酬：星が増えた分だけ。同じ報酬を2回もらえない。でたらめなはしごは受け付けない', async () => {
   const t = await guest();
   const st = DATA.puzzles['4'][2]; const id = '4-3';

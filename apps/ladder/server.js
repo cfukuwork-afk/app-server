@@ -805,6 +805,27 @@ async function handle(req, res, ip, url, p) {
   if (rid) { const hit = ridGet(gid, rid); if (hit) return send(res, hit.code, { ...hit.body, replay: true }); }
   const reply = (code, body) => { if (rid) ridPut(gid, rid, code, body); return send(res, code, body); };
 
+  // ── データの削除（アプリの設定から）──
+  // ゲスト・コイン・星・デイリーの記録（ランキングからも消える）・分析の利用記録を消し、参加中の部屋から抜ける。
+  // このトークンはもう使えない。毎日のバックアップ（14日で消える）には、それまで残る
+  if (p === '/v1/guest/delete' && req.method === 'POST') {
+    for (const room of rooms.values()) {
+      room.watchers = (room.watchers || []).filter((w) => w.gid !== gid);
+      const me = room.players.find((x) => x.gid === gid && !x.left);
+      if (me) {
+        me.left = true; ensureHost(room);
+        if (room.status === 'playing' || room.status === 'between') removeFromMatch(room, me, 'left');
+        if (!seats(room).length) room.status = 'closed';
+      }
+      for (const x of room.players) if (x.gid === gid) { x.name = '—'; x.gid = 'deleted'; }
+      bumpAndMark(room);
+    }
+    for (const d of Object.values(state.daily)) if (d.players[gid]) delete d.players[gid];
+    for (const d of Object.values(A.days)) if (d.act && d.act[gid]) { delete d.act[gid]; aDirty = true; }
+    delete state.guests[gid]; markState();
+    return send(res, 200, { deleted: true });
+  }
+
   // ── コイン ──
   if (p === '/v1/wallet' && req.method === 'GET') return send(res, 200, { coins: G.coins, stages: G.stages });
   if (p === '/v1/rewards/stage' && req.method === 'POST') {
@@ -873,7 +894,8 @@ async function handle(req, res, ip, url, p) {
       const list = dailyRank(bd);
       const mine = list.find((e) => e.gid === gid);
       const row = (e) => ({ rank: e.rank, name: e.name, moves: e.moves, real: e.real, pen: e.pen, total: e.total, me: e.gid === gid });
-      return send(res, 200, { day: bd, top: list.slice(0, 50).map(row), me: mine ? row(mine) : null, count: list.length });
+      // 確定：その日の挑戦が終わる時刻（翌日の UTC 0時 + 0時をまたいだ挑戦の猶予1時間）を過ぎたら。それまでは集計中
+      return send(res, 200, { day: bd, top: list.slice(0, 50).map(row), me: mine ? row(mine) : null, count: list.length, final: now >= (bd + 1) * 86400000 + DAILY_CARRY_MS });
     }
     if (p === '/v1/daily/history' && req.method === 'GET') {
       const out = [];
@@ -882,7 +904,7 @@ async function handle(req, res, ip, url, p) {
         const pz = dailyPuzzle(d); const list = dailyRank(d); const r = list.find((x) => x.gid === gid);
         out.push({ day: d, date: new Date(d * 86400000).toISOString().slice(0, 10), from: pz.from, to: pz.to, par: pz.par, attempts: e.attempts.length,
           best: e.best ? rec(e.best) : null, ranked: r ? { rank: r.rank, count: list.length, moves: r.moves, total: r.total, real: r.real, pen: r.pen } : null,
-          firstHinted: !!e.attempts[0]?.hinted, firstDone: !!e.attempts[0]?.done && !e.attempts[0]?.abandoned, reward: e.reward || 0 });
+          firstHinted: !!e.attempts[0]?.hinted, firstDone: !!e.attempts[0]?.done && !e.attempts[0]?.abandoned, reward: e.reward || 0, final: now >= (d + 1) * 86400000 + DAILY_CARRY_MS });
       }
       return send(res, 200, { days: out });
     }
@@ -1167,4 +1189,4 @@ for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = tr
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken };
+module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A };
