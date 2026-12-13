@@ -606,7 +606,7 @@ test('デイリー：手数も記録も同じなら同じ順位。ランキン�
   const before = Object.values(D.players).filter((e) => e.ranked).length;
   // 記録を直接置いて並びを試す（時間はサーバーで計るので HTTP では同じ記録を作れない）
   const put = (id, name, moves, total, at) => { D.players[id] = { name, attempts: [{ n: 1, done: true }], cur: 0, ranked: { moves, real: total, pen: 0, total, at } }; };
-  put('zz-a', 'TieA', 1, 1000, 1); put('zz-b', 'TieB', 1, 1000, 2); put('zz-c', 'Next', 1, 1500, 3);
+  put('zz-a', 'TieA', 1, 1000, 1); put('zz-b', 'TieB', 1, 1099, 2); put('zz-c', 'Next', 1, 1100, 3); // 0.1秒単位で同じなら同じ順位
   for (let i = 0; i < 55; i++) put('zz-m' + i, 'M' + i, 2, 5000 + i, 10 + i);
   const t = await guest();
   const tg = Object.keys(S.state.guests).find((g) => S.guestToken(g) === t);
@@ -635,8 +635,18 @@ test('デイリー：0時をまたいだ挑戦は1時間まで続けられ前の
     const [, n] = await call('/v1/daily', { tok: t });
     assert.equal(n.day, day0 + 1); assert.equal(n.current.day, day0); assert.equal(n.current.from, d.from); assert.ok(n.current.carryLeft > 0);
     assert.ok(n.current.elapsed >= 30 * 60000); // 切れていた間も時間は進む
+    const [, resumed] = await call('/v1/daily/start', { tok: t, body: { carry: true } }); // 「続きから」は前の日の挑戦のまま
+    assert.equal(resumed.current.day, day0); assert.equal(resumed.current.chain.length, 2);
     let r; for (let i = 2; i < pth.length; i++) r = (await call('/v1/daily/move', { tok: t, body: { word: pth[i], moveNo: i - 1, day: day0 } }))[1];
     assert.equal(r.done, true); assert.equal(r.day, day0); assert.equal(r.ranked, true);
+    // 0時をまたいだ挑戦の途中で今日の問題を始めると、前の日の挑戦は終わる
+    const t3 = await guest();
+    S.setClockSkew((day0 + 1) * 86400000 - 5000 - nowReal);
+    await call('/v1/daily/start', { tok: t3, body: { name: 'Switch' } });
+    S.setClockSkew((day0 + 1) * 86400000 + 10 * 60000 - nowReal);
+    const [, sw] = await call('/v1/daily/start', { tok: t3, body: {} });
+    assert.equal(sw.current.day, day0 + 1); assert.equal(sw.current.n, 1);
+    assert.equal((await call('/v1/daily/move', { tok: t3, body: { word: pth[1], moveNo: 0, day: day0 } }))[1].error, 'dayOver');
     const [, h] = await call('/v1/daily/history', { tok: t });
     assert.equal(h.days.find((x) => x.day === day0).reward, r.got);
     // 2回目：0時をまたいで1時間を過ぎたら、その挑戦は終わり

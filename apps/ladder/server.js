@@ -610,13 +610,15 @@ function nextStep(cur, to, used) {
   }
   return null;
 }
-// 順位：手数が少ない順 → 記録（実際の時間＋罰）が短い順。手数も記録も同じなら同じ順位（1,1,3…）。
+// 順位：手数が少ない順 → 記録（実際の時間＋罰）が短い順。記録は画面と同じ0.1秒単位（切り捨て）で比べる。
+// 手数も記録も同じなら同じ順位（1,1,3…）。
 // 同じ順位のあいだの並びは、先にクリアした人が上
+const tenth = (ms) => Math.floor(ms / 100);
 function dailyRank(day) {
   const d = dailyOf(day);
   const list = Object.entries(d.players).filter(([, e]) => e.ranked).map(([gid, e]) => ({ gid, name: e.name, ...e.ranked }))
-    .sort((a, b) => a.moves - b.moves || a.total - b.total || a.at - b.at);
-  list.forEach((e, i) => { const p = list[i - 1]; e.rank = p && p.moves === e.moves && p.total === e.total ? p.rank : i + 1; });
+    .sort((a, b) => a.moves - b.moves || tenth(a.total) - tenth(b.total) || a.at - b.at);
+  list.forEach((e, i) => { const p = list[i - 1]; e.rank = p && p.moves === e.moves && tenth(p.total) === tenth(e.total) ? p.rank : i + 1; });
   return list;
 }
 // テストだけで時計を進める（本番では使わない。デイリーの日付の切り替えを試すため）
@@ -886,9 +888,11 @@ async function handle(req, res, ip, url, p) {
     }
     if (p === '/v1/daily/start' && req.method === 'POST') {
       if (!dictOk(req)) return reply(426, DICT_ERR);
-      // 途中の挑戦があれば、それを続ける（再挑戦ボタンのときだけ新しく始める）
-      if (act && !b.retry) return reply(200, status());
-      if (act && b.retry) { act.cur.done = true; act.cur.abandoned = true; act.cur.endAt = now; }
+      // 途中の挑戦があれば、それを続ける（再挑戦ボタンのときだけ新しく始める）。
+      // 0時をまたいだ前の日の挑戦は carry:true のときだけ続ける。今日の問題を始めたら、前の日の挑戦は終わり
+      if (act && act.day !== day && !b.carry) { act.cur.done = true; act.cur.abandoned = true; act.cur.endAt = now; }
+      else if (act && !b.retry) return reply(200, status());
+      else if (act && b.retry) { act.cur.done = true; act.cur.abandoned = true; act.cur.endAt = now; }
       const e = D.players[gid] || (D.players[gid] = { name: cleanName(b.name), attempts: [], ranked: null, cur: null });
       e.name = cleanName(b.name || e.name);
       if (e.cur != null && !e.attempts[e.cur].done) { const c = e.attempts[e.cur]; c.done = true; c.abandoned = true; c.endAt = now; }
