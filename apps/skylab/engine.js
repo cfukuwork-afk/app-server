@@ -34,6 +34,7 @@ __export(sky_exports, {
   nightSky: () => nightSky,
   obsKind: () => obsKind,
   pClear: () => pClear,
+  pClearIfsLayered: () => pClearIfsLayered,
   pClearLayered: () => pClearLayered,
   rainbow: () => rainbow,
   skyCloud: () => skyCloud,
@@ -44,7 +45,7 @@ __export(sky_exports, {
 });
 module.exports = __toCommonJS(sky_exports);
 
-// ../../../../tmp/claude-0/-home-claude/9431725a-f258-5442-8853-0141def1cff4/scratchpad/build/node_modules/astronomy-engine/esm/astronomy.js
+// node_modules/astronomy-engine/esm/astronomy.js
 var C_AUDAY = 173.1446326846693;
 var KM_PER_AU = 14959787069098932e-8;
 var DEG2RAD = 0.017453292519943295;
@@ -3038,7 +3039,7 @@ var NodeEventKind;
 })(NodeEventKind || (NodeEventKind = {}));
 
 // src/sky.ts
-var ENGINE_VERSION = "sky-1.6.0";
+var ENGINE_VERSION = "sky-1.7.0";
 var nearestLead = (leads, leadH) => {
   const day = Math.max(1, Math.round(leadH / 24));
   return leads.map(Number).sort((a, b) => a - b).reduce((a, b) => Math.abs(b - day) < Math.abs(a - day) ? b : a);
@@ -3084,6 +3085,27 @@ function pClearLayered(leadH, cal, h, lat, lon) {
   const p = tab[hb * 10 + Math.min(9, Math.floor(lm / 10))];
   return p != null && isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
 }
+function pClearIfsLayered(leadH, cal, h, lat, lon) {
+  const L = cal?.ifs_layered;
+  if (!L || !(leadH >= L.min_lead_h && leadH < L.max_lead_h)) return null;
+  const g = regionName(cal, lat, lon);
+  const byLead = g ? L.regions[g] : void 0;
+  const z = h.ifs, by = h.cloud_cover?.by;
+  if (!byLead || !z || z.low == null || z.mid == null || z.high == null || !by) return null;
+  const T = byLead[String(nearestLead(Object.keys(byLead), leadH))];
+  if (!T) return null;
+  const bin = (x) => Math.min(9, Math.max(0, Math.floor(Math.max(0, Math.min(100, x)) / 10)));
+  const ps = Object.entries(T.models).map(([m2, tab]) => by[m2] == null ? null : tab[bin(by[m2])]).filter((x) => x != null && isFinite(x));
+  if (ps.length < 2) return null;
+  const lm = 100 - (100 - Math.max(0, Math.min(100, z.low))) * (100 - Math.max(0, Math.min(100, z.mid))) / 100;
+  let hb = 0;
+  while (hb < T.ifs_layered.high_bins.length && z.high >= T.ifs_layered.high_bins[hb]) hb++;
+  const p2 = T.ifs_layered.tables[hb]?.[bin(lm)];
+  if (p2 == null || !isFinite(p2)) return null;
+  ps.push(p2);
+  const p = interp(T.recal.x, T.recal.y, ps.reduce((a, b) => a + b, 0) / ps.length);
+  return isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
+}
 function pClear(cloud, leadH, cal, h, lat, lon) {
   if (cloud == null || !isFinite(cloud)) return { p: null, calibrated: false };
   cloud = Math.max(0, Math.min(100, cloud));
@@ -3095,6 +3117,8 @@ function pClear(cloud, leadH, cal, h, lat, lon) {
     if (plain) {
       const pl = pClearLayered(leadH, cal, h, lat, lon);
       if (pl != null) return { p: pl, calibrated: true };
+      const pi = pClearIfsLayered(leadH, cal, h, lat, lon);
+      if (pi != null) return { p: pi, calibrated: true };
     }
     if (R && plain) {
       const ps = Object.entries(R.models).map(([m2, tab]) => by[m2] == null ? null : tab[Math.min(9, Math.max(0, Math.floor(by[m2] / 10)))]).filter((x) => x != null);
@@ -3559,6 +3583,7 @@ function withProb(items, lat, lon, d, now = /* @__PURE__ */ new Date()) {
   nightSky,
   obsKind,
   pClear,
+  pClearIfsLayered,
   pClearLayered,
   rainbow,
   skyCloud,

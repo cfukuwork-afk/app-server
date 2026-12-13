@@ -180,6 +180,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
   const MODELS = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless'];
   const VARS = ['cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation', 'showers', 'visibility', 'temperature_2m', 'dew_point_2m', 'wind_speed_10m', 'pressure_msl'];
   // モデルごとの値も残す変数（晴れ間の較正と、気温・風の混ぜ方の研究用。予報の記録に入り、後から観測と答え合わせする）
+  const IFS_VARS = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high'];
   const BY = new Set(['cloud_cover', 'temperature_2m', 'dew_point_2m', 'wind_speed_10m']);
   async function weather(lat, lon) {
     const k = lat.toFixed(1) + ',' + lon.toFixed(1);
@@ -196,6 +197,20 @@ module.exports = function makeApi(DATA, POINTS = []) {
     }
     const j = await r.json();
     const H = j.hourly;
+    // ECMWF IFS 9km の層別の雲量（sky-1.7.0〜、1〜3日先の晴れ間の表に使う。H-C11）。別に取り、失敗しても本体は止めない（無ければ今の表に戻る）
+    let IF = null;
+    try {
+      const ri = await fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({ latitude: lat.toFixed(1), longitude: lon.toFixed(1), hourly: IFS_VARS.join(','), models: 'ecmwf_ifs', timezone: 'GMT', forecast_days: 4, past_hours: 2 }), { signal: AbortSignal.timeout(10000) });
+      if (ri.ok) { const ji = await ri.json(); if (ji?.hourly?.time) { IF = new Map(); ji.hourly.time.forEach((t, i) => IF.set(t, i)); IF.h = ji.hourly; } }
+      else if (ri.status === 429) wBlockUntil = Date.now() + 15 * 60e3;
+    } catch { IF = null; }
+    const ifsAt = (t) => {
+      const i = IF?.get(t);
+      if (i == null) return null;
+      const g = (v) => (IF.h[v]?.[i] ?? null);
+      const z = { low: g('cloud_cover_low'), mid: g('cloud_cover_mid'), high: g('cloud_cover_high') };
+      return z.low == null || z.mid == null || z.high == null ? null : z;
+    };
     const lim = Date.now() + 72 * 3600e3, from = Date.now() - 3 * 3600e3;
     const hours = H.time.map((t, i) => {
       const o = { t: t + ':00Z' };
@@ -205,6 +220,7 @@ module.exports = function makeApi(DATA, POINTS = []) {
         // 雲量はモデルごとの値も持つ（晴れ間の確率をモデル別の表で較正するため。sky-1.5.0〜）
         if (BY.has(v) && o[v]) o[v].by = Object.fromEntries(MODELS.map((m) => [m, H[v + '_' + m]?.[i]]).filter((e) => e[1] != null));
       }
+      o.ifs = ifsAt(t);
       return o;
     }).filter((o) => { const x = Date.parse(o.t); return x >= from && x <= lim; });
     const v = { models: MODELS, hours, retrieved_at: new Date().toISOString() };
