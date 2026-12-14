@@ -43,6 +43,19 @@ const MAX_PLAYOFF = 3;
 
 // ── 辞書（アプリと同じ一覧） ──
 const V = require('./verify');
+// 稼働している版（デプロイした Git のコミット）。/health と /v1/version で確かめられる
+const SERVER_VERSION = (() => {
+  try {
+    const git = path.join(__dirname, '..', '..', '.git');
+    const head = fs.readFileSync(path.join(git, 'HEAD'), 'utf8').trim();
+    if (!head.startsWith('ref:')) return head.slice(0, 12);
+    const ref = head.slice(5).trim(); const f = path.join(git, ref);
+    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8').trim().slice(0, 12);
+    const packed = fs.readFileSync(path.join(git, 'packed-refs'), 'utf8').split('\n').find((l) => l.endsWith(' ' + ref));
+    return packed ? packed.slice(0, 12) : 'unknown';
+  } catch { return process.env.LADDER_VERSION || 'unknown'; }
+})();
+const STARTED_AT = new Date().toISOString();
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'words.json'), 'utf8'));
 const DICT_VERSION = DATA.version || 'v1';
 const LENS = Object.keys(DATA.words).map(Number).sort();
@@ -519,26 +532,71 @@ const bumpAndMark = bump; // bump が保存の印もつける
 // トークン = ゲストID.版.署名。期限は設けない（アカウントがないので、期限切れはコインや記録を失うことになるため）
 // 失効：ゲストの版（tv）を上げると古いトークンは使えなくなる（不正があったときの止め方）
 const sign = (s) => crypto.createHmac('sha256', KEY).update(s).digest('base64url').slice(0, 32);
-const guestToken = (id) => { const v = (state.guests[id] && state.guests[id].tv) || 1; return `${id}.${v}.${sign(id + '.' + v)}`; };
-function authGuest(req) {
-  const t = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  const m = /^(g[0-9a-f]{16})\.(\d{1,6})\.([A-Za-z0-9_-]{32})$/.exec(t);
-  if (!m) return null;
-  const a = Buffer.from(m[3]), b = Buffer.from(sign(m[1] + '.' + m[2]));
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+// ── 認証（段階10）：ゲストID（ずっと同じ）と、期限つきのアクセストークン・更新用トークンを分ける ──
+// アクセストークン = ゲストID.版.期限（秒）.署名。期限は30日。期限が切れたら更新用トークンで取り直す（ゲストID・コインは変わらない）
+// 更新用トークン = r.ゲストID.乱数。サーバーにはハッシュだけを置き、使うたびに入れ替える。古いものがもう一度使われたら盗まれたとみなして全部失効
+// 失効：ゲストの版（tv）を上げると、アクセストークンも更新用トークンも使えなくなる
+const ACCESS_TTL_S = Number(process.env.LADDER_ACCESS_TTL_S || 30 * 86400);
+const LEGACY_TOKENS = process.env.LADDER_LEGACY_TOKENS !== '0'; // 期限のない古い形（段階9まで）。/v1/guest/upgrade で新しい形に替える
+const nowS = () => Math.floor(nowMs() / 1000);
+const tvOf = (id) => (state.guests[id] && state.guests[id].tv) || 1;
+const guestToken = (id) => { const v = tvOf(id); return `${id}.${v}.${sign(id + '.' + v)}`; }; // 古い形（テストと移行のため）
+function accessToken(id, now = nowS()) { const v = tvOf(id); const exp = now + ACCESS_TTL_S; return { token: `${id}.${v}.${exp}.${sign(`${id}.${v}.${exp}`)}`, exp: exp * 1000 }; }
+const rtHash = (r) => crypto.createHash('sha256').update(r).digest('base64url');
+/** 新しい更新用トークンを出し、前のものを prev に残す（もう一度使われたら盗難とみなすため） */
+function issueRefresh(id) {
+  const G = state.guests[id];
+  const r = `r.${id}.${crypto.randomBytes(32).toString('base64url')}`;
+  G.rt = { h: rtHash(r), tv: tvOf(id), at: Date.now(), prev: G.rt?.h || null };
+  markState();
+  return r;
+}
+function tokenPair(id) { const a = accessToken(id); return { guest: id, token: a.token, exp: a.exp, refresh: issueRefresh(id) }; }
+const sigOk = (got, want) => { const a = Buffer.from(got), b = Buffer.from(want); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+/** 返り値：{ id, g } または { err: 'auth' | 'expired' | 'revoked' } */
+function checkToken(t) {
+  let m = /^(g[0-9a-f]{16})\.(\d{1,6})\.(\d{9,11})\.([A-Za-z0-9_-]{32})$/.exec(t);
+  let legacy = false;
+  if (!m) { m = /^(g[0-9a-f]{16})\.(\d{1,6})\.([A-Za-z0-9_-]{32})$/.exec(t); legacy = true; if (!m || !LEGACY_TOKENS) return { err: 'auth' }; }
+  const signed = legacy ? `${m[1]}.${m[2]}` : `${m[1]}.${m[2]}.${m[3]}`;
+  if (!sigOk(legacy ? m[3] : m[4], sign(signed))) return { err: 'auth' };
   const g = state.guests[m[1]];
-  if (!g || g.revoked || (g.tv || 1) !== Number(m[2])) return null; // 失効したトークン
-  if (tomb.size && tomb.has(tombOf(m[1]))) return null; // 削除したゲスト（バックアップから戻っても使えない）
-  return { id: m[1], g };
+  if (!g || (tomb.size && tomb.has(tombOf(m[1])))) return { err: 'auth' }; // いない・削除したゲスト（バックアップから戻っても使えない）
+  if (g.revoked || (g.tv || 1) !== Number(m[2])) return { err: 'revoked' }; // 失効したトークン
+  if (legacy && g.upgraded) return { err: 'revoked' }; // 新しい形に替えたあとは古い形を使えない
+  if (!legacy && Number(m[3]) < nowS()) return { err: 'expired' };
+  return { id: m[1], g, legacy };
+}
+function authGuest(req) { const r = checkToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')); return r.err ? null : r; }
+/** 更新用トークンでアクセストークンを取り直す。返り値：[code, body] */
+function refreshGuest(r) {
+  const m = /^r\.(g[0-9a-f]{16})\.[A-Za-z0-9_-]{43}$/.exec(String(r || ''));
+  if (!m) return [401, { error: 'auth' }];
+  const id = m[1]; const G = state.guests[id];
+  if (!G || !G.rt || (tomb.size && tomb.has(tombOf(id)))) return [401, { error: 'auth' }];
+  if (G.revoked || G.rt.tv !== tvOf(id)) return [401, { error: 'revoked' }];
+  const h = rtHash(r);
+  if (G.rt.prev && sigOk(h, G.rt.prev)) { // 入れ替え済みの古い更新用トークン：盗まれた可能性 → 全部失効
+    G.tv = tvOf(id) + 1; delete G.rt; markState(); aCount('token_reuse'); audit('auto', 'token_reuse', { guest: id });
+    return [401, { error: 'revoked' }];
+  }
+  if (!sigOk(h, G.rt.h)) return [401, { error: 'auth' }];
+  aCount('token_refresh');
+  return [200, tokenPair(id)];
 }
 /** トークンを失効させる（stop：このゲストを使えなくする。false なら新しい版のトークンを返す） */
 function revokeGuest(id, stop = false) {
   const g = state.guests[id];
   if (!g) return null;
-  g.tv = (g.tv || 1) + 1;
+  g.tv = (g.tv || 1) + 1; delete g.rt;
   if (stop) g.revoked = true;
   markState();
   return stop ? null : guestToken(id);
+}
+// 管理者の操作と自動の安全処理の記録（日時・操作・対象。管理キーは書かない）。1行1件の JSON
+const AUDIT_FILE = path.join(DATA_DIR, 'audit.log');
+function audit(who, action, detail = {}) {
+  try { fs.appendFileSync(AUDIT_FILE, JSON.stringify({ at: new Date().toISOString(), who, action, ...detail }) + '\n', { mode: 0o600 }); } catch { /* 記録に失敗しても処理は続ける */ }
 }
 // 削除したゲストの「墓標」：ゲストIDそのものではなく鍵つきハッシュだけを残す（個人を表す値は残さない）
 // バックアップから state.json などを戻しても、起動時と戻したあとにこの一覧で消し直すので、削除したデータは戻らない
@@ -778,43 +836,66 @@ const PRODUCTS = {
   'wordladder.looks.all': ALL_LOOKS,
   'wordladder.premium': ['removeads', ...ALL_LOOKS],
 };
-// 同じ購入（originalTransactionId）を使えるゲストの数：機種変更・入れ直し・データ削除のあとの復元のため。それより多いと共有とみなして断る
-const IAP_MAX_GUESTS = 5;
-if (!state.iapTx) state.iapTx = {}; // originalTransactionId -> [gid, ...]
+// 同じ購入（originalTransactionId）を使えるゲスト：新しく確かめた順に5人まで。6人目が確かめると、いちばん前に確かめたゲストから外れる
+// （正規の購入者は入れ直し・機種変更・データ削除のあとも「購入を復元」でいつでも戻せる。外れた側も復元すれば戻る）
+// 共有を防ぐため、1つの購入に新しいゲストがつくのは24時間に10回まで
+const IAP_ACTIVE_GUESTS = 5;
+const IAP_NEW_PER_DAY = 10;
+const SANDBOX_DAYS = 7; // Sandbox（TestFlight・審査）の購入は本番の購入として扱わない：別に数え、7日で使えなくなる
+if (!state.iapTx || Object.values(state.iapTx).some((v) => typeof v[0] === 'string')) {
+  // 段階9の形（ゲストIDの並び）から移す
+  state.iapTx = Object.fromEntries(Object.entries(state.iapTx || {}).map(([k, v]) => [k, { users: v.map((g) => (typeof g === 'string' ? { g, at: 0 } : g)), binds: [] }]));
+}
 if (!state.adTx) state.adTx = {}; // AdMob の transaction_id -> 受けた時刻（7日で消す）
 function entitlements(G) {
   const items = new Set(); const products = [];
+  const now = nowMs();
   for (const t of Object.values(G.iap || {})) {
     if (t.revoked) continue;
+    if (t.env === 'Sandbox' && now - (t.seen || t.at) > SANDBOX_DAYS * 86400000) continue;
     products.push(t.p); for (const it of PRODUCTS[t.p] || []) items.add(it);
   }
-  return { products: [...new Set(products)].sort(), items: [...items].sort(), adsRemoved: items.has('removeads') };
+  const sandbox = Object.values(G.iap || {}).some((t) => t.env === 'Sandbox' && !t.revoked);
+  return { products: [...new Set(products)].sort(), items: [...items].sort(), adsRemoved: items.has('removeads'), ...(sandbox ? { sandbox: true } : {}) };
 }
 function walletView(G, now = nowMs()) {
   const trials = {}; for (const [k, v] of Object.entries(G.trials || {})) if (v > now) trials[k] = v;
   return { coins: G.coins, stages: G.stages, now, trials, hints: G.hints || 0, ...entitlements(G) };
 }
-/** 購入を1件受け付ける（アプリからの確認・復元、Apple からの通知の両方で使う） */
-function acceptTx(gid, G, tx, now = Date.now()) {
+/** 購入を1件受け付ける（アプリからの確認・復元、Apple からの通知の両方で使う）。Apple の署名は確かめ済みのもの */
+function acceptTx(gid, G, tx, now = nowMs()) {
   if (tx.bundleId !== BUNDLE_ID) return { ok: false, why: 'bundle' };
   if (!PRODUCTS[tx.productId]) return { ok: false, why: 'product' };
-  if (tx.type && tx.type !== 'Non-Consumable') return { ok: false, why: 'type' };
-  if (!['Production', 'Sandbox'].includes(tx.environment)) return { ok: false, why: 'environment' }; // TestFlight と審査は Sandbox
+  if (tx.type !== 'Non-Consumable') return { ok: false, why: 'type' };
+  if (!['Production', 'Sandbox'].includes(tx.environment)) return { ok: false, why: 'environment' };
   if (tx.environment === 'Sandbox' && process.env.LADDER_IAP_SANDBOX === '0') return { ok: false, why: 'sandbox' };
-  const ot = String(tx.originalTransactionId || tx.transactionId);
-  const users = state.iapTx[ot] || (state.iapTx[ot] = []);
-  const live = users.filter((x) => state.guests[x]);
-  if (!live.includes(gid) && live.length >= IAP_MAX_GUESTS) return { ok: false, why: 'tooManyGuests' };
-  state.iapTx[ot] = [...new Set([...live, gid])];
+  if (!/^\d{1,20}$/.test(String(tx.transactionId || '')) || !/^\d{1,20}$/.test(String(tx.originalTransactionId || ''))) return { ok: false, why: 'transactionId' };
+  if (tx.inAppOwnershipType && tx.inAppOwnershipType !== 'PURCHASED') return { ok: false, why: 'ownership' }; // ファミリー共有はしない
+  const pd = Number(tx.purchaseDate), sd = Number(tx.signedDate);
+  if (!(pd > 0) || !(sd > 0) || pd > sd + 300000 || sd > now + 300000) return { ok: false, why: 'dates' };
+  const ot = String(tx.originalTransactionId);
+  const rec = state.iapTx[ot] || (state.iapTx[ot] = { users: [], binds: [] });
+  rec.users = rec.users.filter((u) => state.guests[u.g]);
+  const already = rec.users.some((u) => u.g === gid);
+  rec.binds = rec.binds.filter((t) => now - t < 86400000);
+  if (!already && rec.binds.length >= IAP_NEW_PER_DAY) { markState(); return { ok: false, why: 'tooManyDevices' }; }
+  if (!already) rec.binds.push(now);
+  rec.users = [...rec.users.filter((u) => u.g !== gid), { g: gid, at: now }];
+  while (rec.users.length > IAP_ACTIVE_GUESTS) { // いちばん前に確かめたゲストから外す（復元すれば戻る）
+    const old = rec.users.shift(); const og = state.guests[old.g];
+    if (og?.iap?.[ot]) { delete og.iap[ot]; aCount('iap_displaced'); }
+  }
   G.iap = G.iap || {};
   const revoked = !!tx.revocationDate;
-  G.iap[ot] = { p: tx.productId, at: Number(tx.purchaseDate) || now, env: tx.environment, ...(revoked ? { revoked: Number(tx.revocationDate), why: tx.revocationReason ?? null } : {}) };
+  const prev = G.iap[ot];
+  G.iap[ot] = { p: tx.productId, tx: String(tx.transactionId), at: pd, seen: now, env: tx.environment, ...(revoked ? { revoked: Number(tx.revocationDate), why: tx.revocationReason ?? null } : {}) };
   markState();
-  return { ok: true, productId: tx.productId, revoked };
+  if (!prev) aCount(`iap_new:${tx.environment === 'Sandbox' ? 'sandbox' : 'production'}`);
+  return { ok: true, productId: tx.productId, revoked, env: tx.environment };
 }
 /** 返金・取り消し：その購入を使っている全員から外す */
 function revokeTx(ot, at) {
-  for (const gid of state.iapTx[String(ot)] || []) {
+  for (const gid of (state.iapTx[String(ot)]?.users || []).map((u) => u.g)) {
     const G = state.guests[gid]; const t = G?.iap?.[String(ot)];
     if (t && !t.revoked) { t.revoked = at || Date.now(); markState(); }
   }
@@ -979,7 +1060,17 @@ const dictOk = (req) => req.headers['x-dict-version'] === DICT_VERSION;
 const DICT_ERR = { error: 'dictMismatch', server: DICT_VERSION, update: true }; // アプリを更新してもらう
 
 async function handle(req, res, ip, url, p) {
-  if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size, dict: DICT_VERSION });
+  if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size, dict: DICT_VERSION, version: SERVER_VERSION, started: STARTED_AT });
+  // App Store に載せるページ（アプリの規約と同じ中身・5言語。rungle の tools/make_pages.mjs で作る）
+  const pg = /^\/(privacy|terms|support)$/.exec(p);
+  if (pg && req.method === 'GET') {
+    const f = path.join(__dirname, 'pages', pg[1] + '.html');
+    if (!fs.existsSync(f)) return send(res, 404, { error: 'notFound' });
+    const body = fs.readFileSync(f);
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600', 'content-length': body.length });
+    return res.end(body);
+  }
+  if (p === '/v1/version') return send(res, 200, { version: SERVER_VERSION, started: STARTED_AT, dict: DICT_VERSION, api: 10 });
   const j = /^\/j\/(\d{6})$/.exec(p);
   if (j && req.method === 'GET') {
     const r = rooms.get(j[1]);
@@ -1002,7 +1093,7 @@ async function handle(req, res, ip, url, p) {
     const ab = req.method === 'POST' ? await readJson(req) : {};
     // 広告の頻度・掲載画面を変える（アプリは次に設定を取りに来たときに使う）
     if (p === '/v1/admin/ads/config' && req.method === 'POST') {
-      adsConfig = cleanAdsConfig(ab); writeAtomic(ADS_FILE, JSON.stringify(adsConfig));
+      adsConfig = cleanAdsConfig(ab); writeAtomic(ADS_FILE, JSON.stringify(adsConfig)); audit('admin', 'ads_config', { v: adsConfig.v, banner: adsConfig.banner, interstitial: adsConfig.interstitial, rewarded: adsConfig.rewarded });
       return send(res, 200, adsConfig);
     }
     // AdMob の確定収益を日ごとに入れる（AdMob の管理画面・レポートの値）
@@ -1011,23 +1102,42 @@ async function handle(req, res, ip, url, p) {
       const micros = Math.round(Number(ab.revenue) * 1e6); const cur = String(ab.currency || '');
       if (!Number.isFinite(d) || !(micros >= 0) || !/^[A-Z]{3}$/.test(cur)) return send(res, 400, { error: 'bad' });
       A.admob = A.admob || {}; A.admob[dayOf(d)] = { micros, cur, impressions: Math.max(0, Math.round(Number(ab.impressions) || 0)) }; aDirty = true;
+      audit('admin', 'admob_revenue', { date: ab.date, micros, cur, impressions: A.admob[dayOf(d)].impressions });
       return send(res, 200, { ok: true });
     }
     // リワード広告ユニット（SSV の ad_unit）を入れる。AdMob で広告ユニットを作ったら1回だけ
     if (p === '/v1/admin/admob/units' && req.method === 'POST') {
       const list = (Array.isArray(ab.rewardedUnits) ? ab.rewardedUnits : []).map(String).filter((x) => /^\d{6,}$/.test(x));
-      writeAtomic(ADMOB_FILE, JSON.stringify({ rewardedUnits: list })); ADMOB_UNITS = admobUnits();
+      writeAtomic(ADMOB_FILE, JSON.stringify({ rewardedUnits: list })); ADMOB_UNITS = admobUnits(); audit('admin', 'admob_units', { rewardedUnits: list });
       return send(res, 200, { rewardedUnits: [...ADMOB_UNITS] });
     }
     // SSV が届かなかった報酬の復旧：AdMob の実績で視聴を確かめてから、登録した nonce に1回だけ渡す
     if (p === '/v1/admin/ads/recover' && req.method === 'POST') {
+      // 根拠がなければ渡さない：AdMob の実績で確かめた視聴の記録（AdMob の取引番号かレポートの参照）を必ず書く
+      const evidence = String(ab.evidence || '').trim().slice(0, 200);
+      if (evidence.length < 6) return send(res, 400, { error: 'evidenceRequired' });
       const G = state.guests[String(ab.guest || '')]; const it = G?.ads?.[String(ab.nonce || '')];
-      if (!G || !it) return send(res, 404, { error: 'notFound' });
+      if (!G || !it) { audit('admin', 'ads_recover_notfound', { guest: String(ab.guest || '').slice(0, 20), nonce: String(ab.nonce || '').slice(0, 20), evidence }); return send(res, 404, { error: 'notFound' }); }
       if (it.st === 'done') return send(res, 200, { ok: true, already: true });
+      if (/^tx:/.test(evidence) && state.adTx[evidence.slice(3)]) return send(res, 409, { error: 'txUsed' }); // その取引で、もう渡している
       const why = adEligible(G, it.kind, it, nowMs());
-      if (why) return send(res, 409, { error: why });
-      it.result = adGrant(G, it, nowMs()); it.st = 'done'; it.tx = 'manual:' + String(ab.note || '').slice(0, 60); it.doneAt = nowMs(); markState(); aCount('ad_grant_manual:' + it.kind);
+      if (why) { audit('admin', 'ads_recover_refused', { guest: ab.guest, nonce: ab.nonce, why, evidence }); return send(res, 409, { error: why }); }
+      it.result = adGrant(G, it, nowMs()); it.st = 'done'; it.tx = 'manual'; it.evidence = evidence; it.doneAt = nowMs(); markState(); aCount('ad_grant_manual:' + it.kind);
+      if (/^tx:/.test(evidence)) state.adTx[evidence.slice(3)] = Date.now();
+      audit('admin', 'ads_recover', { guest: ab.guest, nonce: ab.nonce, kind: it.kind, result: it.result, evidence });
       return send(res, 200, { ok: true, result: it.result });
+    }
+    // ゲストのトークンを失効させる（盗まれたとき）。ゲストのデータは残る
+    if (p === '/v1/admin/guest/revoke' && req.method === 'POST') {
+      const id = String(ab.guest || '');
+      if (!state.guests[id]) return send(res, 404, { error: 'notFound' });
+      revokeGuest(id); audit('admin', 'guest_revoke', { guest: id, note: String(ab.note || '').slice(0, 100) });
+      return send(res, 200, { ok: true });
+    }
+    // 操作の記録を見る（新しい順に最大200件）
+    if (p === '/v1/admin/audit' && req.method === 'GET') {
+      let lines = []; try { lines = fs.readFileSync(AUDIT_FILE, 'utf8').trim().split('\n').filter(Boolean); } catch { /* まだない */ }
+      return send(res, 200, { list: lines.slice(-200).reverse().map((l) => { try { return JSON.parse(l); } catch { return { bad: true }; } }) });
     }
     return send(res, 404, { error: 'notFound' });
   }
@@ -1059,7 +1169,7 @@ async function handle(req, res, ip, url, p) {
     aCount('iap_notify:' + sub(String(n.notificationType || '').toLowerCase()));
     if (inner && ['REFUND', 'REVOKE'].includes(n.notificationType)) revokeTx(inner.tx.originalTransactionId || inner.tx.transactionId, Number(inner.tx.revocationDate) || Date.now());
     if (inner && n.notificationType === 'REFUND_REVERSED') {
-      for (const gid of state.iapTx[String(inner.tx.originalTransactionId)] || []) { const t = state.guests[gid]?.iap?.[String(inner.tx.originalTransactionId)]; if (t) { delete t.revoked; markState(); } }
+      for (const gid of (state.iapTx[String(inner.tx.originalTransactionId)]?.users || []).map((u) => u.g)) { const t = state.guests[gid]?.iap?.[String(inner.tx.originalTransactionId)]; if (t) { delete t.revoked; markState(); } }
     }
     return send(res, 200, { ok: true });
   }
@@ -1068,10 +1178,22 @@ async function handle(req, res, ip, url, p) {
   if (p === '/v1/guest' && req.method === 'POST') {
     if (over('guestnew:' + ip, GUEST_NEW, 3600000)) return send(res, 429, { error: 'busy' });
     const id = newGuest();
-    return send(res, 200, { guest: id, token: guestToken(id), coins: START_COINS, dict: DICT_VERSION });
+    return send(res, 200, { ...tokenPair(id), coins: START_COINS, dict: DICT_VERSION });
   }
-  const who = authGuest(req);
-  if (!who) return send(res, 401, { error: 'auth' });
+  // アクセストークンの取り直し（更新用トークンで。同じ送信のやり直しには同じ答えを返す）
+  if (p === '/v1/guest/refresh' && req.method === 'POST') {
+    if (over('refresh:' + ip, GUEST_NEW * 4, 3600000)) return send(res, 429, { error: 'busy' });
+    const rb = await readJson(req);
+    const key = 'refresh:' + String(rb.rid || '').slice(0, 64);
+    const gidR = /^r\.(g[0-9a-f]{16})\./.exec(String(rb.refresh || ''))?.[1];
+    if (gidR && rb.rid) { const hit = ridGet(gidR, key); if (hit) return send(res, hit.code, hit.body); }
+    const [code, body] = refreshGuest(rb.refresh);
+    if (gidR && rb.rid) ridPut(gidR, key, code, body);
+    return send(res, code, body);
+  }
+  const chk = checkToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (chk.err) return send(res, 401, { error: chk.err });
+  const who = chk;
   const gid = who.id, G = who.g;
   if (over('g:' + gid, RATE_GUEST)) return send(res, 429, { error: 'busy' });
   aSeen(gid);
@@ -1081,6 +1203,12 @@ async function handle(req, res, ip, url, p) {
   if (rid) { const hit = ridGet(gid, rid); if (hit) return send(res, hit.code, { ...hit.body, replay: true }); }
   const reply = (code, body) => { if (rid) ridPut(gid, rid, code, body); return send(res, code, body); };
 
+  // 古い形のトークン（期限なし）を新しい形（期限つき＋更新用）に替える。替えたあとは古い形を使えない
+  if (p === '/v1/guest/upgrade' && req.method === 'POST') {
+    if (!who.legacy) return reply(409, { error: 'notLegacy' });
+    G.upgraded = true; markState();
+    return reply(200, tokenPair(gid));
+  }
   // ── データの削除（アプリの設定から）──
   // ゲスト・コイン・星・デイリーの記録（ランキングからも消える）・分析の利用記録を消し、参加中の部屋から抜ける。
   // このトークンはもう使えない。毎日のバックアップ（14日で消える）には、それまで残る

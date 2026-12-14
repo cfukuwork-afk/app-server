@@ -305,11 +305,12 @@ test('Speed Race：通信が切れた人は失格', async () => {
 test('トークンがない・署名が違う・他人の ID は 401（なりすましできない）', async () => {
   const t = await guest();
   assert.equal((await call('/v1/wallet'))[0], 401);
-  const [id, ver, sig] = t.split('.');
-  assert.equal((await call('/v1/wallet', { tok: `${id}.${ver}.${'A'.repeat(32)}` }))[0], 401);
+  const [id, ver, exp, sig] = t.split('.');
+  assert.equal((await call('/v1/wallet', { tok: `${id}.${ver}.${exp}.${'A'.repeat(32)}` }))[0], 401);
   const other = await guest();
-  assert.equal((await call('/v1/wallet', { tok: `${other.split('.')[0]}.${ver}.${sig}` }))[0], 401); // 他人の ID に自分の署名
-  assert.equal((await call('/v1/wallet', { tok: `${id}.2.${sig}` }))[0], 401); // 版だけ変えた
+  assert.equal((await call('/v1/wallet', { tok: `${other.split('.')[0]}.${ver}.${exp}.${sig}` }))[0], 401); // 他人の ID に自分の署名
+  assert.equal((await call('/v1/wallet', { tok: `${id}.2.${exp}.${sig}` }))[0], 401); // 版だけ変えた
+  assert.equal((await call('/v1/wallet', { tok: `${id}.${ver}.${Number(exp) + 86400 * 365}.${sig}` }))[0], 401); // 期限だけ延ばした
   assert.equal((await call('/v1/wallet', { tok: t }))[0], 200);
 });
 
@@ -609,7 +610,7 @@ test('デイリー：手数も記録も同じなら同じ順位。ランキン�
   put('zz-a', 'TieA', 1, 1000, 1); put('zz-b', 'TieB', 1, 1099, 2); put('zz-c', 'Next', 1, 1100, 3); // 0.1秒単位で同じなら同じ順位
   for (let i = 0; i < 55; i++) put('zz-m' + i, 'M' + i, 2, 5000 + i, 10 + i);
   const t = await guest();
-  const tg = Object.keys(S.state.guests).find((g) => S.guestToken(g) === t);
+  const tg = gidOf(t);
   put(tg, 'Me', 99, 9000, 99);
   const [, bd] = await call('/v1/daily/board', { tok: t });
   const ranks = Object.fromEntries(bd.top.map((e) => [e.name, e.rank]));
@@ -676,7 +677,7 @@ test('デイリー：前の日のランキングは UTC 1時に確定する（�
 
 test('データの削除：ゲスト・コイン・デイリーの記録・分析の利用記録を消し、部屋から抜ける。トークンは使えなくなる', async () => {
   const t = await guest(); const t2 = await guest();
-  const gid = Object.keys(S.state.guests).find((g) => S.guestToken(g) === t);
+  const gid = gidOf(t);
   const [, d] = await call('/v1/daily', { tok: t });
   const pth = shortest(d.from, d.to);
   await call('/v1/daily/start', { tok: t, body: { name: 'Gone' } });

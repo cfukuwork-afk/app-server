@@ -89,10 +89,14 @@ test('リワード広告：偽の署名・知らない鍵・広告ユニット�
   S.setClockSkew(0);
   assert.equal(late.st, 'late');
   // 届かなかった分は、管理者が AdMob の実績を確かめてから1回だけ渡せる
-  const [rc, rb] = await admin('/v1/admin/ads/recover', { guest: g.gid, nonce: it.nonce, note: 'admob report' });
+  assert.equal((await admin('/v1/admin/ads/recover', { guest: g.gid, nonce: it.nonce }))[1].error, 'evidenceRequired'); // 根拠がなければ渡さない
+  const [rc, rb] = await admin('/v1/admin/ads/recover', { guest: g.gid, nonce: it.nonce, evidence: 'tx:manual-check-12345' });
   assert.equal(rc, 200); assert.equal(rb.result.coins, 100);
-  assert.equal((await admin('/v1/admin/ads/recover', { guest: g.gid, nonce: it.nonce }))[1].already, true);
+  assert.equal((await admin('/v1/admin/ads/recover', { guest: g.gid, nonce: it.nonce, evidence: 'tx:manual-check-12345' }))[1].already, true);
   assert.equal((await wallet(g)).coins, 400);
+  // 操作の記録が残る
+  const [, log] = await call('/v1/admin/audit', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  assert.ok(log.list.some((x) => x.action === 'ads_recover' && x.nonce === it.nonce && x.evidence === 'tx:manual-check-12345'));
 });
 
 test('リワード広告：毎日の200は1日1回・100コインは1日10回まで', async () => {
@@ -155,7 +159,7 @@ function jws(payload, { key = leafKey, x5c = X5C } = {}) {
   return `${h}.${p}.${sig}`;
 }
 let otx = 1000;
-const tx = (productId, extra = {}) => { const id = String(++otx); return { transactionId: id, originalTransactionId: id, bundleId: 'com.fukuda.wordladder', productId, type: 'Non-Consumable', environment: 'Sandbox', purchaseDate: Date.now(), signedDate: Date.now(), ...extra }; };
+const tx = (productId, extra = {}) => { const id = String(++otx); return { transactionId: id, originalTransactionId: id, bundleId: 'com.fukuda.wordladder', productId, type: 'Non-Consumable', environment: 'Sandbox', inAppOwnershipType: 'PURCHASED', purchaseDate: Date.now(), signedDate: Date.now(), ...extra }; };
 const verify = async (g, list) => (await call('/v1/iap/verify', { tok: g.tok, body: { jws: list } }))[1];
 
 test('購入：Apple の署名を確かめてから持ち物にする。セットは中身を展開する', async () => {
@@ -203,17 +207,83 @@ test('購入：返金・取り消しで外れる（アプリからの取引情�
   assert.equal((await call('/v1/iap/notify', { body: { signedPayload: jws({ notificationType: 'REFUND', data: { signedTransactionInfo: jws(t2) } }, { key: other }) } }))[0], 400);
 });
 
-test('購入：データを削除しても App Store の購入履歴から復元できる。同じ購入を使えるのは5人まで', async () => {
-  const g = await newGuest();
+test('購入：データ削除・入れ直し・機種変更を何度くり返しても、Apple で有効な購入は復元できる（新しく確かめた5人まで）', async () => {
   const t = tx('wordladder.looks.all'); const j = jws(t);
-  await verify(g, [j]);
-  await call('/v1/guest/delete', { tok: g.tok, body: {} });
-  const g2 = await newGuest();
-  const r = await verify(g2, [j]);
-  assert.equal(r.results[0].ok, true); assert.equal(r.items.length, 8);
-  for (let i = 0; i < 4; i++) assert.equal((await verify(await newGuest(), [j])).results[0].ok, true);
-  const extra = await verify(await newGuest(), [j]);
-  assert.equal(extra.results[0].why, 'tooManyGuests');
+  const first = await newGuest(); await verify(first, [j]);
+  await call('/v1/guest/delete', { tok: first.tok, body: {} });
+  const gs = [];
+  for (let i = 0; i < 7; i++) { const g = await newGuest(); const r = await verify(g, [j]); assert.equal(r.results[0].ok, true, 'restore ' + i); assert.equal(r.items.length, 8); gs.push(g); }
+  // いちばん前に確かめたゲストから外れる（もう一度復元すれば戻る）
+  assert.equal((await wallet(gs[0])).items.length, 0); assert.equal((await wallet(gs[1])).items.length, 0);
+  assert.equal((await wallet(gs[6])).items.length, 8);
+  assert.equal((await verify(gs[0], [j])).items.length, 8);
+  // 二重送信：同じ購入を何度送っても1件のまま
+  await verify(gs[6], [j, j]); assert.deepEqual((await wallet(gs[6])).products, ['wordladder.looks.all']);
+});
+
+test('購入：1つの購入に24時間で11人目の新しいゲストはつけられない（共有の防止）', async () => {
+  const j = jws(tx('wordladder.removeads'));
+  for (let i = 0; i < 10; i++) assert.equal((await verify(await newGuest(), [j])).results[0].ok, true);
+  assert.equal((await verify(await newGuest(), [j])).results[0].why, 'tooManyDevices');
+});
+
+test('購入：取引ID・購入の状態・日付・持ち主を確かめる。Sandbox は本番と分けて数え、7日で使えなくなる', async () => {
+  const g = await newGuest();
+  const bad = await verify(g, [
+    jws(tx('wordladder.removeads', { transactionId: '' })), jws(tx('wordladder.removeads', { inAppOwnershipType: 'FAMILY_SHARED' })),
+    jws(tx('wordladder.removeads', { purchaseDate: Date.now() + 86400000 })), jws(tx('wordladder.removeads', { environment: 'Xcode' })),
+  ]);
+  assert.deepEqual(bad.results.map((x) => x.why), ['transactionId', 'ownership', 'dates', 'environment']);
+  const ok = await verify(g, [jws(tx('wordladder.removeads', { environment: 'Production', inAppOwnershipType: 'PURCHASED' })), jws(tx('wordladder.tile.gold'))]);
+  assert.equal(ok.sandbox, true); assert.ok(ok.items.includes('tile:gold'));
+  S.setClockSkew(8 * 86400000);
+  const later = await wallet(g); S.setClockSkew(0);
+  assert.equal(later.adsRemoved, true); assert.equal(later.items.includes('tile:gold'), false); // Sandbox は7日で終わり、本番の購入は残る
+  const [, st] = await call('/v1/admin/stats?days=7', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  assert.ok(st.counts['iap_new:production'] >= 1 && st.counts['iap_new:sandbox'] >= 1);
+});
+
+test('認証：アクセストークンは30日で切れ、更新用トークンで取り直す（ゲストIDとコインは同じ）。古い更新用トークンの再使用で全部失効', async () => {
+  const [, g] = await call('/v1/guest', { body: {} });
+  assert.ok(g.refresh && g.exp > Date.now() + 29 * 86400000);
+  assert.equal((await call('/v1/wallet', { tok: g.token }))[0], 200);
+  S.setClockSkew(31 * 86400000);
+  const [ec, eb] = await call('/v1/wallet', { tok: g.token }); assert.equal(ec, 401); assert.equal(eb.error, 'expired');
+  const rid1 = 'refresh-rid-0001';
+  const [rc, r1] = await call('/v1/guest/refresh', { body: { refresh: g.refresh, rid: rid1 } });
+  assert.equal(rc, 200); assert.equal(r1.guest, g.guest);
+  const [, again] = await call('/v1/guest/refresh', { body: { refresh: g.refresh, rid: rid1 } }); // 同じ送信のやり直しは同じ答え
+  assert.equal(again.token, r1.token);
+  assert.equal((await call('/v1/wallet', { tok: r1.token }))[0], 200);
+  S.setClockSkew(0);
+  // 入れ替え済みの古い更新用トークンが別の送信で使われた → 盗まれたとみなし、今のトークンも失効
+  const [xc, xb] = await call('/v1/guest/refresh', { body: { refresh: g.refresh } });
+  assert.equal(xc, 401); assert.equal(xb.error, 'revoked');
+  assert.equal((await call('/v1/wallet', { tok: r1.token }))[1].error, 'revoked');
+  assert.equal((await call('/v1/guest/refresh', { body: { refresh: r1.refresh } }))[0], 401);
+  assert.ok(state.guests[g.guest], 'ゲストのデータは残る');
+});
+
+test('認証：古い形のトークン（期限なし）は新しい形に替えられ、替えたあとは使えない。削除したゲストは更新もできない', async () => {
+  const [, g] = await call('/v1/guest', { body: {} });
+  const legacy = S.guestToken(g.guest);
+  const [uc, up] = await call('/v1/guest/upgrade', { tok: legacy, body: {} });
+  assert.equal(uc, 200); assert.ok(up.refresh);
+  assert.equal((await call('/v1/wallet', { tok: legacy }))[1].error, 'revoked');
+  assert.equal((await call('/v1/wallet', { tok: up.token }))[0], 200);
+  assert.equal((await call('/v1/guest/upgrade', { tok: up.token, body: {} }))[0], 409);
+  await call('/v1/guest/delete', { tok: up.token, body: {} });
+  assert.equal((await call('/v1/guest/refresh', { body: { refresh: up.refresh } }))[0], 401);
+  // 管理者の失効（記録が残る）
+  const [, h] = await call('/v1/guest', { body: {} });
+  assert.equal((await admin('/v1/admin/guest/revoke', { guest: h.guest, note: 'test' }))[0], 200);
+  assert.equal((await call('/v1/wallet', { tok: h.token }))[1].error, 'revoked');
+  assert.equal((await call('/v1/guest/refresh', { body: { refresh: h.refresh } }))[0], 401);
+});
+
+test('稼働している版を確かめられる', async () => {
+  const [c, v] = await call('/v1/version'); assert.equal(c, 200); assert.ok(v.version && v.started && v.dict);
+  const [, h] = await call('/health'); assert.equal(h.version, v.version);
 });
 
 test('広告の設定：サーバーで頻度と掲載画面を変えられる。管理キーがないと変えられない', async () => {
@@ -268,4 +338,30 @@ test('単語の意味データ：アプリに入れたものと同じデータ�
   const [c2, a] = await call('/v1/data/meaning/a.json'); assert.equal(c2, 200); assert.ok(a.and !== undefined || Object.keys(a).length > 1000);
   assert.equal((await call('/v1/data/meaning/wikt.txt'))[0], 200);
   assert.notEqual((await call('/v1/data/meaning/../server.js'))[0], 200);
+});
+
+test('バックアップからの復旧：restore.js で古い state を戻しても、削除したゲストは戻らない（墓標と鍵は今のもの）', async () => {
+  const keep = await newGuest(); const gone = await newGuest();
+  const snapshot = JSON.parse(JSON.stringify({ guests: state.guests, daily: state.daily })); // 削除の前のバックアップ
+  await call('/v1/guest/delete', { tok: gone.tok, body: {} });
+  S.saveRooms(); // 保存を走らせる
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'restore-'));
+  for (const f of ['secret.key', 'deleted.json']) fs.copyFileSync(path.join(process.env.DATA_DIR, f), path.join(dir, f));
+  fs.writeFileSync(path.join(dir, 'old.json'), JSON.stringify(snapshot));
+  execFileSync(process.execPath, [path.join(__dirname, 'restore.js'), 'old.json'], { env: { ...process.env, DATA_DIR: dir } });
+  const restored = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+  assert.ok(restored.guests[keep.gid]); assert.equal(restored.guests[gone.gid], undefined);
+  // 起動時にも消し直す（部屋・分析を含む）
+  state.guests[gone.gid] = snapshot.guests[gone.gid];
+  assert.ok(S.purgeDeleted() >= 1); assert.equal(state.guests[gone.gid], undefined);
+});
+
+test('App Store に載せるページ（プライバシーポリシー・利用規約・サポート）を5言語で配る', async () => {
+  for (const p of ['/privacy', '/terms', '/support']) {
+    const r = await fetch(B + p); const t = await r.text();
+    assert.equal(r.status, 200, p); assert.match(r.headers.get('content-type'), /text\/html/);
+    for (const l of ['en', 'ja', 'zh', 'ko', 'es']) assert.ok(t.includes(`id="${l}"`), p + l);
+  }
+  const pr = await (await fetch(B + '/privacy')).text();
+  assert.match(pr, /AdMob/); assert.match(pr, /GDPR/);
 });
