@@ -256,11 +256,20 @@ test('認証：アクセストークンは30日で切れ、更新用トークン
   assert.equal(again.token, r1.token);
   assert.equal((await call('/v1/wallet', { tok: r1.token }))[0], 200);
   S.setClockSkew(0);
-  // 入れ替え済みの古い更新用トークンが別の送信で使われた → 盗まれたとみなし、今のトークンも失効
-  const [xc, xb] = await call('/v1/guest/refresh', { body: { refresh: g.refresh } });
+  // 更新の答えが届かず、同じ古い更新用トークンでやり直した（10分以内）→ 同じ答え（失効させない）
+  const [lc, lost] = await call('/v1/guest/refresh', { body: { refresh: g.refresh } });
+  assert.equal(lc, 200); assert.equal(lost.token, r1.token); assert.equal(lost.refresh, r1.refresh);
+  assert.equal((await call('/v1/wallet', { tok: r1.token }))[0], 200);
+  // 期限切れの通信が同時に何本も来ても、取り直しは1本ずつ入れ替わるだけで失効しない
+  const [, r2] = await call('/v1/guest/refresh', { body: { refresh: r1.refresh } });
+  const [, r3] = await call('/v1/guest/refresh', { body: { refresh: r2.refresh } });
+  assert.equal((await call('/v1/wallet', { tok: r3.token }))[0], 200);
+  // 入れ替えから10分を過ぎて古い更新用トークンが使われた → 盗まれたとみなし、今のトークンも失効
+  state.guests[g.guest].rt.at -= 11 * 60000;
+  const [xc, xb] = await call('/v1/guest/refresh', { body: { refresh: r2.refresh } });
   assert.equal(xc, 401); assert.equal(xb.error, 'revoked');
-  assert.equal((await call('/v1/wallet', { tok: r1.token }))[1].error, 'revoked');
-  assert.equal((await call('/v1/guest/refresh', { body: { refresh: r1.refresh } }))[0], 401);
+  assert.equal((await call('/v1/wallet', { tok: r3.token }))[1].error, 'revoked');
+  assert.equal((await call('/v1/guest/refresh', { body: { refresh: r3.refresh } }))[0], 401);
   assert.ok(state.guests[g.guest], 'ゲストのデータは残る');
 });
 
@@ -364,4 +373,62 @@ test('App Store に載せるページ（プライバシーポリシー・利用�
   }
   const pr = await (await fetch(B + '/privacy')).text();
   assert.match(pr, /AdMob/); assert.match(pr, /GDPR/);
+});
+
+test('表示名：不適切な語・連絡先は使えない。報告が3人から重なると名前を隠す。管理者は隠す・止められる（記録が残る）', async () => {
+  const bad = await newGuest();
+  const [c1, b1] = await call('/v1/rooms', { tok: bad.tok, body: { name: 'sh1t head' }, headers: { 'x-dict-version': S.DICT_VERSION } });
+  assert.equal(c1, 400); assert.equal(b1.error, 'badName');
+  assert.equal((await call('/v1/rooms', { tok: bad.tok, body: { name: 'www.spam.com' }, headers: { 'x-dict-version': S.DICT_VERSION } }))[1].error, 'badName');
+  assert.equal((await call('/v1/daily/start', { tok: bad.tok, body: { name: '死ね' }, headers: { 'x-dict-version': S.DICT_VERSION } }))[1].error, 'badName');
+  const [ok] = await call('/v1/rooms', { tok: bad.tok, body: { name: 'Hancock' }, headers: { 'x-dict-version': S.DICT_VERSION } });
+  assert.equal(ok, 200);
+  // 部屋の参加者の報告
+  const host = await newGuest(); const target = await newGuest();
+  const [, r] = await call('/v1/rooms', { tok: host.tok, body: { name: 'Host' }, headers: { 'x-dict-version': S.DICT_VERSION } });
+  const code = r.room.code;
+  const [, j] = await call(`/v1/r/${code}/join`, { tok: target.tok, body: { name: 'Rude' }, headers: { 'x-dict-version': S.DICT_VERSION } });
+  const pid = j.room.players.find((x) => x.name === 'Rude').id;
+  const reporters = [host];
+  for (let i = 0; i < 2; i++) { const w = await newGuest(); reporters.push(w); }
+  for (const w of reporters) assert.equal((await call('/v1/report', { tok: w.tok, body: { where: 'room', code, player: pid, reason: 'name' } }))[0], 200);
+  assert.equal((await call('/v1/report', { tok: target.tok, body: { where: 'room', code, player: pid } }))[0], 404); // 自分は報告できない
+  const [, v] = await call(`/v1/r/${code}`, { tok: host.tok });
+  assert.ok(v.room ? v.room.players.some((x) => x.name === 'Player') : v.players.some((x) => x.name === 'Player'));
+  const [, reps] = await call('/v1/admin/reports', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  assert.ok(reps.list.some((x) => x.target === target.gid && x.hidden));
+  // 管理者が止める → 部屋に入れない・記録が残る
+  assert.equal((await admin('/v1/admin/guest/block', { guest: target.gid, note: 'test' }))[0], 200);
+  assert.equal((await call('/v1/rooms', { tok: target.tok, body: { name: 'X' }, headers: { 'x-dict-version': S.DICT_VERSION } }))[1].error, 'blocked');
+  const [, log] = await call('/v1/admin/audit', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  assert.ok(log.list.some((x) => x.action === 'name_hidden' && x.guest === target.gid));
+  assert.ok(log.list.some((x) => x.action === 'guest_blocked' && x.guest === target.gid));
+  // ホストは参加者を退出させられる（前からある）
+  assert.equal((await call(`/v1/r/${code}/kick`, { tok: host.tok, body: { player: pid } }))[0], 200);
+});
+
+test('広告の内容の上限は G（年齢区分が決まるまで）。サーバーで変えられる', async () => {
+  const [, c] = await call('/v1/ads/config'); assert.equal(c.maxAdRating, 'G');
+  const [, c2] = await admin('/v1/admin/ads/config', { maxAdRating: 'PG' }); assert.equal(c2.maxAdRating, 'PG');
+  const [, c3] = await admin('/v1/admin/ads/config', { maxAdRating: 'XXX' }); assert.equal(c3.maxAdRating, 'G');
+});
+
+test('復旧後の整合性：バックアップのあとに確定した広告報酬と購入', async () => {
+  const g = await newGuest();
+  const [, before] = await call('/v1/ads/intent', { tok: g.tok, body: { kind: 'coins' } }); // バックアップの前に登録した広告
+  const backup = JSON.parse(JSON.stringify({ guests: state.guests, adTx: state.adTx, iapTx: state.iapTx }));
+  const s1 = ssvQuery({ gid: g.gid, nonce: before.nonce });
+  assert.equal((await ssv(s1.q))[0], 200);
+  const [, after] = await call('/v1/ads/intent', { tok: g.tok, body: { kind: 'coins' } }); // バックアップのあとに登録した広告
+  const s2 = ssvQuery({ gid: g.gid, nonce: after.nonce }); await ssv(s2.q);
+  const j = jws(tx('wordladder.tile.round')); await verify(g, [j]);
+  // バックアップの時点に戻す
+  state.guests[g.gid] = backup.guests[g.gid]; state.adTx = backup.adTx; state.iapTx = backup.iapTx;
+  assert.equal((await wallet(g)).coins, 300); assert.equal((await wallet(g)).items.includes('tile:round'), false);
+  // 購入は Apple の記録から復元できる
+  assert.ok((await verify(g, [j])).items.includes('tile:round'));
+  // バックアップの前に登録した広告は、AdMob の再送で1回だけ戻る。あとに登録した広告は登録が消えているので渡さない（根拠のない付与をしない）
+  assert.equal((await ssv(s1.q))[0], 200); assert.equal((await ssv(s1.q))[1].dup, true);
+  assert.equal((await ssv(s2.q))[0], 400);
+  assert.equal((await wallet(g)).coins, 400);
 });
