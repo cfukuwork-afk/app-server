@@ -495,6 +495,10 @@ test('広告の内容の上限は G（年齢区分が決まるまで）。サー
   const [, c] = await call('/v1/ads/config'); assert.equal(c.maxAdRating, 'G');
   const [, c2] = await admin('/v1/admin/ads/config', { maxAdRating: 'PG' }); assert.equal(c2.maxAdRating, 'PG');
   const [, c3] = await admin('/v1/admin/ads/config', { maxAdRating: 'XXX' }); assert.equal(c3.maxAdRating, 'G');
+  // 未成年の個人情報保護の区分は内容の上限とは別。初期値は「子ども向けではない」「同意年齢未満は未決定（送らない）」
+  assert.deepEqual(c.minors, { childDirected: 'no', underAge: 'unset' });
+  const [, c4] = await admin('/v1/admin/ads/config', { minors: { childDirected: 'no', underAge: 'yes' } }); assert.equal(c4.minors.underAge, 'yes'); assert.equal(c4.maxAdRating, 'G');
+  const [, c5] = await admin('/v1/admin/ads/config', { minors: { childDirected: 'maybe' } }); assert.deepEqual(c5.minors, { childDirected: 'no', underAge: 'unset' });
 });
 
 test('復旧後の整合性：バックアップのあとに確定した広告報酬と購入', async () => {

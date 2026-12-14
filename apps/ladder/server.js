@@ -957,6 +957,8 @@ const ADS_DEFAULT = {
   rewarded: { coins: true, daily: true, hint: true, double: true, trial: true, coinsPerDay: 10 },
   // 広告の内容の上限（Google の区分 G・PG・T・MA）。年齢区分が決まるまで、いちばん控えめな G
   maxAdRating: 'G',
+  // 未成年の個人情報保護の区分（内容の上限とは別の設定）。UMP は年齢を判定しないので、公開前に本人が確かめて決める。'unset' はアプリから送らない
+  minors: { childDirected: 'no', underAge: 'unset' },
 };
 let adsConfig = { ...ADS_DEFAULT, ...readJsonFile(ADS_FILE, {}) };
 function cleanAdsConfig(b) {
@@ -970,6 +972,8 @@ function cleanAdsConfig(b) {
   for (const k of ['coins', 'daily', 'hint', 'double', 'trial']) if (typeof r[k] === 'boolean') c.rewarded[k] = r[k];
   c.rewarded.coinsPerDay = num(r.coinsPerDay, 0, 50, 10);
   c.maxAdRating = ['G', 'PG', 'T', 'MA'].includes(b?.maxAdRating) ? b.maxAdRating : 'G';
+  const tri = (x, d) => (['yes', 'no', 'unset'].includes(x) ? x : d);
+  c.minors = { childDirected: tri(b?.minors?.childDirected, 'no'), underAge: tri(b?.minors?.underAge, 'unset') };
   c.v = (adsConfig.v || 1) + 1;
   return c;
 }
