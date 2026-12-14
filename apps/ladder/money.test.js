@@ -219,6 +219,10 @@ test('購入：データ削除・入れ直し・機種変更を何度くり返�
   assert.equal((await verify(gs[0], [j])).items.length, 8);
   // 二重送信：同じ購入を何度送っても1件のまま
   await verify(gs[6], [j, j]); assert.deepEqual((await wallet(gs[6])).products, ['wordladder.looks.all']);
+  // 広告削除も同じ：外れた端末は adsRemoved が false に戻り、広告の報酬なしの状態に戻る
+  const ra = jws(tx('wordladder.removeads')); const hs = [];
+  for (let i = 0; i < 6; i++) { const g = await newGuest(); await verify(g, [ra]); hs.push(g); }
+  assert.equal((await wallet(hs[0])).adsRemoved, false); assert.equal((await wallet(hs[5])).adsRemoved, true);
 });
 
 test('購入：1つの購入に24時間で11人目の新しいゲストはつけられない（共有の防止）', async () => {
@@ -390,7 +394,9 @@ test('表示名：不適切な語・連絡先は使えない。報告が3人か�
   const [, j] = await call(`/v1/r/${code}/join`, { tok: target.tok, body: { name: 'Rude' }, headers: { 'x-dict-version': S.DICT_VERSION } });
   const pid = j.room.players.find((x) => x.name === 'Rude').id;
   const reporters = [host];
-  for (let i = 0; i < 2; i++) { const w = await newGuest(); reporters.push(w); }
+  const outsider = await newGuest();
+  assert.equal((await call('/v1/report', { tok: outsider.tok, body: { where: 'room', code, player: pid } }))[0], 404); // 部屋の外からは報告できない
+  for (let i = 0; i < 2; i++) { const w = await newGuest(); await call(`/v1/r/${code}/join`, { tok: w.tok, body: { name: 'W' + i }, headers: { 'x-dict-version': S.DICT_VERSION } }); reporters.push(w); }
   for (const w of reporters) assert.equal((await call('/v1/report', { tok: w.tok, body: { where: 'room', code, player: pid, reason: 'name' } }))[0], 200);
   assert.equal((await call('/v1/report', { tok: target.tok, body: { where: 'room', code, player: pid } }))[0], 404); // 自分は報告できない
   const [, v] = await call(`/v1/r/${code}`, { tok: host.tok });

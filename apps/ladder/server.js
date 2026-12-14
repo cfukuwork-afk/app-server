@@ -1253,7 +1253,8 @@ async function handle(req, res, ip, url, p) {
       if (d) target = Object.keys(d.players).find((g) => repToken(Number(b.day), g) === b.rep) || null;
     } else if (b.where === 'room' && typeof b.code === 'string' && typeof b.player === 'string') {
       const room = rooms.get(b.code.toUpperCase()); where = 'room';
-      target = room?.players.find((x) => x.id === b.player)?.gid || null;
+      // 報告できるのは同じ部屋の参加者だけ（部屋の外から名前を当てて報告することはできない）
+      target = room && room.players.some((x) => x.gid === gid) ? room.players.find((x) => x.id === b.player)?.gid || null : null;
     }
     if (!target || target === gid || !state.guests[target]) return reply(404, { error: 'notFound' });
     const reason = ['name', 'cheat', 'other'].includes(b.reason) ? b.reason : 'name';
@@ -1706,7 +1707,9 @@ const restored = loadRooms();
 if (restored) console.log(`restored ${restored} rooms`);
 { const n = purgeDeleted(); if (n) console.log(`purged ${n} records of deleted guests`); }
 setInterval(() => { sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
-setInterval(() => pruneAds(), 3600000).unref();
+// 名前の報告は30日で消す（プライバシーポリシーに書いた保存期間）
+function pruneReports(now = Date.now()) { if (state.reports?.some((r) => now - r.at >= 30 * 86400000)) { state.reports = state.reports.filter((r) => now - r.at < 30 * 86400000); markState(); } }
+setInterval(() => { pruneAds(); pruneReports(); }, 3600000).unref();
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; aDirty = true; persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
