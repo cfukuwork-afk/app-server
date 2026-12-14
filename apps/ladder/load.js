@@ -60,6 +60,14 @@ async function runLevel(roomsN, secs) {
     while (!stop) {
       await sleep(800 + Math.random() * 400);
       const v = g.view;
+      // 試合が終わったら再戦して続ける（1時間の連続負荷のため）
+      if (v && (v.status === 'over' || v.matchOver) && !g.restarting) {
+        g.restarting = true;
+        for (const x of g.T) await post(`/v1/r/${g.code}/again`, x, {});
+        for (const x of g.T.slice(1)) await post(`/v1/r/${g.code}/ready`, x, {});
+        const [st] = await post(`/v1/r/${g.code}/start`, g.T[0], {}); g.restarts = (g.restarts || 0) + (st === 200 ? 1 : 0);
+        g.restarting = false; continue;
+      }
       if (!v || v.status !== 'playing' || Date.now() < g.viewAt + v.startIn || !v.turn) continue;
       const t = g.T.find((x) => v.players.find((p) => p.id === v.turn) && true);
       // 手番の人のトークンを探す（名前ではなく、それぞれの見え方の me で判断する）
@@ -85,7 +93,7 @@ async function runLevel(roomsN, secs) {
   await sleep(secs * 1000);
   const cpu = ((ticks() - t0) / 100) / ((Date.now() - w0) / 1000) * 100;
   const mem = rss();
-  const res = { rooms: roomsN, players: roomsN * NP, watchers: games.reduce((a, g) => a + g.W.length, 0), secs, movesPerSec: +(moves / secs).toFixed(1), p50: pct(lat, 0.5), p95: pct(lat, 0.95), p99: pct(lat, 0.99), pollP50: pct(polls, 0.5), errors, codes: { ...codes }, cpuPct: +cpu.toFixed(1), rssMB: +mem.toFixed(1), status: games.reduce((a, g) => { const k = g.view ? g.view.status : 'none'; a[k] = (a[k] || 0) + 1; return a; }, {}) };
+  const res = { rooms: roomsN, players: roomsN * NP, watchers: games.reduce((a, g) => a + g.W.length, 0), secs, movesPerSec: +(moves / secs).toFixed(1), p50: pct(lat, 0.5), p95: pct(lat, 0.95), p99: pct(lat, 0.99), pollP50: pct(polls, 0.5), errors, codes: { ...codes }, cpuPct: +cpu.toFixed(1), rssMB: +mem.toFixed(1), restarts: games.reduce((a, g) => a + (g.restarts || 0), 0), status: games.reduce((a, g) => { const k = g.view ? g.view.status : 'none'; a[k] = (a[k] || 0) + 1; return a; }, {}) };
   stop = true;
   srv.kill('SIGKILL');
   await Promise.race([Promise.allSettled(tasks), sleep(3000)]);
