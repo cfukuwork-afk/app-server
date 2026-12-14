@@ -1414,7 +1414,7 @@ async function handle(req, res, ip, url, p) {
     const host = { id: newId(), gid, name: cleanName(b.name), ready: true, seen: Date.now() };
     const room = { code: newCode(), host: host.id, settings: cleanSettings(b), rev: 1, status: 'lobby', players: [host], watchers: [], touched: Date.now() };
     rooms.set(room.code, room); roomsDirty = true; aCount('room_create');
-    return reply(200, { token: guestToken(gid), room: view(room, host.id) });
+    return reply(200, { room: view(room, host.id) });
   }
   const m = /^\/v1\/r\/(\d{6})(?:\/(join|ready|settings|team|start|move|again|leave|kick|busy))?$/.exec(p);
   if (!m) return send(res, 404, { error: 'notFound' });
@@ -1428,19 +1428,19 @@ async function handle(req, res, ip, url, p) {
   if (m[2] === 'join' && req.method === 'POST') {
     if (!dictOk(req)) return reply(426, DICT_ERR);
     settle(room);
-    if (mine) { mine.seen = Date.now(); return reply(200, { token: guestToken(gid), room: view(room, mine.id), back: true }); }
+    if (mine) { mine.seen = Date.now(); return reply(200, { room: view(room, mine.id), back: true }); }
     if (room.status === 'lobby' && seats(room).length < room.settings.maxPlayers) {
       const pl = { id: newId(), gid, name: cleanName(b.name), ready: false, seen: Date.now(), team: null };
       room.players.push(pl);
       bumpAndMark(room);
       if (seats(room).length === 2) aCount('room_filled'); // 2人目が入った部屋（参加率）
-      return reply(200, { token: guestToken(gid), room: view(room, pl.id) });
+      return reply(200, { room: view(room, pl.id) });
     }
-    if (watcher) return reply(200, { token: guestToken(gid), room: view(room, null), watching: true });
+    if (watcher) return reply(200, { room: view(room, null), watching: true });
     if (room.watchers.length >= MAX_WATCH) return reply(409, { error: 'full' });
     room.watchers.push({ gid });
     bumpAndMark(room);
-    return reply(200, { token: guestToken(gid), room: view(room, null), watching: true });
+    return reply(200, { room: view(room, null), watching: true });
   }
   if (!mine && !watcher) return send(res, 403, { error: 'notInRoom' });
   if (mine) mine.seen = Date.now(); // 30秒以内に戻れば同じ席で続けられる

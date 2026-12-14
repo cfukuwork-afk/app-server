@@ -29,15 +29,17 @@ async function runLevel(roomsN, secs) {
   const post = async (p, t, body) => { const s = Date.now(); const r = await fetch(B + p, { method: 'POST', headers: H(t), body: JSON.stringify({ rid: rid(), ...body }) }); const j = await r.json(); return [r.status, j, Date.now() - s]; };
   const guest = async () => (await (await fetch(B + '/v1/guest', { method: 'POST' })).json()).token;
 
-  // 部屋を作って4人入れ、始める
+  // 部屋を作って PLAYERS 人入れ（最大8）、始める。WATCHERS 人（最大24）が観戦で待ち受ける
+  const NP = Math.min(8, Number(process.env.PLAYERS || 4)); const NW = Math.min(24, Number(process.env.WATCHERS || 0));
   const games = [];
   for (let i = 0; i < roomsN; i++) {
-    const T = [await guest(), await guest(), await guest(), await guest()];
-    const [, a] = await post('/v1/rooms', T[0], { mode: 'turn', maxPlayers: 4, len: 4, level: 3, rounds: 10, turnSec: 60 });
+    const T = []; for (let k = 0; k < NP; k++) T.push(await guest());
+    const [, a] = await post('/v1/rooms', T[0], { mode: 'turn', maxPlayers: NP, len: 4, level: Number(process.env.LEVEL || (NP > 4 ? 5 : 3)), rounds: 10, turnSec: 60 });
     const code = a.room.code;
-    for (let k = 1; k < 4; k++) { await post(`/v1/r/${code}/join`, T[k], {}); await post(`/v1/r/${code}/ready`, T[k], {}); }
-    await post(`/v1/r/${code}/start`, T[0], {});
-    games.push({ code, T, view: null });
+    for (let k = 1; k < NP; k++) { await post(`/v1/r/${code}/join`, T[k], {}); await post(`/v1/r/${code}/ready`, T[k], {}); }
+    const [ss] = await post(`/v1/r/${code}/start`, T[0], {});
+    const W = []; for (let k = 0; k < NW; k++) { const t = await guest(); const [ws, wb] = await post(`/v1/r/${code}/join`, t, {}); if (ws === 200 && wb.watching) W.push(t); }
+    games.push({ code, T, W, view: null, startStatus: ss });
   }
   const lat = [], polls = []; let errors = 0, moves = 0, stop = false; const codes = {};
   // 全員が待ち受けを開いたままにする
@@ -74,7 +76,7 @@ async function runLevel(roomsN, secs) {
   };
   const cpu0 = process.cpuUsage(); void cpu0;
   const tasks = [];
-  for (const g of games) { g.T.forEach((t, i) => tasks.push(poller(g, t, i))); tasks.push(player(g)); }
+  for (const g of games) { g.T.forEach((t, i) => tasks.push(poller(g, t, i))); g.W.forEach((t) => tasks.push(poller(g, t, -1))); tasks.push(player(g)); }
   // サーバーの CPU を /proc から測る
   const ticks = () => { const f = fs.readFileSync(`/proc/${srv.pid}/stat`, 'utf8').split(') ')[1].split(' '); return Number(f[11]) + Number(f[12]); };
   const rss = () => Number(fs.readFileSync(`/proc/${srv.pid}/status`, 'utf8').match(/VmRSS:\s+(\d+)/)[1]) / 1024;
@@ -83,7 +85,7 @@ async function runLevel(roomsN, secs) {
   await sleep(secs * 1000);
   const cpu = ((ticks() - t0) / 100) / ((Date.now() - w0) / 1000) * 100;
   const mem = rss();
-  const res = { rooms: roomsN, players: roomsN * 4, movesPerSec: +(moves / secs).toFixed(1), p50: pct(lat, 0.5), p95: pct(lat, 0.95), p99: pct(lat, 0.99), pollP50: pct(polls, 0.5), errors, codes: { ...codes }, cpuPct: +cpu.toFixed(1), rssMB: +mem.toFixed(1), status: games.reduce((a, g) => { const k = g.view ? g.view.status : 'none'; a[k] = (a[k] || 0) + 1; return a; }, {}) };
+  const res = { rooms: roomsN, players: roomsN * NP, watchers: games.reduce((a, g) => a + g.W.length, 0), secs, movesPerSec: +(moves / secs).toFixed(1), p50: pct(lat, 0.5), p95: pct(lat, 0.95), p99: pct(lat, 0.99), pollP50: pct(polls, 0.5), errors, codes: { ...codes }, cpuPct: +cpu.toFixed(1), rssMB: +mem.toFixed(1), status: games.reduce((a, g) => { const k = g.view ? g.view.status : 'none'; a[k] = (a[k] || 0) + 1; return a; }, {}) };
   stop = true;
   srv.kill('SIGKILL');
   await Promise.race([Promise.allSettled(tasks), sleep(3000)]);
