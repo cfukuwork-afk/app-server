@@ -223,6 +223,8 @@ test('購入：データ削除・入れ直し・機種変更を何度くり返�
   const ra = jws(tx('wordladder.removeads')); const hs = [];
   for (let i = 0; i < 6; i++) { const g = await newGuest(); await verify(g, [ra]); hs.push(g); }
   assert.equal((await wallet(hs[0])).adsRemoved, false); assert.equal((await wallet(hs[5])).adsRemoved, true);
+  assert.equal((await wallet(hs[0])).displaced, true); assert.equal((await wallet(hs[5])).displaced, undefined);
+  await verify(hs[0], [ra]); assert.equal((await wallet(hs[0])).displaced, undefined); // 復元すれば戻り、知らせも消える
 });
 
 test('購入：1つの購入に24時間で11人目の新しいゲストはつけられない（共有の防止）', async () => {

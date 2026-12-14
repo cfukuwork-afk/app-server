@@ -906,7 +906,7 @@ function entitlements(G) {
 }
 function walletView(G, now = nowMs()) {
   const trials = {}; for (const [k, v] of Object.entries(G.trials || {})) if (v > now) trials[k] = v;
-  return { coins: G.coins, stages: G.stages, now, trials, hints: G.hints || 0, ...entitlements(G) };
+  return { coins: G.coins, stages: G.stages, now, trials, hints: G.hints || 0, ...entitlements(G), ...(G.displaced ? { displaced: true } : {}) };
 }
 /** 購入を1件受け付ける（アプリからの確認・復元、Apple からの通知の両方で使う）。Apple の署名は確かめ済みのもの */
 function acceptTx(gid, G, tx, now = nowMs()) {
@@ -929,9 +929,9 @@ function acceptTx(gid, G, tx, now = nowMs()) {
   rec.users = [...rec.users.filter((u) => u.g !== gid), { g: gid, at: now }];
   while (rec.users.length > IAP_ACTIVE_GUESTS) { // いちばん前に確かめたゲストから外す（復元すれば戻る）
     const old = rec.users.shift(); const og = state.guests[old.g];
-    if (og?.iap?.[ot]) { delete og.iap[ot]; aCount('iap_displaced'); }
+    if (og?.iap?.[ot]) { delete og.iap[ot]; og.displaced = now; aCount('iap_displaced'); } // その端末には「ほかの端末へ移った」と知らせる
   }
-  G.iap = G.iap || {};
+  G.iap = G.iap || {}; delete G.displaced;
   const revoked = !!tx.revocationDate;
   const prev = G.iap[ot];
   G.iap[ot] = { p: tx.productId, tx: String(tx.transactionId), at: pd, seen: now, env: tx.environment, ...(revoked ? { revoked: Number(tx.revocationDate), why: tx.revocationReason ?? null } : {}) };
