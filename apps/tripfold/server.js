@@ -601,7 +601,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end('google-site-verification: google0c47f106904d3106.html');
     }
-    // AdMob の確認用（アプリの開発者サイトの直下に置く）
+    // AdMob の確認用（アプリの開発者サイトの直下に置く）。tripfold.net は全アプリ共通の開発者サイト（Word Ladder も含む）。
+    // AdMob の発行者IDごとに1行。既存の行は消さない。新しい発行者IDが増えたときだけ行を足す
     if (req.method === 'GET' && p === '/app-ads.txt') {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
       return res.end('google.com, pub-7354297559288194, DIRECT, f08c47fec0942fa0\n');

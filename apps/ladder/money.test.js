@@ -397,6 +397,13 @@ test('表示名：不適切な語・連絡先は使えない。報告が3人か�
   const outsider = await newGuest();
   assert.equal((await call('/v1/report', { tok: outsider.tok, body: { where: 'room', code, player: pid } }))[0], 404); // 部屋の外からは報告できない
   for (let i = 0; i < 2; i++) { const w = await newGuest(); await call(`/v1/r/${code}/join`, { tok: w.tok, body: { name: 'W' + i }, headers: { 'x-dict-version': S.DICT_VERSION } }); reporters.push(w); }
+  // 作りたてのゲスト（24時間たっていない）の報告は数えない：大量のゲストでの嫌がらせを防ぐ
+  for (const w of reporters) assert.equal((await call('/v1/report', { tok: w.tok, body: { where: 'room', code, player: pid, reason: 'name' } }))[0], 200);
+  let [, v0] = await call(`/v1/r/${code}`, { tok: host.tok });
+  assert.ok((v0.room || v0).players.some((x) => x.name === 'Rude'), '新しいゲストの報告では隠さない');
+  // 24時間以上たったゲストの報告が3人分そろうと隠す（同じ人への2回目の報告は数えない）
+  state.reports = state.reports.filter((r) => r.target !== target.gid);
+  for (const w of reporters) state.guests[w.gid].created -= 2 * 86400000;
   for (const w of reporters) assert.equal((await call('/v1/report', { tok: w.tok, body: { where: 'room', code, player: pid, reason: 'name' } }))[0], 200);
   assert.equal((await call('/v1/report', { tok: target.tok, body: { where: 'room', code, player: pid } }))[0], 404); // 自分は報告できない
   const [, v] = await call(`/v1/r/${code}`, { tok: host.tok });
@@ -411,6 +418,75 @@ test('表示名：不適切な語・連絡先は使えない。報告が3人か�
   assert.ok(log.list.some((x) => x.action === 'guest_blocked' && x.guest === target.gid));
   // ホストは参加者を退出させられる（前からある）
   assert.equal((await call(`/v1/r/${code}/kick`, { tok: host.tok, body: { player: pid } }))[0], 200);
+});
+
+test('虚偽の報告への備え：1人1日20件まで・報告を悪用したゲストは数えない・管理者が名前を戻すと前の報告は数えない', async () => {
+  const host = await newGuest(); const target = await newGuest();
+  const H = { 'x-dict-version': S.DICT_VERSION };
+  const [, r] = await call('/v1/rooms', { tok: host.tok, body: { name: 'Host' }, headers: H }); const code = r.room.code;
+  const [, j] = await call(`/v1/r/${code}/join`, { tok: target.tok, body: { name: 'Fine' }, headers: H });
+  const pid = j.room.players.find((x) => x.name === 'Fine').id;
+  const rs = [host]; for (let i = 0; i < 3; i++) { const w = await newGuest(); await call(`/v1/r/${code}/join`, { tok: w.tok, body: { name: 'R' + i }, headers: H }); rs.push(w); }
+  for (const w of rs) state.guests[w.gid].created -= 2 * 86400000;
+  // 1人が悪用：管理者が「報告を数えない」にする → その人を含めても2人分なので隠れない
+  assert.equal((await admin('/v1/admin/reporter/ignore', { guest: rs[0].gid }))[0], 200);
+  for (const w of rs.slice(0, 3)) await call('/v1/report', { tok: w.tok, body: { where: 'room', code, player: pid, reason: 'name' } });
+  assert.ok(!state.guests[target.gid].nameHidden);
+  await call('/v1/report', { tok: rs[3].tok, body: { where: 'room', code, player: pid, reason: 'name' } });
+  assert.equal(state.guests[target.gid].nameHidden, 'auto');
+  // 管理者が確かめて戻す → それより前の報告では、もう一度隠れない
+  assert.equal((await admin('/v1/admin/name/hide', { guest: target.gid, hide: false }))[0], 200);
+  for (const w of rs) await call('/v1/report', { tok: w.tok, body: { where: 'room', code, player: pid, reason: 'name' } });
+  assert.ok(!state.guests[target.gid].nameHidden);
+  // 1日20件まで（超えた分は数えない）：今日もう20件送ったゲストの報告は残らない
+  const fresh = await newGuest(); state.guests[fresh.gid].created -= 2 * 86400000;
+  await call(`/v1/r/${code}/join`, { tok: fresh.tok, body: { name: 'Fresh' }, headers: H });
+  for (let i = 0; i < 20; i++) state.reports.push({ at: Date.now(), by: fresh.gid, target: 'g' + String(i).padStart(16, '0'), where: 'room', name: 'x', reason: 'name' });
+  assert.equal((await call('/v1/report', { tok: fresh.tok, body: { where: 'room', code, player: pid, reason: 'name' } }))[0], 200);
+  assert.ok(!state.reports.some((x) => x.by === fresh.gid && x.target === target.gid));
+  const [, log] = await call('/v1/admin/audit', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  assert.ok(log.list.some((x) => x.action === 'reporter_ignored'));
+});
+
+test('ブロック（Guideline 1.2）：ブロックした人は自分には Player と見え、ランキングで見えず、自分がホストの部屋に入れない。解除できる', async () => {
+  const H = { 'x-dict-version': S.DICT_VERSION };
+  const a = await newGuest(); const b = await newGuest();
+  const [, r] = await call('/v1/rooms', { tok: a.tok, body: { name: 'Alice' }, headers: H }); const code = r.room.code;
+  const [, j] = await call(`/v1/r/${code}/join`, { tok: b.tok, body: { name: 'Bob' }, headers: H });
+  const bid = j.room.players.find((x) => x.name === 'Bob').id;
+  // 部屋の外からはブロックできない
+  const c = await newGuest(); assert.equal((await call('/v1/block', { tok: c.tok, body: { where: 'room', code, player: bid } }))[0], 404);
+  assert.equal((await call('/v1/block', { tok: a.tok, body: { where: 'room', code, player: bid } }))[0], 200);
+  // ホストがブロック → 部屋から外れ、もう入れない（部屋がないときと同じ答え）
+  const [, va] = await call(`/v1/r/${code}`, { tok: a.tok }); assert.ok(!(va.room || va).players.some((x) => x.id === bid));
+  const [jc, jb] = await call(`/v1/r/${code}/join`, { tok: b.tok, body: { name: 'Bob' }, headers: H }); assert.equal(jc, 404); assert.equal(jb.error, 'noRoom');
+  // 一覧と解除（相手のゲストIDは見せない）
+  const [, list] = await call('/v1/blocks', { tok: a.tok });
+  assert.equal(list.list.length, 1); assert.equal(list.list[0].name, 'Bob'); assert.ok(!JSON.stringify(list).includes(b.gid));
+  assert.equal((await call('/v1/unblock', { tok: a.tok, body: { key: list.list[0].key } }))[0], 200);
+  assert.equal((await call('/v1/blocks', { tok: a.tok }))[1].list.length, 0);
+  assert.equal((await call(`/v1/r/${code}/join`, { tok: b.tok, body: { name: 'Bob' }, headers: H }))[0], 200);
+  // ほかの参加者がブロック → その人には Player と見える（ほかの人には Bob のまま）
+  const d = await newGuest(); await call(`/v1/r/${code}/join`, { tok: d.tok, body: { name: 'Dan' }, headers: H });
+  const bid2 = (await call(`/v1/r/${code}`, { tok: d.tok }))[1]; const bp = ((bid2.room || bid2).players.find((x) => x.name === 'Bob')).id;
+  await call('/v1/block', { tok: d.tok, body: { where: 'room', code, player: bp } });
+  const [, vd] = await call(`/v1/r/${code}`, { tok: d.tok }); assert.ok((vd.room || vd).players.some((x) => x.id === bp && x.name === 'Player'));
+  const [, va2] = await call(`/v1/r/${code}`, { tok: a.tok }); assert.ok((va2.room || va2).players.some((x) => x.id === bp && x.name === 'Bob'));
+});
+
+test('更新用トークンの猶予の安全性：やり直しは3回まで。さらに前の更新用トークンが使われたら全部失効', async () => {
+  const [, g] = await call('/v1/guest', { body: {} });
+  const [, r1] = await call('/v1/guest/refresh', { body: { refresh: g.refresh } });
+  for (let i = 0; i < 3; i++) assert.equal((await call('/v1/guest/refresh', { body: { refresh: g.refresh } }))[1].token, r1.token);
+  const [xc, xb] = await call('/v1/guest/refresh', { body: { refresh: g.refresh } }); // 4回目：盗まれた可能性
+  assert.equal(xc, 401); assert.equal(xb.error, 'revoked');
+  assert.equal((await call('/v1/wallet', { tok: r1.token }))[1].error, 'revoked');
+  // 2つ前の更新用トークン（猶予の外）
+  const [, h] = await call('/v1/guest', { body: {} });
+  const [, s1] = await call('/v1/guest/refresh', { body: { refresh: h.refresh } });
+  const [, s2] = await call('/v1/guest/refresh', { body: { refresh: s1.refresh } });
+  assert.equal((await call('/v1/guest/refresh', { body: { refresh: h.refresh } }))[1].error, 'revoked');
+  assert.equal((await call('/v1/wallet', { tok: s2.token }))[1].error, 'revoked');
 });
 
 test('広告の内容の上限は G（年齢区分が決まるまで）。サーバーで変えられる', async () => {

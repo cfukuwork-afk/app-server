@@ -138,7 +138,28 @@ const newCode = () => { for (;;) { const c = String(crypto.randomInt(100000, 100
 const newId = () => 'p' + crypto.randomBytes(3).toString('hex');
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Player';
 // 人に見せる名前：管理者が非表示にしたゲスト・報告が重なったゲストの名前は「Player」にする
-const shownName = (gid, name) => (state.guests[gid]?.nameHidden ? 'Player' : name);
+const shownName = (gid, name, viewer) => (state.guests[gid]?.nameHidden || blocks(viewer).has(gid) ? 'Player' : name);
+// ユーザーどうしのブロック（App Store Review Guideline 1.2）：ブロックした人の名前は自分には「Player」と見え、
+// デイリーのランキングでは自分の表示から外れ、自分がホストの部屋には入れなくなる。相手には知らせない
+const MAX_BLOCKS = 500;
+const blocks = (gid) => new Set(gid && state.guests[gid]?.blocks ? state.guests[gid].blocks.map((x) => x.t) : []);
+/** 報告・ブロックの相手を探す（デイリー：その日の rep。部屋：自分も入っている部屋の参加者の id） */
+function findTarget(b, gid) {
+  if (b.where === 'daily' && /^\d{5}$/.test(String(b.day)) && typeof b.rep === 'string') {
+    const d = state.daily[Number(b.day)];
+    const t = d ? Object.keys(d.players).find((g) => repToken(Number(b.day), g) === b.rep) || null : null;
+    return { target: t, where: 'daily', name: t ? d.players[t].name : '' };
+  }
+  if (b.where === 'room' && typeof b.code === 'string' && typeof b.player === 'string') {
+    const room = rooms.get(b.code.toUpperCase());
+    // 部屋の外から名前を当てて報告・ブロックすることはできない
+    const inRoom = room && (room.players.some((x) => x.gid === gid) || room.watchers.some((w) => w.gid === gid));
+    const p = inRoom ? room.players.find((x) => x.id === b.player) : null;
+    return { target: p?.gid || null, where: 'room', name: p?.name || '', room };
+  }
+  return { target: null, where: '', name: '' };
+}
+const blockKey = (by, t) => crypto.createHmac('sha256', KEY).update('block:' + by + ':' + t).digest('base64url').slice(0, 16);
 /** 表示名を確かめる（不適切な語・連絡先・宣伝）。問題があれば理由 */
 const badName = (name) => (name ? NAMES.nameProblem(cleanName(name)) : null);
 const MODES = ['turn', 'survival', 'speed', 'team'];
@@ -435,8 +456,9 @@ function settle(room, now = Date.now()) {
 }
 
 // 見せる形（合言葉は入れない。speed では他の人のはしごは手数だけ。全員終わるまで時間も見せない）
-function view(room, me) {
+function view(room, me, viewerGid) {
   const self = me != null ? room.players.find((p) => p.id === me && !p.left) : null;
+  const vg = viewerGid || self?.gid || null;
   const n = seats(room).length;
   const speed = room.settings.mode === 'speed';
   const now = Date.now();
@@ -463,7 +485,7 @@ function view(room, me) {
     teamScore: room.teamScore || [0, 0],
     lastFail: room.lastFail && now - room.lastFail.at < 4000 ? room.lastFail : null,
     players: seats(room).map((p) => ({
-      id: p.id, name: shownName(p.gid, p.name), ready: !!p.ready && !isBusy(p), busy: isBusy(p), team: p.team ?? null, score: p.score || 0, lives: p.lives ?? LIVES,
+      id: p.id, name: shownName(p.gid, p.name, vg), ready: !!p.ready && !isBusy(p), busy: isBusy(p), team: p.team ?? null, score: p.score || 0, lives: p.lives ?? LIVES,
       out: !!p.out || !!p.elim, elim: !!p.elim, dropped: !!p.dropped, here: now - (p.seen || 0) < 10000,
     })),
     watchers: room.watchers.length,
@@ -552,12 +574,14 @@ const rtHash = (r) => crypto.createHash('sha256').update(r).digest('base64url');
 function issueRefresh(id) {
   const G = state.guests[id];
   const r = `r.${id}.${crypto.randomBytes(32).toString('base64url')}`;
-  G.rt = { h: rtHash(r), tv: tvOf(id), at: Date.now(), prev: G.rt?.h || null };
+  // old：さらに前の更新用トークン（5つまで）。使われたら盗まれた可能性があるので全部失効させる
+  G.rt = { h: rtHash(r), tv: tvOf(id), at: Date.now(), prev: G.rt?.h || null, old: [G.rt?.prev, ...(G.rt?.old || [])].filter(Boolean).slice(0, 5) };
   markState();
   return r;
 }
 // 入れ替えた直後の答えを暗号化して10分だけ残す：更新の途中で通信が切れて答えが届かなかったとき、同じ古い更新用トークンでのやり直しに同じ答えを返す（盗難とみなさない）
 const RT_GRACE_MS = 10 * 60000;
+const RT_REPLAYS = 3; // 猶予の間に同じ答えを返す回数の上限
 const encKey = crypto.createHash('sha256').update('rt-last:').update(KEY).digest();
 function seal(obj) { const iv = crypto.randomBytes(12); const c = crypto.createCipheriv('aes-256-gcm', encKey, iv); const d = Buffer.concat([c.update(JSON.stringify(obj)), c.final()]); return [iv, c.getAuthTag(), d].map((x) => x.toString('base64url')).join('.'); }
 function unseal(s) { try { const [iv, tag, d] = s.split('.').map((x) => Buffer.from(x, 'base64url')); const c = crypto.createDecipheriv('aes-256-gcm', encKey, iv); c.setAuthTag(tag); return JSON.parse(Buffer.concat([c.update(d), c.final()]).toString()); } catch { return null; } }
@@ -590,10 +614,13 @@ function refreshGuest(r) {
   if (!G || !G.rt || (tomb.size && tomb.has(tombOf(id)))) return [401, { error: 'auth' }];
   if (G.revoked || G.rt.tv !== tvOf(id)) return [401, { error: 'revoked' }];
   const h = rtHash(r);
-  if (G.rt.prev && sigOk(h, G.rt.prev) && Date.now() - G.rt.at < RT_GRACE_MS && G.rt.last) { // 入れ替えた直後のやり直し（答えが届かなかった）：同じ答え
-    const again = unseal(G.rt.last); if (again) { aCount('token_refresh_retry'); return [200, again]; }
+  // 入れ替えた直後のやり直し（答えが届かなかった・同時に期限が切れた）：新しく作らず同じ答えを返す。
+  // 安全のため：10分以内・3回まで。新しい更新用トークンがもう使われていたら（相手が先に進んでいる）やり直しは認めない
+  if (G.rt.prev && sigOk(h, G.rt.prev) && Date.now() - G.rt.at < RT_GRACE_MS && G.rt.last && (G.rt.replays || 0) < RT_REPLAYS) {
+    const again = unseal(G.rt.last);
+    if (again) { G.rt.replays = (G.rt.replays || 0) + 1; markState(); aCount('token_refresh_retry'); if (G.rt.replays > 1) audit('auto', 'token_retry', { guest: id, n: G.rt.replays }); return [200, again]; }
   }
-  if (G.rt.prev && sigOk(h, G.rt.prev)) { // 入れ替えから10分を過ぎて古い更新用トークンが使われた：盗まれた可能性 → 全部失効
+  if ((G.rt.prev && sigOk(h, G.rt.prev)) || (G.rt.old || []).some((x) => sigOk(h, x))) { // 猶予を過ぎた・回数を超えた・さらに前の更新用トークン。入れ替えから10分を過ぎて古い更新用トークンが使われた：盗まれた可能性 → 全部失効
     G.tv = tvOf(id) + 1; delete G.rt; markState(); aCount('token_reuse'); audit('auto', 'token_reuse', { guest: id });
     return [401, { error: 'revoked' }];
   }
@@ -1165,8 +1192,15 @@ async function handle(req, res, ip, url, p) {
     // 名前を非表示にする／戻す（ランキング・部屋で「Player」になる）
     if (p === '/v1/admin/name/hide' && req.method === 'POST') {
       const T = state.guests[String(ab.guest || '')]; if (!T) return send(res, 404, { error: 'notFound' });
-      if (ab.hide === false) delete T.nameHidden; else T.nameHidden = 'admin';
+      if (ab.hide === false) { delete T.nameHidden; T.nameCleared = Date.now(); } else T.nameHidden = 'admin';
       markState(); audit('admin', ab.hide === false ? 'name_shown' : 'name_hidden', { guest: ab.guest, note: String(ab.note || '').slice(0, 100) });
+      return send(res, 200, { ok: true });
+    }
+    // 報告を悪用したゲストの報告を数えない／戻す
+    if (p === '/v1/admin/reporter/ignore' && req.method === 'POST') {
+      const T = state.guests[String(ab.guest || '')]; if (!T) return send(res, 404, { error: 'notFound' });
+      if (ab.ignore === false) delete T.reportsIgnored; else T.reportsIgnored = Date.now();
+      markState(); audit('admin', ab.ignore === false ? 'reporter_counted' : 'reporter_ignored', { guest: ab.guest, note: String(ab.note || '').slice(0, 100) });
       return send(res, 200, { ok: true });
     }
     // 迷惑なゲストを止める（部屋に入れない・デイリーのランキングに載らない）／戻す
@@ -1247,26 +1281,43 @@ async function handle(req, res, ip, url, p) {
 
   // 表示名の報告（ランキング・部屋の参加者）。同じ人が3人以上から報告されたら、確認までその人の名前を「Player」にする
   if (p === '/v1/report' && req.method === 'POST') {
-    let target = null; let where = '';
-    if (b.where === 'daily' && /^\d{5}$/.test(String(b.day)) && typeof b.rep === 'string') {
-      const d = state.daily[Number(b.day)]; where = 'daily';
-      if (d) target = Object.keys(d.players).find((g) => repToken(Number(b.day), g) === b.rep) || null;
-    } else if (b.where === 'room' && typeof b.code === 'string' && typeof b.player === 'string') {
-      const room = rooms.get(b.code.toUpperCase()); where = 'room';
-      // 報告できるのは同じ部屋の参加者だけ（部屋の外から名前を当てて報告することはできない）
-      target = room && room.players.some((x) => x.gid === gid) ? room.players.find((x) => x.id === b.player)?.gid || null : null;
-    }
+    const { target, where, name: tname } = findTarget(b, gid);
     if (!target || target === gid || !state.guests[target]) return reply(404, { error: 'notFound' });
     const reason = ['name', 'cheat', 'other'].includes(b.reason) ? b.reason : 'name';
-    state.reports = (state.reports || []).filter((r) => Date.now() - r.at < 30 * 86400000).slice(-1999);
-    if (!state.reports.some((r) => r.by === gid && r.target === target && Date.now() - r.at < 86400000)) {
-      const name = where === 'daily' ? state.daily[Number(b.day)].players[target].name : rooms.get(b.code.toUpperCase()).players.find((x) => x.gid === target).name;
-      state.reports.push({ at: Date.now(), by: gid, target, where, name: String(name).slice(0, 16), reason });
-      const by = new Set(state.reports.filter((r) => r.target === target && Date.now() - r.at < 7 * 86400000).map((r) => r.by));
+    const now2 = Date.now();
+    state.reports = (state.reports || []).filter((r) => now2 - r.at < 30 * 86400000).slice(-1999);
+    // 悪意のある虚偽の報告への備え：
+    // - 同じ人への報告は1人1日1回。1人が1日に送れる報告は20件まで（超えた分は受け付けたと答えて数えない）
+    // - 自動で名前を隠すのは、作って24時間たったゲストの報告が3人分集まったときだけ（作りたてのゲストを大量に使えない）
+    // - 自動で行うのは名前を「Player」に替えることだけ。利用停止は管理者が確かめてから
+    // - 管理者が名前を戻したら、それより前の報告は数えない。報告を悪用したゲストは管理者が「報告を数えない」にできる
+    const mineToday = state.reports.filter((r) => r.by === gid && now2 - r.at < 86400000);
+    if (mineToday.length < 20 && !mineToday.some((r) => r.target === target)) {
+      state.reports.push({ at: now2, by: gid, target, where, name: String(tname).slice(0, 16), reason });
       const T = state.guests[target];
-      if (by.size >= 3 && !T.nameHidden && reason === 'name') { T.nameHidden = 'auto'; audit('auto', 'name_hidden', { guest: target, name, reports: by.size }); }
+      const trusted = (r) => { const R = state.guests[r.by]; return R && !R.reportsIgnored && now2 - (R.created || now2) >= 86400000; };
+      const by = new Set(state.reports.filter((r) => r.target === target && r.reason === 'name' && now2 - r.at < 7 * 86400000 && r.at > (T.nameCleared || 0) && trusted(r)).map((r) => r.by));
+      if (by.size >= 3 && !T.nameHidden && reason === 'name') { T.nameHidden = 'auto'; audit('auto', 'name_hidden', { guest: target, name: tname, reports: by.size }); }
       markState(); aCount('report:' + reason);
     }
+    return reply(200, { ok: true });
+  }
+  // ブロック：相手は報告と同じ方法で指す（デイリーは rep、部屋は同じ部屋の参加者の id）。ホストが部屋の参加者をブロックすると、その人は部屋から外れる
+  if (p === '/v1/block' && req.method === 'POST') {
+    const { target, name: tname, room } = findTarget(b, gid);
+    if (!target || target === gid || !state.guests[target]) return reply(404, { error: 'notFound' });
+    const list = (G.blocks = G.blocks || []);
+    if (!list.some((x) => x.t === target)) { list.push({ t: target, name: String(tname).slice(0, 16), at: Date.now() }); if (list.length > MAX_BLOCKS) list.splice(0, list.length - MAX_BLOCKS); }
+    if (room && room.status === 'lobby') { const me2 = room.players.find((x) => x.gid === gid && !x.left); const t = room.players.find((x) => x.gid === target && !x.left);
+      if (me2 && t && room.host === me2.id && t.id !== room.host) { t.left = true; bumpAndMark(room); } }
+    markState(); aCount('block');
+    return reply(200, { ok: true });
+  }
+  if (p === '/v1/blocks' && req.method === 'GET') {
+    return send(res, 200, { list: (G.blocks || []).slice().reverse().map((x) => ({ key: blockKey(gid, x.t), name: shownName(x.t, x.name), at: x.at })) });
+  }
+  if (p === '/v1/unblock' && req.method === 'POST') {
+    G.blocks = (G.blocks || []).filter((x) => blockKey(gid, x.t) !== b.key); markState();
     return reply(200, { ok: true });
   }
   // 古い形のトークン（期限なし）を新しい形（期限つき＋更新用）に替える。替えたあとは古い形を使えない
@@ -1392,11 +1443,12 @@ async function handle(req, res, ip, url, p) {
     if (p === '/v1/daily' && req.method === 'GET') return send(res, 200, status());
     if (p === '/v1/daily/board' && req.method === 'GET') {
       const want = Number(url.searchParams.get('day')); const bd = Number.isInteger(want) && want <= day && want >= day - 30 ? want : day;
+      const bl = blocks(gid);
       const list = dailyRank(bd);
       const mine = list.find((e) => e.gid === gid);
       const row = (e) => ({ rank: e.rank, name: e.name, moves: e.moves, real: e.real, pen: e.pen, total: e.total, me: e.gid === gid, ...(e.gid === gid ? {} : { rep: repToken(bd, e.gid) }) });
       // 確定：その日の挑戦が終わる時刻（翌日の UTC 0時 + 0時をまたいだ挑戦の猶予1時間）を過ぎたら。それまでは集計中
-      return send(res, 200, { day: bd, top: list.slice(0, 50).map(row), me: mine ? row(mine) : null, count: list.length, final: now >= (bd + 1) * 86400000 + DAILY_CARRY_MS });
+      return send(res, 200, { day: bd, top: list.filter((e) => !bl.has(e.gid)).slice(0, 50).map(row), me: mine ? row(mine) : null, count: list.length, final: now >= (bd + 1) * 86400000 + DAILY_CARRY_MS });
     }
     if (p === '/v1/daily/history' && req.method === 'GET') {
       const out = [];
@@ -1500,6 +1552,8 @@ async function handle(req, res, ip, url, p) {
     settle(room);
     if (!mine && G.blocked) return reply(403, { error: 'blocked' });
     if (!mine && badName(b.name)) return reply(400, { error: 'badName', why: badName(b.name) });
+    // ホストがブロックした人は入れない（部屋がないときと同じ答えにして、ブロックされたことは知らせない）
+    if (!mine) { const host = room.players.find((x) => x.id === room.host); if (host && blocks(host.gid).has(gid)) return reply(404, { error: 'noRoom' }); }
     if (mine) { mine.seen = Date.now(); return reply(200, { room: view(room, mine.id), back: true }); }
     if (room.status === 'lobby' && seats(room).length < room.settings.maxPlayers) {
       const pl = { id: newId(), gid, name: cleanName(b.name), ready: false, seen: Date.now(), team: null };
@@ -1508,11 +1562,11 @@ async function handle(req, res, ip, url, p) {
       if (seats(room).length === 2) aCount('room_filled'); // 2人目が入った部屋（参加率）
       return reply(200, { room: view(room, pl.id) });
     }
-    if (watcher) return reply(200, { room: view(room, null), watching: true });
+    if (watcher) return reply(200, { room: view(room, null, gid), watching: true });
     if (room.watchers.length >= MAX_WATCH) return reply(409, { error: 'full' });
     room.watchers.push({ gid });
     bumpAndMark(room);
-    return reply(200, { room: view(room, null), watching: true });
+    return reply(200, { room: view(room, null, gid), watching: true });
   }
   if (!mine && !watcher) return send(res, 403, { error: 'notInRoom' });
   if (mine) mine.seen = Date.now(); // 30秒以内に戻れば同じ席で続けられる
@@ -1522,7 +1576,7 @@ async function handle(req, res, ip, url, p) {
   // 見る（変化があるまで待つ）
   if (!m[2] && req.method === 'GET') {
     const since = Number(url.searchParams.get('since') || 0);
-    if (room.rev > since) return send(res, 200, view(room, myId));
+    if (room.rev > since) return send(res, 200, view(room, myId, gid));
     const set = waiters.get(room.code) || new Set();
     waiters.set(room.code, set);
     let done = false;
