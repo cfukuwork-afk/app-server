@@ -1,0 +1,28 @@
+name: skylab-probe
+# 本番の /api/sky が ECMWF IFS 9km の層の雲（hours[].ifs）を返しているかを確かめる（sky-1.7.0 の確認）。
+# 結果は数だけを注記（annotation）に出す。位置は空港の座標だけを使う（ユーザーの位置は使わない）
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          for p in "51.5,-0.5" "49.0,2.5" "35.6,139.8" "69.7,18.9" "61.2,-150.0"; do
+            lat=${p%,*}; lon=${p#*,}
+            j=$(curl -s -m 60 "https://skylab.160-251-171-249.sslip.io/api/sky?lat=$lat&lon=$lon")
+            s=$(echo "$j" | python3 -c "
+          import json,sys
+          try:
+              j=json.load(sys.stdin)
+          except Exception as e:
+              print('parse_error'); sys.exit()
+          w=j.get('weather') or {}; h=w.get('hours') or []
+          n=sum(1 for x in h if x.get('ifs')); 
+          print('engine', j.get('engine'), 'hours', len(h), 'with_ifs', n, 'err', j.get('weather_error'), 'ifs_layered_in_cal', 'ifs_layered' in (j.get('calibration') or {}))")
+            echo "::notice title=$p::$s"
+            sleep 2
+          done

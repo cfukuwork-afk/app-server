@@ -11,6 +11,7 @@ on:
       step: {description: '何日おきの 00Z 実行を使うか', default: '4'}
       from_run: {description: 'IFS を取得済みの実行 ID（指定すると取得を飛ばす）', default: ''}
       tag: {description: '結果の保存先 results/cloud_ifs<tag>', default: ''}
+      variant: {description: '追加の比較（hc13：IFS の中層を別の区分にした表）', default: ''}
 permissions:
   contents: write
   actions: read
@@ -62,7 +63,7 @@ jobs:
         if: inputs.from_run != ''
         with: {path: skylab-train/ifs, pattern: 'ifs-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
       - name: eval
-        run: cd skylab-train && MODE=eval DUMPS=dumps IFSDIR=ifs OUT=out python3 experiment_cloud_ifs_layers.py 2>&1 | tee eval_log.txt
+        run: cd skylab-train && MODE=eval VARIANT=${{ inputs.variant }} DUMPS=dumps IFSDIR=ifs OUT=out python3 experiment_cloud_ifs_layers.py 2>&1 | tee eval_log.txt
       - name: save
         if: always()
         run: |

@@ -18,6 +18,11 @@ MODE=eval  ：experiment_cloud_pool.py の書き出し（ctr-*：地点・時刻
   B4L_loso ：B4L をその空港を除いた同じ地域の空港で作る（空港以外の地点での成績の代わり）＝ 主に見るもの
   climatology：空港×月の晴れ間の割合（学習期間、任意の地点では使えない参考）
 
+VARIANT=hc13（H-C13、2026-12-14 事前登録）：IFS の表を「下層 10 区分 × 中層 2 区分（<30, ≥30）× 上層 3 区分」の 3D にした
+  I_3d／B4M（3 モデルの全雲量の表＋IFS 3D 表を平均→再較正）／B4M_loso を足し、B4M_loso − B4L_loso（今アプリにある sky-1.7.0 の方式）の
+  95% 区間を出す。採用条件：地域ごとに区間の上限が 1・2・3 日先のすべてで 0 未満 → その地域だけ B4M に替える候補。
+  H-C13 の「支持」は日本で条件を満たし、かつ他の地域で悪化しない（区間の上限 +0.002 以下）こと。
+
 事前に決めた採用条件（2026-12-12、結果を見る前。BENCHMARK_RESULTS.md にも記録）：
   地域ごとに、B4L_loso − DEP の 95% 区間（日単位ブロックのブートストラップ 1000 回）の上限が 1・2・3 日先のすべてで 0 未満
   → その地域で、6 時間より先 3 日先までに B4L の表を使う「採用候補」。エンジンの変更（ECMWF の層の取得）が要るので、
@@ -110,6 +115,8 @@ from sklearn.isotonic import IsotonicRegression
 
 APP_MODELS = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless']
 HB = [30, 70]
+MB = [30]
+VARIANT = os.environ.get('VARIANT', '')
 cur = json.load(open(os.path.join(HERE, '..', 'apps', 'skylab', 'calibration.json')))
 DEP = (cur.get('regional') or {}).get('regions', {})
 LEADS = [int(x) for x in os.environ.get('LEADS', '1,2,3').split(',')]
@@ -158,6 +165,19 @@ def apply2d(T, lm, h):
     return out
 
 
+def tab3d(lo, mi, h, y):
+    k = np.digitize(mi, MB) * 3 + hb(h)
+    return [bin_table(lo[k == i], y[k == i]) for i in range(6)]
+
+
+def apply3d(T, lo, mi, h):
+    out = np.empty(len(lo)); k = np.digitize(mi, MB) * 3 + hb(h)
+    for i in range(6):
+        m = k == i
+        out[m] = apply_tab(T[i], lo[m])
+    return out
+
+
 def arr(g, L):
     rows = D[g]['rows']; data = I[g]['data']
     out = []
@@ -176,7 +196,7 @@ def arr(g, L):
     X = np.array([[np.nan if x is None else x for x in r[4:7]] for r, _, _ in out], float).reshape(-1, 3)
     Z = np.array([z for _, _, z in out], float).reshape(-1, 4)
     lm = 100 - (100 - Z[:, 1]) * (100 - Z[:, 2]) / 100
-    return dict(X=X, tot=Z[:, 0], lm=lm, hi=Z[:, 3], y=np.array([r[3] for r, _, _ in out], float),
+    return dict(X=X, tot=Z[:, 0], lm=lm, lo=Z[:, 1], mi=Z[:, 2], hi=Z[:, 3], y=np.array([r[3] for r, _, _ in out], float),
                 st=np.array([r[0] for r, _, _ in out]), test=np.array([t >= split for _, t, _ in out], bool),
                 day=np.array([t.date().toordinal() for _, t, _ in out]), mon=np.array([t.month for _, t, _ in out]))
 
@@ -194,26 +214,36 @@ def dep_predict(g, X, L):
 
 
 class B4L:
+    three = False
+
     def __init__(self, A, m):
         X, y = A['X'][m], A['y'][m]
         self.tabs = [bin_table(X[~np.isnan(X[:, j]), j], y[~np.isnan(X[:, j])]) for j in range(3)]
-        self.t2 = tab2d(A['lm'][m], A['hi'][m], y)
-        self.iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(self._mean(X, A['lm'][m], A['hi'][m]), y)
+        self.t2 = tab3d(A['lo'][m], A['mi'][m], A['hi'][m], y) if self.three else tab2d(A['lm'][m], A['hi'][m], y)
+        self.iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(self._mean(A, m), y)
 
-    def _mean(self, X, lm, hi):
+    def _mean(self, A, m):
+        X = A['X'][m]
         P = np.full((len(X), 4), np.nan)
         for j, tab in enumerate(self.tabs):
             ok = ~np.isnan(X[:, j]); P[ok, j] = apply_tab(tab, X[ok, j])
-        P[:, 3] = apply2d(self.t2, lm, hi)
+        P[:, 3] = apply3d(self.t2, A['lo'][m], A['mi'][m], A['hi'][m]) if self.three else apply2d(self.t2, A['lm'][m], A['hi'][m])
         return np.nanmean(P, 1)
 
     def predict(self, A, m):
-        return self.iso.predict(self._mean(A['X'][m], A['lm'][m], A['hi'][m]))
+        return self.iso.predict(self._mean(A, m))
 
     def export(self, n):
+        lay = {'high_bins': HB, 'tables': [[round(float(p), 4) for p in t] for t in self.t2]}
+        if self.three:
+            lay = {'x': 'low', 'mid_bins': MB, 'high_bins': HB, 'index': 'mid_bin*3+high_bin', 'tables': lay['tables']}
         return {'models': {mm: [round(float(p), 4) for p in t] for mm, t in zip(APP_MODELS, self.tabs)},
-                'ifs_layered': {'high_bins': HB, 'tables': [[round(float(p), 4) for p in t] for t in self.t2]},
+                'ifs_layered' + ('_3d' if self.three else ''): lay,
                 'recal': {'x': [round(float(v), 4) for v in self.iso.X_thresholds_], 'y': [round(float(v), 4) for v in self.iso.y_thresholds_]}, 'n_train': int(n)}
+
+
+class B4M(B4L):
+    three = True
 
 
 def corp(p, y):
@@ -252,11 +282,21 @@ for g in REG:
             if mtr.sum() > 500:
                 lo[mte] = B4L(A, mtr).predict(A, mte)
         P['B4L_loso'] = lo[te]
+        if VARIANT == 'hc13':
+            P['I_3d'] = apply3d(tab3d(A['lo'][tr], A['mi'][tr], A['hi'][tr], A['y'][tr]), A['lo'][te], A['mi'][te], A['hi'][te])
+            bm = B4M(A, tr); P['B4M'] = bm.predict(A, te)
+            tables.setdefault(g, {})[str(L) + '_B4M'] = bm.export(tr.sum())
+            lo2 = np.full(len(A['y']), np.nan)
+            for s in np.unique(A['st']):
+                mtr = tr & (A['st'] != s); mte = A['st'] == s
+                if mtr.sum() > 500:
+                    lo2[mte] = B4M(A, mtr).predict(A, mte)
+            P['B4M_loso'] = lo2[te]
         cl = {}
         for s, mo, yy in zip(A['st'][tr], A['mon'][tr], A['y'][tr]):
             c = cl.setdefault((s, mo), [0, 0]); c[0] += yy; c[1] += 1
         P['climatology'] = np.array([(cl.get((s, mo), [0, 0])[0] + 1) / (cl.get((s, mo), [0, 0])[1] + 2) for s, mo in zip(A['st'][te], A['mon'][te])])
-        ok = ~np.isnan(P['B4L_loso'])
+        ok = ~np.isnan(P['B4L_loso']) & ~np.isnan(P.get('B4M_loso', P['B4L_loso']))
         se = {k: (v[ok] - y[ok]) ** 2 for k, v in P.items()}
         day = A['day'][te][ok]
         r = {'n': int(ok.sum()), 'days': int(len(np.unique(day))), 'dep_kind': kind,
@@ -266,11 +306,20 @@ for g in REG:
         for s in np.unique(A['st'][te][ok]):
             m = A['st'][te][ok] == s
             stw[s] = [round(float(se['DEP'][m].mean()), 4), round(float(se['B4L_loso'][m].mean()), 4), int(m.sum())]
+            if VARIANT == 'hc13':
+                stw[s].append(round(float(se['B4M_loso'][m].mean()), 4))
         r['stations_DEP_vs_B4L_loso'] = stw
+        if VARIANT == 'hc13':
+            r['ci_B4M_loso_vs_B4L_loso'] = boot_ci(se['B4M_loso'], se['B4L_loso'], day)
+            r['ci_I_3d_vs_I_2d'] = boot_ci(se['I_3d'], se['I_2d'], day)
         res['regions'][g][str(L)] = r
-        print(g, L, json.dumps({k: v['brier'] for k, v in r['scores'].items()}), 'n', r['n'], 'ci', r['ci_vs_DEP']['B4L_loso'], flush=True)
+        print(g, L, json.dumps({k: v['brier'] for k, v in r['scores'].items()}), 'n', r['n'], 'ci', r['ci_vs_DEP']['B4L_loso'], 'hc13', r.get('ci_B4M_loso_vs_B4L_loso'), flush=True)
     rr = res['regions'][g]
     res['regions'][g]['rule_pass'] = all(str(L) in rr and rr[str(L)]['ci_vs_DEP']['B4L_loso'][1] < 0 for L in LEADS)
+    if VARIANT == 'hc13':
+        rr['rule_hc13_better'] = all(str(L) in rr and rr[str(L)]['ci_B4M_loso_vs_B4L_loso'][1] < 0 for L in LEADS)
+        rr['rule_hc13_not_worse'] = all(str(L) in rr and rr[str(L)]['ci_B4M_loso_vs_B4L_loso'][1] <= 0.002 for L in LEADS)
+        print('RULE_HC13', g, rr['rule_hc13_better'], rr['rule_hc13_not_worse'], flush=True)
     print('RULE', g, res['regions'][g]['rule_pass'], flush=True)
 
 os.makedirs(OUT, exist_ok=True)
