@@ -3039,7 +3039,7 @@ var NodeEventKind;
 })(NodeEventKind || (NodeEventKind = {}));
 
 // src/sky.ts
-var ENGINE_VERSION = "sky-1.8.0";
+var ENGINE_VERSION = "sky-1.9.0";
 var nearestLead = (leads, leadH) => {
   const day = Math.max(1, Math.round(leadH / 24));
   return leads.map(Number).sort((a, b) => a - b).reduce((a, b) => Math.abs(b - day) < Math.abs(a - day) ? b : a);
@@ -3076,9 +3076,18 @@ function pClearLayered(leadH, cal, h, lat, lon) {
   const L = cal?.layered;
   if (!L || !(leadH < L.max_lead_h)) return null;
   const g = regionName(cal, lat, lon);
-  const tab = g ? L.regions[g] : void 0;
   const low = h.cloud_cover_low?.mean, mid = h.cloud_cover_mid?.mean, high = h.cloud_cover_high?.mean;
-  if (!tab || tab.length !== 10 * (L.high_bins.length + 1) || low == null || mid == null || high == null) return null;
+  if (low == null || mid == null || high == null) return null;
+  const t3 = g && L.mid_bins ? L.regions3d?.[g] : void 0;
+  if (t3 && t3.length === 10 * (L.mid_bins.length + 1) * (L.high_bins.length + 1)) {
+    let mb = 0, hb2 = 0;
+    while (mb < L.mid_bins.length && mid >= L.mid_bins[mb]) mb++;
+    while (hb2 < L.high_bins.length && high >= L.high_bins[hb2]) hb2++;
+    const p2 = t3[(mb * (L.high_bins.length + 1) + hb2) * 10 + Math.min(9, Math.max(0, Math.floor(Math.max(0, Math.min(100, low)) / 10)))];
+    if (p2 != null && isFinite(p2)) return Math.max(0, Math.min(1, p2));
+  }
+  const tab = g ? L.regions[g] : void 0;
+  if (!tab || tab.length !== 10 * (L.high_bins.length + 1)) return null;
   const lm = 100 * (1 - (1 - Math.max(0, Math.min(100, low)) / 100) * (1 - Math.max(0, Math.min(100, mid)) / 100));
   let hb = 0;
   while (hb < L.high_bins.length && high >= L.high_bins[hb]) hb++;
