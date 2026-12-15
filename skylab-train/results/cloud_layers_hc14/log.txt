@@ -1,0 +1,22 @@
+loaded africa_me 181032
+loaded arctic_na 72623
+loaded europe 338938
+loaded japan 187439
+loaded nordic_arctic 120791
+loaded oceania 168859
+loaded s_america 213971
+loaded trop_asia 241572
+loaded uk 266463
+loaded us 290629
+region africa_me 82626 {"R_2d": 0.1217, "R_3d": 0.1069, "R_3d_m3": 0.1067, "R_2d_loso": 0.1288, "R_3d_loso": 0.1163, "REG": 0.1362, "climatology": 0.1357} {"R_3d_loso-R_2d_loso": [-0.0141, -0.0108], "R_3d-R_2d": [-0.0163, -0.0133], "R_3d_m3-R_3d": [-0.0004, -0.0], "R_3d_loso-REG": [-0.0222, -0.0176]}
+region arctic_na 33180 {"R_2d": 0.1336, "R_3d": 0.1374, "R_3d_m3": 0.1356, "R_2d_loso": 0.1365, "R_3d_loso": 0.1405, "REG": 0.1309, "climatology": 0.2163} {"R_3d_loso-R_2d_loso": [0.0026, 0.0054], "R_3d-R_2d": [0.0023, 0.0052], "R_3d_m3-R_3d": [-0.0029, -0.0006], "R_3d_loso-REG": [0.007, 0.0124]}
+region europe 154846 {"R_2d": 0.1353, "R_3d": 0.0982, "R_3d_m3": 0.098, "R_2d_loso": 0.1363, "R_3d_loso": 0.0994, "DEP16": 0.1353, "REG": 0.1547, "climatology": 0.1778} {"R_3d_loso-R_2d_loso": [-0.0395, -0.0344], "R_3d-R_2d": [-0.0397, -0.0346], "R_3d_m3-R_3d": [-0.0004, -0.0001], "R_3d-DEP16": [-0.0397, -0.0346], "R_2d-DEP16": [-0.0, 0.0], "R_3d_loso-REG": [-0.0581, -0.0526]}
+region japan 87005 {"R_2d": 0.1429, "R_3d": 0.1392, "R_3d_m3": 0.1381, "R_2d_loso": 0.1441, "R_3d_loso": 0.1409, "DEP16": 0.1429, "REG": 0.1469, "climatology": 0.2405} {"R_3d_loso-R_2d_loso": [-0.0045, -0.0019], "R_3d-R_2d": [-0.0051, -0.0024], "R_3d_m3-R_3d": [-0.0015, -0.0007], "R_3d-DEP16": [-0.0051, -0.0024], "R_2d-DEP16": [-0.0, -0.0], "R_3d_loso-REG": [-0.0082, -0.004]}
+region nordic_arctic 55097 {"R_2d": 0.1746, "R_3d": 0.1316, "R_3d_m3": 0.1317, "R_2d_loso": 0.1762, "R_3d_loso": 0.1353, "DEP16": 0.1746, "REG": 0.1898, "climatology": 0.2535} {"R_3d_loso-R_2d_loso": [-0.0446, -0.037], "R_3d-R_2d": [-0.0467, -0.039], "R_3d_m3-R_3d": [-0.0, 0.0003], "R_3d-DEP16": [-0.0467, -0.039], "R_2d-DEP16": [-0.0, 0.0], "R_3d_loso-REG": [-0.0602, -0.0486]}
+region oceania 77336 {"R_2d": 0.1588, "R_3d": 0.1443, "R_3d_m3": 0.1442, "R_2d_loso": 0.16, "R_3d_loso": 0.1453, "climatology": 0.2254} {"R_3d_loso-R_2d_loso": [-0.0167, -0.013], "R_3d-R_2d": [-0.0164, -0.0128], "R_3d_m3-R_3d": [-0.0005, 0.0001]}
+region s_america 99722 {"R_2d": 0.1522, "R_3d": 0.1422, "R_3d_m3": 0.1413, "R_2d_loso": 0.1559, "R_3d_loso": 0.147, "climatology": 0.2263} {"R_3d_loso-R_2d_loso": [-0.0108, -0.007], "R_3d-R_2d": [-0.0119, -0.0082], "R_3d_m3-R_3d": [-0.0013, -0.0004]}
+region trop_asia 110584 {"R_2d": 0.1612, "R_3d": 0.162, "R_3d_m3": 0.1616, "R_2d_loso": 0.1853, "R_3d_loso": 0.1901, "REG": 0.1769, "climatology": 0.1146} {"R_3d_loso-R_2d_loso": [0.0037, 0.0058], "R_3d-R_2d": [-0.0, 0.0015], "R_3d_m3-R_3d": [-0.0006, -0.0001], "R_3d_loso-REG": [0.0113, 0.0152]}
+region uk 122111 {"R_2d": 0.1854, "R_3d": 0.1431, "R_3d_m3": 0.1427, "R_2d_loso": 0.1859, "R_3d_loso": 0.1437, "DEP16": 0.1854, "REG": 0.2019, "climatology": 0.2383} {"R_3d_loso-R_2d_loso": [-0.0452, -0.0392], "R_3d-R_2d": [-0.0453, -0.0393], "R_3d_m3-R_3d": [-0.0005, -0.0001], "R_3d-DEP16": [-0.0453, -0.0393], "R_2d-DEP16": [-0.0, 0.0], "R_3d_loso-REG": [-0.063, -0.0537]}
+region us 132707 {"R_2d": 0.1054, "R_3d": 0.1096, "R_3d_m3": 0.1065, "R_2d_loso": 0.1061, "R_3d_loso": 0.1103, "REG": 0.1058, "climatology": 0.2468} {"R_3d_loso-R_2d_loso": [0.0038, 0.0047], "R_3d-R_2d": [0.0037, 0.0047], "R_3d_m3-R_3d": [-0.0036, -0.0025], "R_3d_loso-REG": [0.0035, 0.0055]}
+rule {"text": "層の表がある地域：R_3d_loso−R_2d_loso と R_3d−DEP16 の95%区間の上限がともに0未満。米国・アラスカ/カナダ：R_3d_loso−REG の上限が0未満。支持＝英国・欧州大陸・北欧北部で合格", "checks": {"uk": true, "europe": true, "nordic_arctic": true, "japan": true, "us": false, "arctic_na": false}, "supported": true}
+done
