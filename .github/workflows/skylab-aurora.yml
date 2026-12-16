@@ -1,0 +1,26 @@
+name: skylab-aurora
+# オーロラの正解ラベル（THEMIS 全天カメラの分類、Johnson ほか 2024, Dryad）と Kp の取得可否を調べる（H-A1/H-A2 の準備）
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: 'probe', default: 'probe'}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: probe
+        if: inputs.mode == 'probe'
+        run: cd skylab-aurora && OUT=out python probe_aurora.py 2>&1 | tail -150
+      - name: save
+        if: always()
+        run: |
+          d=skylab-aurora/results/${{ inputs.mode }}; mkdir -p $d
+          cp skylab-aurora/out/* $d/ 2>/dev/null || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-aurora/results && git commit -m "SkyLab aurora ${{ inputs.mode }}" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
