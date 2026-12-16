@@ -1,0 +1,2129 @@
+[
+ {
+  "query": "Vannitsem 2021 Statistical postprocessing for weather forecasts review challenges and avenues in a big data world",
+  "hits": [
+   {
+    "doi": "10.1016/b978-0-12-812372-0.00010-8",
+    "title": "Postprocessing of Long-Range Forecasts",
+    "authors": [
+     "Van Schaeybroeck B",
+     "Vannitsem S"
+    ],
+    "venue": "Statistical Postprocessing of Ensemble Forecasts",
+    "year": 2018,
+    "volume": null,
+    "issue": null,
+    "page": "267-290",
+    "type": "book-chapter"
+   },
+   {
+    "doi": "10.1175/bams-d-19-0308.1",
+    "title": "Statistical Postprocessing for Weather Forecasts: Review, Challenges, and Avenues in a Big Data World",
+    "authors": [
+     "Vannitsem S",
+     "Bremnes J",
+     "Demaeyer J",
+     "Evans G",
+     "Flowerdew J",
+     "Hemri S",
+     "Lerch S",
+     "Roberts N",
+     "Theis S",
+     "Atencia A",
+     "Ben Bouallègue Z",
+     "Bhend J",
+     "Dabernig M",
+     "De Cruz L",
+     "Hieta L",
+     "Mestre O",
+     "Moret L",
+     "Plenković I",
+     "Schmeits M",
+     "Taillardat M",
+     "Van den Bergh J",
+     "Van Schaeybroeck B",
+     "Whan K",
+     "Ylhaisi J"
+    ],
+    "venue": "Bulletin of the American Meteorological Society",
+    "year": 2021,
+    "volume": "102",
+    "issue": "3",
+    "page": "E681-E699",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Rasp Lerch 2018 Neural networks for postprocessing ensemble weather forecasts",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-18-0187.1",
+    "title": "Neural Networks for Postprocessing Ensemble Weather Forecasts",
+    "authors": [
+     "Rasp S",
+     "Lerch S"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2018,
+    "volume": "146",
+    "issue": "11",
+    "page": "3885-3900",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/aies-d-23-0070.1",
+    "title": "Postprocessing of Ensemble Weather Forecasts Using Permutation-Invariant Neural Networks",
+    "authors": [
+     "Höhlein K",
+     "Schulz B",
+     "Westermann R",
+     "Lerch S"
+    ],
+    "venue": "Artificial Intelligence for the Earth Systems",
+    "year": 2024,
+    "volume": "3",
+    "issue": "1",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Gneiting Raftery Westveld Goldman 2005 Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation",
+  "hits": [
+   {
+    "doi": "10.1175/mwr2904.1",
+    "title": "Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation",
+    "authors": [
+     "Gneiting T",
+     "Raftery A",
+     "Westveld A",
+     "Goldman T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2005,
+    "volume": "133",
+    "issue": "5",
+    "page": "1098-1118",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.21236/ada454809",
+    "title": "Probabilistic Quantitative Precipitation Forecasting Using Bayesian Model Averaging",
+    "authors": [
+     "Sloughter J",
+     "Raftery A",
+     "Gneiting T"
+    ],
+    "venue": "",
+    "year": 2006,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "report"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Raftery Gneiting Balabdaoui Polakowski 2005 Using Bayesian model averaging to calibrate forecast ensembles",
+  "hits": [
+   {
+    "doi": "10.21236/ada459828",
+    "title": "Using Bayesian Model Averaging to Calibrate Forecast Ensembles",
+    "authors": [
+     "Raftery A",
+     "Balabdaoui F",
+     "Gneiting T",
+     "Polakowski M"
+    ],
+    "venue": "",
+    "year": 2003,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "report"
+   },
+   {
+    "doi": "10.1175/mwr2906.1",
+    "title": "Using Bayesian Model Averaging to Calibrate Forecast Ensembles",
+    "authors": [
+     "Raftery A",
+     "Gneiting T",
+     "Balabdaoui F",
+     "Polakowski M"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2005,
+    "volume": "133",
+    "issue": "5",
+    "page": "1155-1174",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Glahn Lowry 1972 The use of model output statistics (MOS) in objective weather forecasting",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0450(1972)011<1203:tuomos>2.0.co;2",
+    "title": "The Use of Model Output Statistics (MOS) in Objective Weather Forecasting",
+    "authors": [
+     "Glahn H",
+     "Lowry D"
+    ],
+    "venue": "Journal of Applied Meteorology",
+    "year": 1972,
+    "volume": "11",
+    "issue": "8",
+    "page": "1203-1211",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0493(1972)100<0869:uomosf>2.3.co;2",
+    "title": "Use of Model Output Statistics for Predicting Ceiling Height",
+    "authors": [
+     "BOCCHIERI J",
+     "GLAHN H"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 1972,
+    "volume": "100",
+    "issue": "12",
+    "page": "869-879",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hamill Juras 2006 Measuring forecast skill: is it real skill or is it the varying climatology",
+  "hits": [
+   {
+    "doi": "10.1256/qj.06.25",
+    "title": "Measuring forecast skill: is it real skill or is it the varying climatology?",
+    "authors": [
+     "Hamill T",
+     "Juras J"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2006,
+    "volume": "132",
+    "issue": "621C",
+    "page": "2905-2923",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/joc.4467",
+    "title": "Seasonal precipitation forecast skill over Iran",
+    "authors": [
+     "Shirvani A",
+     "Landman W"
+    ],
+    "venue": "International Journal of Climatology",
+    "year": 2015,
+    "volume": "36",
+    "issue": "4",
+    "page": "1887-1900",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Dai Hemri 2021 Spatially coherent postprocessing of cloud cover ensemble forecasts",
+  "hits": [
+   {
+    "doi": "10.5194/egusphere-egu21-4374",
+    "title": "Spatially coherent postprocessing of cloud cover forecasts using generative adversarial networks",
+    "authors": [
+     "Dai Y",
+     "Hemri S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1175/mwr-d-21-0046.1",
+    "title": "Spatially Coherent Postprocessing of Cloud Cover Ensemble Forecasts",
+    "authors": [],
+    "venue": "Monthly Weather Review",
+    "year": 2021,
+    "volume": "149",
+    "issue": "12",
+    "page": "3923-3937",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-21-0150.1",
+    "title": "Machine Learning Methods for Postprocessing Ensemble Forecasts of Wind Gusts: A Systematic Comparison",
+    "authors": [
+     "Schulz B",
+     "Lerch S"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2022,
+    "volume": "150",
+    "issue": "1",
+    "page": "235-257",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu21-1326",
+    "title": "Statistical and machine learning methods for postprocessing ensemble forecasts of wind gusts",
+    "authors": [
+     "Schulz B",
+     "Lerch S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Wilks 2009 Extending logistic regression to provide full-probability-distribution MOS forecasts",
+  "hits": [
+   {
+    "doi": "10.1002/met.134",
+    "title": "Extending logistic regression to provide full‐probability‐distribution MOS forecasts",
+    "authors": [
+     "Wilks D"
+    ],
+    "venue": "Meteorological Applications",
+    "year": 2009,
+    "volume": "16",
+    "issue": "3",
+    "page": "361-368",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.7717/peerj-cs.2246/fig-3",
+    "title": "Figure 3: The results of probability distribution using logistic regression.",
+    "authors": [],
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "component"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Messner Mayr Wilks Zeileis 2014 Extending extended logistic regression",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-13-00355.1",
+    "title": "Extending Extended Logistic Regression: Extended versus Separate versus Ordered versus Censored",
+    "authors": [
+     "Messner J",
+     "Mayr G",
+     "Wilks D",
+     "Zeileis A"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2014,
+    "volume": "142",
+    "issue": "8",
+    "page": "3003-3014",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-13-00271.1",
+    "title": "Heteroscedastic Extended Logistic Regression for Postprocessing of Ensemble Guidance",
+    "authors": [
+     "Messner J",
+     "Mayr G",
+     "Zeileis A",
+     "Wilks D"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2014,
+    "volume": "142",
+    "issue": "1",
+    "page": "448-456",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Murphy 1973 A new vector partition of the probability score",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0450(1973)012<0595:anvpot>2.0.co;2",
+    "title": "A New Vector Partition of the Probability Score",
+    "authors": [
+     "Murphy A"
+    ],
+    "venue": "Journal of Applied Meteorology",
+    "year": 1973,
+    "volume": "12",
+    "issue": "4",
+    "page": "595-600",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0493(1972)100<0701:savpot>2.3.co;2",
+    "title": "Scalar and Vector Partitions of the Ranked Probability Score<sup>1</sup>",
+    "authors": [
+     "MURPHY A"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 1972,
+    "volume": "100",
+    "issue": "10",
+    "page": "701-708",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Broecker 2012 Estimating reliability and resolution of probability forecasts through decomposition of the empirical score",
+  "hits": [
+   {
+    "doi": "10.1007/s00382-012-1535-5",
+    "title": "Erratum to: Estimating reliability and resolution of probability forecasts through decomposition of the empirical score",
+    "authors": [
+     "Bröcker J"
+    ],
+    "venue": "Climate Dynamics",
+    "year": 2012,
+    "volume": "39",
+    "issue": "12",
+    "page": "3123-3123",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1007/s00382-011-1191-1",
+    "title": "Estimating reliability and resolution of probability forecasts through decomposition of the empirical score",
+    "authors": [
+     "Bröcker J"
+    ],
+    "venue": "Climate Dynamics",
+    "year": 2011,
+    "volume": "39",
+    "issue": "3-4",
+    "page": "655-667",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Niculescu-Mizil Caruana 2005 Predicting good probabilities with supervised learning",
+  "hits": [
+   {
+    "doi": "10.1145/1102351.1102430",
+    "title": "Predicting good probabilities with supervised learning",
+    "authors": [
+     "Niculescu-Mizil A",
+     "Caruana R"
+    ],
+    "venue": "Proceedings of the 22nd international conference on Machine learning  - ICML '05",
+    "year": 2005,
+    "volume": null,
+    "issue": null,
+    "page": "625-632",
+    "type": "proceedings-article"
+   },
+   {
+    "doi": "10.1145/1143844.1143865",
+    "title": "An empirical comparison of supervised learning algorithms",
+    "authors": [
+     "Caruana R",
+     "Niculescu-Mizil A"
+    ],
+    "venue": "Proceedings of the 23rd international conference on Machine learning  - ICML '06",
+    "year": 2006,
+    "volume": null,
+    "issue": null,
+    "page": "161-168",
+    "type": "proceedings-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Zadrozny Elkan 2002 Transforming classifier scores into accurate multiclass probability estimates",
+  "hits": [
+   {
+    "doi": "10.1145/775047.775151",
+    "title": "Transforming classifier scores into accurate multiclass probability estimates",
+    "authors": [
+     "Zadrozny B",
+     "Elkan C"
+    ],
+    "venue": "Proceedings of the eighth ACM SIGKDD international conference on Knowledge discovery and data mining",
+    "year": 2002,
+    "volume": null,
+    "issue": null,
+    "page": "694-699",
+    "type": "proceedings-article"
+   },
+   {
+    "doi": "10.1051/ps/2019021",
+    "title": "An adaptive multiclass nearest neighbor classifier",
+    "authors": [
+     "Puchkin N",
+     "Spokoiny V"
+    ],
+    "venue": "ESAIM: Probability and Statistics",
+    "year": 2020,
+    "volume": "24",
+    "issue": null,
+    "page": "69-99",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Kunsch 1989 The jackknife and the bootstrap for general stationary observations",
+  "hits": [
+   {
+    "doi": "10.1214/aos/1176347265",
+    "title": "The Jackknife and the Bootstrap for General Stationary Observations",
+    "authors": [
+     "Kunsch H"
+    ],
+    "venue": "The Annals of Statistics",
+    "year": 1989,
+    "volume": "17",
+    "issue": "3",
+    "page": "1217-1241",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1137/1.9781611970319.ch7",
+    "title": "7. Cross Validation, the Jackknife and the Bootstrap",
+    "authors": [],
+    "venue": "The Jackknife, the Bootstrap and Other Resampling Plans",
+    "year": 1982,
+    "volume": null,
+    "issue": null,
+    "page": "49-59",
+    "type": "book-chapter"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hogan Jakob Illingworth 2001 Comparison of ECMWF winter-season cloud fraction with radar-derived values",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0450(2001)040<0513:coewsc>2.0.co;2",
+    "title": "Comparison of ECMWF Winter-Season Cloud Fraction with Radar-Derived Values",
+    "authors": [
+     "Hogan R",
+     "Jakob C",
+     "Illingworth A"
+    ],
+    "venue": "Journal of Applied Meteorology",
+    "year": 2001,
+    "volume": "40",
+    "issue": "3",
+    "page": "513-525",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/2008mwr2309.1",
+    "title": "Use of a Lidar Forward Model for Global Comparisons of Cloud Fraction between the <i>ICESat</i> Lidar and the ECMWF Model",
+    "authors": [
+     "Wilkinson J",
+     "Hogan R",
+     "Illingworth A",
+     "Benedetti A"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2008,
+    "volume": "136",
+    "issue": "10",
+    "page": "3742-3759",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Illingworth 2007 Cloudnet continuous evaluation of cloud profiles in seven operational models using ground-based observations",
+  "hits": [
+   {
+    "doi": "10.1109/cloudnet.2013.6710578",
+    "title": "Autonomic scaling of Cloud Computing resources using BN-based prediction models",
+    "authors": [
+     "Bashar A"
+    ],
+    "venue": "2013 IEEE 2nd International Conference on Cloud Networking (CloudNet)",
+    "year": 2013,
+    "volume": null,
+    "issue": null,
+    "page": "200-204",
+    "type": "proceedings-article"
+   },
+   {
+    "doi": "10.1127/metz/2021/1069",
+    "title": "Comparison of Cloud Motion Vector Profiles Derived from Ground-Based Hemispheric Stereocameras to Wind-Lidar Observations",
+    "authors": [
+     "Beekmans C",
+     "Schween J",
+     "Lennefer M",
+     "Simmer C"
+    ],
+    "venue": "Meteorologische Zeitschrift",
+    "year": 2021,
+    "volume": "30",
+    "issue": "6",
+    "page": "503-513",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Ahlgrimm Forbes 2014 Improving the representation of low clouds and drizzle in the ECMWF model based on ARM observations from the Azores",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-13-00153.1",
+    "title": "Improving the Representation of Low Clouds and Drizzle in the ECMWF Model Based on ARM Observations from the Azores",
+    "authors": [
+     "Ahlgrimm M",
+     "Forbes R"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2014,
+    "volume": "142",
+    "issue": "2",
+    "page": "668-685",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-11-00316.1",
+    "title": "The Impact of Low Clouds on Surface Shortwave Radiation in the ECMWF Model",
+    "authors": [
+     "Ahlgrimm M",
+     "Forbes R"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2012,
+    "volume": "140",
+    "issue": "11",
+    "page": "3783-3794",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hogan Illingworth 2000 Deriving cloud overlap statistics from radar",
+  "hits": [
+   {
+    "doi": "10.1002/qj.49712656914",
+    "title": "Deriving cloud overlap statistics from radar",
+    "authors": [
+     "Hogan R",
+     "Illingworth A"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2000,
+    "volume": "126",
+    "issue": "569",
+    "page": "2903-2909",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0469(2003)060<0756:piciat>2.0.co;2",
+    "title": "Parameterizing Ice Cloud Inhomogeneity and the Overlap of Inhomogeneities Using Cloud Radar Data",
+    "authors": [
+     "Hogan R",
+     "Illingworth A"
+    ],
+    "venue": "Journal of the Atmospheric Sciences",
+    "year": 2003,
+    "volume": "60",
+    "issue": "5",
+    "page": "756-767",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain",
+  "hits": [
+   {
+    "doi": "10.1029/2008jd009879",
+    "title": "Automated algorithm for mapping regions of cold‐air pooling in complex terrain",
+    "authors": [
+     "Lundquist J",
+     "Pepin N",
+     "Rochford C"
+    ],
+    "venue": "Journal of Geophysical Research: Atmospheres",
+    "year": 2008,
+    "volume": "113",
+    "issue": "D22",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2025jd045697",
+    "title": "Cold‐Air Pooling and Temperature‐Elevation Mapping in a Colorado Watershed",
+    "authors": [
+     "Cramblitt J",
+     "Carroll R",
+     "Lundquist J"
+    ],
+    "venue": "Journal of Geophysical Research: Atmospheres",
+    "year": 2026,
+    "volume": "131",
+    "issue": "19",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Gustavsson Karlsson Bogren Lindqvist 1998 Development of temperature patterns during clear nights",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0450(1998)037<0559:dotpdc>2.0.co;2",
+    "title": "Development of Temperature Patterns during Clear Nights",
+    "authors": [
+     "Gustavsson T",
+     "Karlsson M",
+     "Bogren J",
+     "Lindqvist S"
+    ],
+    "venue": "Journal of Applied Meteorology",
+    "year": 1998,
+    "volume": "37",
+    "issue": "6",
+    "page": "559-571",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/joc.3370150806",
+    "title": "A study of air and road‐surface temperature variations during clear windy nights",
+    "authors": [
+     "Gustavsson T"
+    ],
+    "venue": "International Journal of Climatology",
+    "year": 1995,
+    "volume": "15",
+    "issue": "8",
+    "page": "919-932",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hamill Whitaker 2006 Probabilistic quantitative precipitation forecasts based on reforecast analogs theory and application",
+  "hits": [
+   {
+    "doi": "10.1175/mwr3237.1",
+    "title": "Probabilistic Quantitative Precipitation Forecasts Based on Reforecast Analogs: Theory and Application",
+    "authors": [
+     "Hamill T",
+     "Whitaker J"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2006,
+    "volume": "134",
+    "issue": "11",
+    "page": "3209-3229",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-11-00220.1",
+    "title": "Verification of TIGGE Multimodel and ECMWF Reforecast-Calibrated Probabilistic Precipitation Forecasts over the Contiguous United States*",
+    "authors": [
+     "Hamill T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2012,
+    "volume": "140",
+    "issue": "7",
+    "page": "2232-2252",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-15-0260.1",
+    "title": "Calibrated Ensemble Forecasts Using Quantile Regression Forests and Ensemble Model Output Statistics",
+    "authors": [
+     "Taillardat M",
+     "Mestre O",
+     "Zamo M",
+     "Naveau P"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2016,
+    "volume": "144",
+    "issue": "6",
+    "page": "2375-2393",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/npg-28-467-2021",
+    "title": "Calibrated ensemble forecasts of the height of new snow using quantile regression forests and ensemble model output statistics",
+    "authors": [
+     "Evin G",
+     "Lafaysse M",
+     "Taillardat M",
+     "Zamo M"
+    ],
+    "venue": "Nonlinear Processes in Geophysics",
+    "year": 2021,
+    "volume": "28",
+    "issue": "3",
+    "page": "467-480",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Lerch Baran 2017 Similarity-based semilocal estimation of post-processing models",
+  "hits": [
+   {
+    "doi": "10.1111/rssc.12153",
+    "title": "Similarity-Based Semilocal Estimation of Post-Processing Models",
+    "authors": [
+     "Lerch S",
+     "Baran S"
+    ],
+    "venue": "Journal of the Royal Statistical Society Series C: Applied Statistics",
+    "year": 2016,
+    "volume": "66",
+    "issue": "1",
+    "page": "29-51",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu25-16934",
+    "title": "Clustering-based spatial interpolation of parametric post-processing models",
+    "authors": [
+     "Nagy-Lakatos M",
+     "Baran S"
+    ],
+    "venue": "",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Dabernig Mayr Messner Zeileis 2017 Spatial ensemble post-processing with standardized anomalies",
+  "hits": [
+   {
+    "doi": "10.1002/qj.2975",
+    "title": "Spatial ensemble post‐processing with standardized anomalies",
+    "authors": [
+     "Dabernig M",
+     "Mayr G",
+     "Messner J",
+     "Zeileis A"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2017,
+    "volume": "143",
+    "issue": "703",
+    "page": "909-916",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-16-0413.1",
+    "title": "Simultaneous Ensemble Postprocessing for Multiple Lead Times with Standardized Anomalies",
+    "authors": [
+     "Dabernig M",
+     "Mayr G",
+     "Messner J",
+     "Zeileis A"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2017,
+    "volume": "145",
+    "issue": "7",
+    "page": "2523-2531",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hamill Engle Myrick Peroutka Finan Scheuerer 2017 The US National Blend of Models for statistical postprocessing of probability of precipitation",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-16-0331.1",
+    "title": "The U.S. National Blend of Models for Statistical Postprocessing of Probability of Precipitation and Deterministic Precipitation Amount",
+    "authors": [
+     "Hamill T",
+     "Engle E",
+     "Myrick D",
+     "Peroutka M",
+     "Finan C",
+     "Scheuerer M"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2017,
+    "volume": "145",
+    "issue": "9",
+    "page": "3441-3463",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-15-0061.1",
+    "title": "Statistical Postprocessing of Ensemble Precipitation Forecasts by Fitting Censored, Shifted Gamma Distributions*",
+    "authors": [
+     "Scheuerer M",
+     "Hamill T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2015,
+    "volume": "143",
+    "issue": "11",
+    "page": "4578-4596",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Forbes Ahlgrimm 2014 On the representation of high-latitude boundary layer mixed-phase cloud in the ECMWF global model",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-13-00325.1",
+    "title": "On the Representation of High-Latitude Boundary Layer Mixed-Phase Cloud in the ECMWF Global Model",
+    "authors": [
+     "Forbes R",
+     "Ahlgrimm M"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2014,
+    "volume": "142",
+    "issue": "9",
+    "page": "3425-3445",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-13-00153.1",
+    "title": "Improving the Representation of Low Clouds and Drizzle in the ECMWF Model Based on ARM Observations from the Azores",
+    "authors": [
+     "Ahlgrimm M",
+     "Forbes R"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2014,
+    "volume": "142",
+    "issue": "2",
+    "page": "668-685",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Crocker Mittermaier 2013 Exploratory use of a satellite cloud mask to verify NWP models",
+  "hits": [
+   {
+    "doi": "10.1002/met.1384",
+    "title": "Exploratory use of a satellite cloud mask to verify <scp>NWP</scp> models",
+    "authors": [
+     "Crocker R",
+     "Mittermaier M"
+    ],
+    "venue": "Meteorological Applications",
+    "year": 2013,
+    "volume": "20",
+    "issue": "2",
+    "page": "197-205",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/met.1393",
+    "title": "Using <scp>MODE</scp> to explore the spatial and temporal characteristics of cloud cover forecasts from high‐resolution <scp>NWP</scp> models",
+    "authors": [
+     "Mittermaier M",
+     "Bullock R"
+    ],
+    "venue": "Meteorological Applications",
+    "year": 2013,
+    "volume": "20",
+    "issue": "2",
+    "page": "187-196",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Karlsson 2017 CLARA-A2 the second edition of the CM SAF cloud and radiation data record from 34 years of global AVHRR data",
+  "hits": [
+   {
+    "doi": "10.5676/eum_saf_cm/clara_avhrr/v002",
+    "title": "CLARA-A2: CM SAF cLoud, Albedo and surface RAdiation dataset from AVHRR data -- Edition 2, Satellite Application Facility on Climate Monitoring",
+    "authors": [],
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "component"
+   },
+   {
+    "doi": "10.5194/amt-2017-307",
+    "title": "Detailed characterisation of AVHRR global cloud detection performance of the CM SAF CLARA-A2 climate data record based on CALIPSO-CALIOP cloud information",
+    "authors": [
+     "Karlsson K",
+     "Håkansson N"
+    ],
+    "venue": "",
+    "year": 2017,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts",
+  "hits": [
+   {
+    "doi": "10.1002/qj.1918",
+    "title": "A critical assessment of surface cloud observations and their use for verifying cloud forecasts",
+    "authors": [
+     "Mittermaier M"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2012,
+    "volume": "138",
+    "issue": "668",
+    "page": "1794-1807",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.2139/ssrn.4994918",
+    "title": "Cloud Schemes for Data Assimilation of Satellite Visible Reflectance Data: An Assessment Using Fengyun-4b Observations and Cma-Meso Forecasts",
+    "authors": [
+     "Cao T",
+     "zhou y",
+     "Zhu L"
+    ],
+    "venue": "",
+    "year": 2024,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-15-0426.1",
+    "title": "Discrete Postprocessing of Total Cloud Cover Ensemble Forecasts",
+    "authors": [
+     "Hemri S",
+     "Haiden T",
+     "Pappenberger F"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2016,
+    "volume": "144",
+    "issue": "7",
+    "page": "2565-2577",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu21-4374",
+    "title": "Spatially coherent postprocessing of cloud cover forecasts using generative adversarial networks",
+    "authors": [
+     "Dai Y",
+     "Hemri S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction",
+  "hits": [
+   {
+    "doi": "10.1007/s00521-020-05139-4",
+    "title": "Machine learning for total cloud cover prediction",
+    "authors": [
+     "Baran Á",
+     "Lerch S",
+     "El Ayari M",
+     "Baran S"
+    ],
+    "venue": "Neural Computing and Applications",
+    "year": 2020,
+    "volume": "33",
+    "issue": "7",
+    "page": "2605-2620",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu21-2800",
+    "title": "Post-processing numerical weather prediction ensembles for probabilistic solar irradiance forecasting",
+    "authors": [
+     "Lerch S",
+     "Schulz B",
+     "El Ayari M",
+     "Baran S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Comstock Jakob 2004 Evaluation of tropical cirrus cloud properties derived from ECMWF model output and ground based measurements over Nauru Island",
+  "hits": [
+   {
+    "doi": "10.1029/2004gl019539",
+    "title": "Evaluation of tropical cirrus cloud properties derived from ECMWF model output and ground based measurements over Nauru Island",
+    "authors": [
+     "Comstock J",
+     "Jakob C"
+    ],
+    "venue": "Geophysical Research Letters",
+    "year": 2004,
+    "volume": "31",
+    "issue": "10",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2002jd002203",
+    "title": "Ground‐based lidar and radar remote sensing of tropical cirrus clouds at Nauru Island: Cloud statistics and radiative impacts",
+    "authors": [
+     "Comstock J",
+     "Ackerman T",
+     "Mace G"
+    ],
+    "venue": "Journal of Geophysical Research: Atmospheres",
+    "year": 2002,
+    "volume": "107",
+    "issue": "D23",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Newell Sotirelis Liou Meng Rich 2007 A nearly universal solar wind-magnetosphere coupling function inferred from 10 magnetospheric state variables",
+  "hits": [
+   {
+    "doi": "10.1029/2006ja012015",
+    "title": "A nearly universal solar wind‐magnetosphere coupling function inferred from 10 magnetospheric state variables",
+    "authors": [
+     "Newell P",
+     "Sotirelis T",
+     "Liou K",
+     "Meng C",
+     "Rich F"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2007,
+    "volume": "112",
+    "issue": "A1",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2006ja011731",
+    "title": "Cusp latitude and the optimal solar wind coupling function",
+    "authors": [
+     "Newell P",
+     "Sotirelis T",
+     "Liou K",
+     "Meng C",
+     "Rich F"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2006,
+    "volume": "111",
+    "issue": "A9",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Newell Sotirelis Wing 2009 Diffuse monoenergetic and broadband aurora the global precipitation budget",
+  "hits": [
+   {
+    "doi": "10.1029/2009ja014326",
+    "title": "Diffuse, monoenergetic, and broadband aurora: The global precipitation budget",
+    "authors": [
+     "Newell P",
+     "Sotirelis T",
+     "Wing S"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2009,
+    "volume": "114",
+    "issue": "A9",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2009ja014805",
+    "title": "Seasonal variations in diffuse, monoenergetic, and broadband aurora",
+    "authors": [
+     "Newell P",
+     "Sotirelis T",
+     "Wing S"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2010,
+    "volume": "115",
+    "issue": "A3",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Newell Liou Zhang Sotirelis Strickland Meng 2014 OVATION Prime-2013 extension of auroral precipitation model to higher disturbance levels",
+  "hits": [
+   {
+    "doi": "10.1002/2014sw001056",
+    "title": "OVATION Prime‐2013: Extension of auroral precipitation model to higher disturbance levels",
+    "authors": [
+     "Newell P",
+     "Liou K",
+     "Zhang Y",
+     "Sotirelis T",
+     "Paxton L",
+     "Mitchell E"
+    ],
+    "venue": "Space Weather",
+    "year": 2014,
+    "volume": "12",
+    "issue": "6",
+    "page": "368-379",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/jgra.50343",
+    "title": "OVATION‐SM: A model of auroral precipitation based on SuperMAG generalized auroral electrojet and substorm onset times",
+    "authors": [
+     "Mitchell E",
+     "Newell P",
+     "Gjerloev J",
+     "Liou K"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2013,
+    "volume": "118",
+    "issue": "6",
+    "page": "3747-3759",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae",
+  "hits": [
+   {
+    "doi": "10.1029/2011sw000746",
+    "title": "Evaluation of OVATION Prime as a forecast model for visible aurorae",
+    "authors": [
+     "Machol J",
+     "Green J",
+     "Redmon R",
+     "Viereck R",
+     "Newell P"
+    ],
+    "venue": "Space Weather",
+    "year": 2012,
+    "volume": "10",
+    "issue": "3",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.26117/2079-6641-2021-37-4-171-182",
+    "title": "On the accuracy of aurora visible boundaries in the OVATION Prime (PC) model",
+    "authors": [
+     "Николаев А",
+     "Долгачёва С",
+     "Черняева С"
+    ],
+    "venue": "Вестник КРАУНЦ. Физико-математические науки",
+    "year": 2021,
+    "volume": null,
+    "issue": "4",
+    "page": "171-182",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Newell Sotirelis Ruohoniemi 2010 Predictive ability of four auroral precipitation models as evaluated using Polar UVI global images",
+  "hits": [
+   {
+    "doi": "10.1029/2010sw000604",
+    "title": "Predictive ability of four auroral precipitation models as evaluated using Polar UVI global images",
+    "authors": [
+     "Newell P",
+     "Sotirelis T",
+     "Liou K",
+     "Lee A",
+     "Wing S",
+     "Green J",
+     "Redmon R"
+    ],
+    "venue": "Space Weather",
+    "year": 2010,
+    "volume": "8",
+    "issue": "12",
+    "page": "n/a-n/a",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2002ja009378",
+    "title": "Auroral boundary correlations between UVI and DMSP",
+    "authors": [
+     "Carbary J",
+     "Sotirelis T",
+     "Newell P",
+     "Meng C"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2003,
+    "volume": "108",
+    "issue": "A1",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Mooney Forsyth Rae 2021 Evaluating auroral forecasts against satellite observations",
+  "hits": [
+   {
+    "doi": "10.5194/egusphere-egu22-8377",
+    "title": "Evaluating Auroral Forecasts Against Satellite Observations",
+    "authors": [
+     "Mooney M",
+     "Marsh M",
+     "Forsyth C",
+     "Sharpe M",
+     "Hughes T",
+     "Bingham S",
+     "Jackson D",
+     "Rae J",
+     "Chisham G"
+    ],
+    "venue": "",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1029/2020sw002688",
+    "title": "Evaluating Auroral Forecasts Against Satellite Observations",
+    "authors": [
+     "Mooney M",
+     "Marsh M",
+     "Forsyth C",
+     "Sharpe M",
+     "Hughes T",
+     "Bingham S",
+     "Jackson D",
+     "Rae I",
+     "Chisham G"
+    ],
+    "venue": "Space Weather",
+    "year": 2021,
+    "volume": "19",
+    "issue": "8",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Mooney Forsyth Rae 2024 Evaluating auroral forecasts against satellite observations under different levels of geomagnetic activity",
+  "hits": [
+   {
+    "doi": "10.5194/egusphere-egu22-8377",
+    "title": "Evaluating Auroral Forecasts Against Satellite Observations",
+    "authors": [
+     "Mooney M",
+     "Marsh M",
+     "Forsyth C",
+     "Sharpe M",
+     "Hughes T",
+     "Bingham S",
+     "Jackson D",
+     "Rae J",
+     "Chisham G"
+    ],
+    "venue": "",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1029/2020sw002688",
+    "title": "Evaluating Auroral Forecasts Against Satellite Observations",
+    "authors": [
+     "Mooney M",
+     "Marsh M",
+     "Forsyth C",
+     "Sharpe M",
+     "Hughes T",
+     "Bingham S",
+     "Jackson D",
+     "Rae I",
+     "Chisham G"
+    ],
+    "venue": "Space Weather",
+    "year": 2021,
+    "volume": "19",
+    "issue": "8",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Clausen Nickisch 2018 Automatic classification of auroral images from the Oslo Auroral THEMIS (OATH) data set using machine learning",
+  "hits": [
+   {
+    "doi": "10.1029/2018ja025274",
+    "title": "Automatic Classification of Auroral Images From the Oslo Auroral THEMIS (OATH) Data Set Using Machine Learning",
+    "authors": [
+     "Clausen L",
+     "Nickisch H"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2018,
+    "volume": "123",
+    "issue": "7",
+    "page": "5640-5647",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/essoar.10512391.2",
+    "title": "Substorm Onset Prediction using Machine Learning Classified Auroral Images",
+    "authors": [
+     "Sado P",
+     "Clausen L",
+     "Miloch W",
+     "Nickisch H"
+    ],
+    "venue": "",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Johnson Ozturk Connor Hampton Blandin Keesee classification of auroral phenomena THEMIS all-sky images self-supervised learning",
+  "hits": [
+   {
+    "doi": "10.5194/egusphere-egu23-2897",
+    "title": "Automatic Classification of THEMIS All-Sky Images via Self-Supervised Semi-Supervised Learning",
+    "authors": [
+     "Johnson J",
+     "Ozturk D",
+     "Connor H",
+     "Hampton D",
+     "Blandin M",
+     "Keesee A"
+    ],
+    "venue": "",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.22541/essoar.173457195.57947448/v1",
+    "title": "Similarity Search for Auroral Phenomena in THEMIS All-Sky Images via Self-Supervised Learning",
+    "authors": [
+     "Johnson J",
+     "Öztürk D",
+     "Connor H",
+     "Hampton D",
+     "Keesee A"
+    ],
+    "venue": "",
+    "year": 2024,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation",
+  "hits": [
+   {
+    "doi": "10.1002/essoar.10507386.1",
+    "title": "Transfer Learning Aurora Image Classification and Magnetic Disturbance Evaluation",
+    "authors": [
+     "Sado P",
+     "Clausen L",
+     "Miloch W",
+     "Nickisch H"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1002/essoar.10507386.3",
+    "title": "Transfer Learning Aurora Image Classification and Magnetic Disturbance Evaluation",
+    "authors": [
+     "Sado P",
+     "Clausen L",
+     "Miloch W",
+     "Nickisch H"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks",
+  "hits": [
+   {
+    "doi": "10.1002/essoar.10501968.1",
+    "title": "Auroral Image Classification with Deep Neural Networks",
+    "authors": [
+     "Kvammen A",
+     "Wickstrøm K",
+     "McKay D",
+     "Partamies N"
+    ],
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1029/2020ja027808",
+    "title": "Auroral Image Classification With Deep Neural Networks",
+    "authors": [
+     "Kvammen A",
+     "Wickstrøm K",
+     "McKay D",
+     "Partamies N"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2020,
+    "volume": "125",
+    "issue": "10",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway",
+  "hits": [
+   {
+    "doi": "10.21203/rs.3.rs-1090985/v1",
+    "title": "An Automated Auroral Detection System Using Deep Learning: Real-time Operation in Tromsø, Norway",
+    "authors": [
+     "Nanjo S",
+     "Nozawa S",
+     "Yamamoto M",
+     "Kawabata T",
+     "Johnsen M",
+     "Tsuda T",
+     "Hosokawa K"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1038/s41598-022-11686-8",
+    "title": "An automated auroral detection system using deep learning: real-time operation in Tromsø, Norway",
+    "authors": [
+     "Nanjo S",
+     "Nozawa S",
+     "Yamamoto M",
+     "Kawabata T",
+     "Johnsen M",
+     "Tsuda T",
+     "Hosokawa K"
+    ],
+    "venue": "Scientific Reports",
+    "year": 2022,
+    "volume": "12",
+    "issue": "1",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Mende Harris Frey 2008 The THEMIS array of ground-based observatories for the study of auroral substorms",
+  "hits": [
+   {
+    "doi": "10.1007/978-0-387-89820-9_16",
+    "title": "The THEMIS Array of Ground-based Observatories for the Study of Auroral Substorms",
+    "authors": [
+     "Mende S",
+     "Harris S",
+     "Frey H",
+     "Angelopoulos V",
+     "Russell C",
+     "Donovan E",
+     "Jackel B",
+     "Greffen M",
+     "Peticolas L"
+    ],
+    "venue": "The THEMIS Mission",
+    "year": 2009,
+    "volume": null,
+    "issue": null,
+    "page": "357-387",
+    "type": "book-chapter"
+   },
+   {
+    "doi": "10.1007/s11214-008-9380-x",
+    "title": "The THEMIS Array of Ground-based Observatories for the Study of Auroral Substorms",
+    "authors": [
+     "Mende S",
+     "Harris S",
+     "Frey H",
+     "Angelopoulos V",
+     "Russell C",
+     "Donovan E",
+     "Jackel B",
+     "Greffen M",
+     "Peticolas L"
+    ],
+    "venue": "Space Science Reviews",
+    "year": 2008,
+    "volume": "141",
+    "issue": "1-4",
+    "page": "357-387",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Donovan Mende Jackel 2006 The THEMIS all-sky imaging array system design and initial results from the prototype imager",
+  "hits": [
+   {
+    "doi": "10.1016/j.jastp.2005.03.027",
+    "title": "The THEMIS all-sky imaging array—system design and initial results from the prototype imager",
+    "authors": [
+     "Donovan E",
+     "Mende S",
+     "Jackel B",
+     "Frey H",
+     "Syrjäsuo M",
+     "Voronkov I",
+     "Trondsen T",
+     "Peticolas L",
+     "Angelopoulos V",
+     "Harris S",
+     "Greffen M",
+     "Connors M"
+    ],
+    "venue": "Journal of Atmospheric and Solar-Terrestrial Physics",
+    "year": 2006,
+    "volume": "68",
+    "issue": "13",
+    "page": "1472-1487",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1007/978-0-387-89820-9_10",
+    "title": "THEMIS Ground Based Observatory System Design",
+    "authors": [
+     "Harris S",
+     "Mende S",
+     "Angelopoulos V",
+     "Rachelson W",
+     "Donovan E",
+     "Jackel B",
+     "Greffen M",
+     "Russell C",
+     "Pierce D",
+     "Dearborn D",
+     "Rowe K",
+     "Connors M"
+    ],
+    "venue": "The THEMIS Mission",
+    "year": 2009,
+    "volume": null,
+    "issue": null,
+    "page": "213-233",
+    "type": "book-chapter"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Matzka Stolle Yamazaki Bronkalla Morschhauser 2021 The geomagnetic Kp index and derived indices of geomagnetic activity",
+  "hits": [
+   {
+    "doi": "10.1029/2020sw002641",
+    "title": "The Geomagnetic\n                    <i>Kp</i>\n                    Index and Derived Indices of Geomagnetic Activity",
+    "authors": [
+     "Matzka J",
+     "Stolle C",
+     "Yamazaki Y",
+     "Bronkalla O",
+     "Morschhauser A"
+    ],
+    "venue": "Space Weather",
+    "year": 2021,
+    "volume": "19",
+    "issue": "5",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2022gl098860",
+    "title": "Geomagnetic Activity Index Hpo",
+    "authors": [
+     "Yamazaki Y",
+     "Matzka J",
+     "Stolle C",
+     "Kervalishvili G",
+     "Rauberg J",
+     "Bronkalla O",
+     "Morschhauser A",
+     "Bruinsma S",
+     "Shprits Y",
+     "Jackson D"
+    ],
+    "venue": "Geophysical Research Letters",
+    "year": 2022,
+    "volume": "49",
+    "issue": "10",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Thomsen 2004 Why Kp is such a good measure of magnetospheric convection",
+  "hits": [
+   {
+    "doi": "10.1029/2004sw000089",
+    "title": "Why <i>Kp</i> is such a good measure of magnetospheric convection",
+    "authors": [
+     "Thomsen M"
+    ],
+    "venue": "Space Weather",
+    "year": 2004,
+    "volume": "2",
+    "issue": "11",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2001ja000148",
+    "title": "Upper cutoff energy of the electron plasma sheet as a measure of magnetospheric convection strength",
+    "authors": [
+     "Thomsen M",
+     "Korth H",
+     "Elphic R"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2002,
+    "volume": "107",
+    "issue": "A10",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Zhang Paxton 2008 An empirical Kp-dependent global auroral model based on TIMED/GUVI FUV data",
+  "hits": [
+   {
+    "doi": "10.1016/j.jastp.2008.03.008",
+    "title": "An empirical Kp-dependent global auroral model based on TIMED/GUVI FUV data",
+    "authors": [
+     "Zhang Y",
+     "Paxton L"
+    ],
+    "venue": "Journal of Atmospheric and Solar-Terrestrial Physics",
+    "year": 2008,
+    "volume": "70",
+    "issue": "8-9",
+    "page": "1231-1242",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2005ja011217",
+    "title": "An unusual nightside distortion of the auroral oval: TIMED/GUVI and IMAGE/FUV observations",
+    "authors": [
+     "Zhang Y",
+     "Paxton L",
+     "Lui A"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2006,
+    "volume": "111",
+    "issue": "A8",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Shepherd 2014 Altitude-adjusted corrected geomagnetic coordinates definition and functional approximations",
+  "hits": [
+   {
+    "doi": "10.1002/2014ja020264",
+    "title": "Altitude‐adjusted corrected geomagnetic coordinates: Definition and functional approximations",
+    "authors": [
+     "Shepherd S"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2014,
+    "volume": "119",
+    "issue": "9",
+    "page": "7501-7521",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.21236/ada324654",
+    "title": "An Expanded Altitude Algorithm for Computing Altitude-Dependent Corrected Geomagnetic Coordinates.",
+    "authors": [
+     "Hein C",
+     "Bhavnani K"
+    ],
+    "venue": "",
+    "year": 1996,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "report"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Laundal Richmond 2017 Magnetic coordinate systems",
+  "hits": [
+   {
+    "doi": "10.1007/978-94-024-1225-3_3",
+    "title": "Magnetic Coordinate Systems",
+    "authors": [
+     "Laundal K",
+     "Richmond A"
+    ],
+    "venue": "Space Sciences Series of ISSI",
+    "year": 2017,
+    "volume": null,
+    "issue": null,
+    "page": "29-61",
+    "type": "book-chapter"
+   },
+   {
+    "doi": "10.1007/s11214-016-0275-y",
+    "title": "Magnetic Coordinate Systems",
+    "authors": [
+     "Laundal K",
+     "Richmond A"
+    ],
+    "venue": "Space Science Reviews",
+    "year": 2016,
+    "volume": "206",
+    "issue": "1-4",
+    "page": "27-59",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "MacDonald Case Clayton 2015 Aurorasaurus a citizen science platform for viewing and reporting the aurora",
+  "hits": [
+   {
+    "doi": "10.1002/2015sw001214",
+    "title": "Aurorasaurus: A citizen science platform for viewing and reporting the aurora",
+    "authors": [
+     "MacDonald E",
+     "Case N",
+     "Clayton J",
+     "Hall M",
+     "Heavner M",
+     "Lalone N",
+     "Patel K",
+     "Tapia A"
+    ],
+    "venue": "Space Weather",
+    "year": 2015,
+    "volume": "13",
+    "issue": "9",
+    "page": "548-559",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2018ea000454",
+    "title": "Aurorasaurus Database of Real‐Time, Crowd‐Sourced Aurora Data for Space Weather Research",
+    "authors": [
+     "Kosar B",
+     "MacDonald E",
+     "Case N",
+     "Heavner M"
+    ],
+    "venue": "Earth and Space Science",
+    "year": 2018,
+    "volume": "5",
+    "issue": "12",
+    "page": "970-980",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Case MacDonald Viereck 2016 Using citizen science reports to define the equatorial extent of auroral visibility",
+  "hits": [
+   {
+    "doi": "10.1002/2015sw001320",
+    "title": "Using citizen science reports to define the equatorial extent of auroral visibility",
+    "authors": [
+     "Case N",
+     "MacDonald E",
+     "Viereck R"
+    ],
+    "venue": "Space Weather",
+    "year": 2016,
+    "volume": "14",
+    "issue": "3",
+    "page": "198-209",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/2016ea000167",
+    "title": "A real‐time hybrid aurora alert system: Combining citizen science reports with an auroral oval model",
+    "authors": [
+     "Case N",
+     "Kingman D",
+     "MacDonald E"
+    ],
+    "venue": "Earth and Space Science",
+    "year": 2016,
+    "volume": "3",
+    "issue": "6",
+    "page": "257-265",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Wing Johnson Jen 2005 Kp forecast models",
+  "hits": [
+   {
+    "doi": "10.1029/2004ja010500",
+    "title": "Kp forecast models",
+    "authors": [
+     "Wing S",
+     "Johnson J",
+     "Jen J",
+     "Meng C",
+     "Sibeck D",
+     "Bechtold K",
+     "Freeman J",
+     "Costello K",
+     "Balikhin M",
+     "Takahashi K"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2005,
+    "volume": "110",
+    "issue": "A4",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.22541/essoar.173655560.05508028/v1",
+    "title": "Diagnosing Errors in Climate Forecast Models Using Forced Autoregressive Models",
+    "authors": [
+     "DelSole T",
+     "Tippett M",
+     "Johnson N"
+    ],
+    "venue": "",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Starkov 1994 Mathematical model of the auroral boundaries",
+  "hits": [
+   {
+    "doi": "10.1070/rm1994v049n02abeh002230",
+    "title": "Invariant sets of homogeneous flows and Ratner's theorem",
+    "authors": [
+     "Starkov A"
+    ],
+    "venue": "Russian Mathematical Surveys",
+    "year": 1994,
+    "volume": "49",
+    "issue": "2",
+    "page": "178-179",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1007/bf02867117",
+    "title": "Rigidity problem for lattices in solvable Lie groups",
+    "authors": [
+     "Starkov A"
+    ],
+    "venue": "Proceedings Mathematical Sciences",
+    "year": 1994,
+    "volume": "104",
+    "issue": "3",
+    "page": "495-514",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases",
+  "hits": [
+   {
+    "doi": "10.5194/angeo-31-349-2013",
+    "title": "Statistical properties of substorms during different storm and solar cycle phases",
+    "authors": [
+     "Partamies N",
+     "Juusola L",
+     "Tanskanen E",
+     "Kauristie K"
+    ],
+    "venue": "Annales Geophysicae",
+    "year": 2013,
+    "volume": "31",
+    "issue": "2",
+    "page": "349-358",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/angeo-29-2031-2011",
+    "title": "Substorms during different storm phases",
+    "authors": [
+     "Partamies N",
+     "Juusola L",
+     "Tanskanen E",
+     "Kauristie K",
+     "Weygand J",
+     "Ogawa Y"
+    ],
+    "venue": "Annales Geophysicae",
+    "year": 2011,
+    "volume": "29",
+    "issue": "11",
+    "page": "2031-2043",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ }
+]
