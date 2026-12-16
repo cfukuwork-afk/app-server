@@ -1,0 +1,43 @@
+{
+ "dryad_meta": {
+  "title": "Classifications of auroral phenomena in THEMIS All-Sky images obtained via self-supervised learning",
+  "license": "https://spdx.org/licenses/CC0-1.0.html",
+  "publicationDate": "2024-11-28",
+  "relatedWorks": [
+   {
+    "relationship": "software",
+    "identifierType": "DOI",
+    "identifier": "https://doi.org/10.5281/zenodo.11397580"
+   },
+   {
+    "relationship": "primary_article",
+    "identifierType": "DOI",
+    "identifier": "https://doi.org/10.1029/2024JH000292"
+   }
+  ],
+  "abstract": "<p>We report a novel machine learning algorithm for automatically detecting and classifying aurora in all-sky images (ASI) that is largely trained without requiring ground-truth labels. By including a small number of labeled images, we are able to automatically label all of the approximately 700 million images in the Time History of Events and Macroscale Interactions during Substorms (THEMIS) ASI dataset from 2008 to 2022. We use a two-stage approach. In the first stage, we adapt the Simple framework for Contrastive Learning of Representations (SimCLR) algorithm to learn latent representations of THEMIS all-sky images. We then finetune a classifier  network on the latent representations our model learns of the manually labeled Oslo aurora THEMIS (OATH) dataset. We demonstrate that this two-stage approach achieves excellent classification results on data for which there is no current ML classification benchmark. The outcome of this work will facilitate efficient information retrieval for researchers interested in specific categories of aurora and will enable large scale statistical studies and machine learning analyses of THEMIS all-sky images that have not previously been possible. To demonstrate possible ways to utilize this database, we performed a statistical analysis of the occurrence rates of auroral labels with respect to solar wind parameters, interplanetary magnetic field vector, and geomagnetic indices. We further investigate the occurrence rates of auroral phenomena in the annotated data set and their geoeffectiveness by utilizing the co-located THEMIS ground magnetometer data set.</p>",
+  "methods": "<p>We obtained these ASI classifications using a self-supervised machine learning model. The details of the model are described in the forthcoming paper in JGR: Machine Learning and Computation.</p>",
+  "usageNotes": null,
+  "storageSize": 23413662194,
+  "authors": [
+   "Jeremiah Johnson",
+   "Dogacan Ozturk",
+   "Hyunju Connor",
+   "Donald Hampton",
+   "Matthew Blandin",
+   "Amy Keesee"
+  ]
+ },
+ "dryad_files": [
+  {
+   "path": "README.md",
+   "size": 2685,
+   "dl": "https://datadryad.org/api/v2/files/3671784/download"
+  }
+ ],
+ "oath_readme": "#-------------------------------------------------------------------------------\n#Unless stated otherwise, all data in the OATH Dataset is licensed under a\n#<a href=\"https://creativecommons.org/licenses/by/4.0/\">Creative Commons 4.0 \n#Attribution License (CC BY 4.0)</a> and the accompanying source code is \n#licensed under a <a href=\"https://opensource.org/licenses/BSD-2-Clause\">\n#BSD-2-Clause License</a>.\n#In particular, all actual image data included in the tarball are modified from \n#the <a href=\"https://www.nasa.gov/mission_pages/themis/spacecraft/asi.html\">\n#THEMIS all-sky imagers </a>.\n#\n#We thank H. Frey for giving us permission to include these data.\n#Copyright for these data remains with NASA.\n#\n#We acknowledge NASA contract NAS5-02099 and V. Angelopoulos for use of data \n#from the THEMIS Mission. Specifically: S. Mende and E. Donovan for use of the\n#ASI data, the CSA for logistical support in fielding and data retrieval from\n#the GBO stations, and NSF for support of GIMNAST through grant AGS-1004736.\n#-------------------------------------------------------------------------------\n\n#===============================================================================\n#\n# This archive contains all necessary data and programs for replicating the\n# results of\n# Clausen, L. B. N., & Nickisch, H. (2018). Automatic classification of auroral\n# images from the Oslo Auroral THEMIS (OATH) data set using machine learning.\n# Journal of Geophysical Research: Space Physics, 123, \n# https://doi.org/10.1029/2018JA025274\n#\n# 13 Apr 2018: Version 1.0, initial release\n# 26 Oct 2018: Version 1.1, some bug fixes in ridge.py and rotate.sh\n#\n#===============================================================================\n\n# Here follow the commands to execute the training and classification\n\n# tested on fresh install of \n#   Gubuntu 17.10 (Artful Aardvark)\n#   Kernel 4.13.0-37 generic\n#   x86_64\n#   4 core Intel Core i7-3520-M CPU (2.9 GHz)\n\n# make sure Python3, git, wget, and imagemagick are installed\nsudo apt install python3 git wget imagemagick\n\n# install several Python3 packages for tensorflow\nsudo apt install python3-pip python3-dev python3-h5py python3-contextlib2\n\n# install several Python3 packages for machine learning\nsudo apt install python3-matplotlib python3-pandas python3-sklearn\n\n# get tensorflow\nmkdir ~/tensorflow/\ncd ~/tensorflow\npip3 install tensorflow\ngit clone https://github.com/tensorflow/models/\ncd models/research/slim\nsudo python3 setup.py install\n\n# get pre-trained model\ncd ~/tensorflow\nmkdir tmp\ncd tmp\nwget http://download.tensorflow.org/models/inception_v4_2016_09_09.tar.gz\ntar xf inception_v4_2016_09_09.tar.gz\nmkdir ../checkpoints\nmv inception_v4.chpt ../checkpoints\n\n# get TF_FeatureExtraction\ncd ~/tensorflow\ngit clone https://github.com/tomrunia/TF_FeatureExtraction\n\n# rotate the images\ncd ~/oath/code\nchmod a+x rotate.sh\n./rotate.sh\n\n# run feature extraction, assuming the cropped, scaled, and rotated images\n# are in the folder ~/oath/images/cropped_scaled_rotated\ncd ~/tensorflow/TF_FeatureExtraction\n# this is one long command\npython3 example_feat_extract.py --network inception_v4 --checkpoint ../checkpoints/inception_v4.ckpt --image_path ~/oath/images/cropped_scaled_rotated/ --out_file ~/oath/features/auroral_feat.h5 --layer_names Logits\n\n# train the ridge classifier\ncd ~/oath/code\npython3 ridge.py\n",
+ "kp_ok": [
+  "https://kp.gfz-potsdam.de/app/json/?start=2015-01-01T00:00:00Z&end=2015-01-02T00:00:00Z&index=Kp",
+  "https://www-app3.gfz-potsdam.de/kp_index/Kp_ap_since_1932.txt"
+ ]
+}
