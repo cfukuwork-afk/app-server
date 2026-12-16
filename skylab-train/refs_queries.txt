@@ -32,3 +32,28 @@ Mittermaier 2012 A critical assessment of surface cloud observations and their u
 Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts
 Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction
 Comstock Jakob 2004 Evaluation of tropical cirrus cloud properties derived from ECMWF model output and ground based measurements over Nauru Island
+# 2026-12-16：オーロラの見え方の較正（H-A1・H-A2）、正解ラベル（全天カメラ）、磁気座標、Kp
+Newell Sotirelis Liou Meng Rich 2007 A nearly universal solar wind-magnetosphere coupling function inferred from 10 magnetospheric state variables
+Newell Sotirelis Wing 2009 Diffuse monoenergetic and broadband aurora the global precipitation budget
+Newell Liou Zhang Sotirelis Strickland Meng 2014 OVATION Prime-2013 extension of auroral precipitation model to higher disturbance levels
+Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae
+Newell Sotirelis Ruohoniemi 2010 Predictive ability of four auroral precipitation models as evaluated using Polar UVI global images
+Mooney Forsyth Rae 2021 Evaluating auroral forecasts against satellite observations
+Mooney Forsyth Rae 2024 Evaluating auroral forecasts against satellite observations under different levels of geomagnetic activity
+Clausen Nickisch 2018 Automatic classification of auroral images from the Oslo Auroral THEMIS (OATH) data set using machine learning
+Johnson Ozturk Connor Hampton Blandin Keesee classification of auroral phenomena THEMIS all-sky images self-supervised learning
+Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation
+Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks
+Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway
+Mende Harris Frey 2008 The THEMIS array of ground-based observatories for the study of auroral substorms
+Donovan Mende Jackel 2006 The THEMIS all-sky imaging array system design and initial results from the prototype imager
+Matzka Stolle Yamazaki Bronkalla Morschhauser 2021 The geomagnetic Kp index and derived indices of geomagnetic activity
+Thomsen 2004 Why Kp is such a good measure of magnetospheric convection
+Zhang Paxton 2008 An empirical Kp-dependent global auroral model based on TIMED/GUVI FUV data
+Shepherd 2014 Altitude-adjusted corrected geomagnetic coordinates definition and functional approximations
+Laundal Richmond 2017 Magnetic coordinate systems
+MacDonald Case Clayton 2015 Aurorasaurus a citizen science platform for viewing and reporting the aurora
+Case MacDonald Viereck 2016 Using citizen science reports to define the equatorial extent of auroral visibility
+Wing Johnson Jen 2005 Kp forecast models
+Starkov 1994 Mathematical model of the auroral boundaries
+Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases
