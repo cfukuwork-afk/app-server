@@ -1,0 +1,25 @@
+name: skylab-metar-bands
+# H-C10：METAR の雲底の高さ別の BKN/OVC の割合を地域ごとに比べる（予報は使わない。学習期間だけ）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: bands
+        env:
+          REGIONS: '{"japan":["RJAA","RJCC","RJCK","RJFF","RJOO","RJSS","RJTT","ROAH"],"uk":["EGAA","EGBB","EGCC","EGGD","EGHH","EGLL","EGNT","EGPB","EGPD","EGPH","EGPK","EGSC"],"europe":["EDDB","EDDF","EDDH","EDDM","EHAM","EPWA","LEBL","LEMD","LFBO","LFLL","LFML","LFPG","LIMC","LIRF"],"nordic_arctic":["EFIV","EFKT","EFRO","ENTC","ESNQ"],"us":["ATL","BOS","DEN","DFW","JFK","LAX","MIA","MSP","ORD","PHX","SEA","SFO"],"arctic_na":["CYZF","PAFA","PANC"],"oceania":["YBBN","YBCS","YMML","YPAD","YPDN","YPPH","YSSY"],"trop_asia":["RPLL","VABB","VHHH","VIDP","VOMM","VTBS","VVTS","WIII","WMKK","WSSS"],"s_america":["SACO","SAEZ","SBBR","SBGL","SBGR","SBPA","SCEL","SKBO","SPJC"],"africa_me":["DNMM","FACT","FAOR","GMMN","GOBD","HECA","HKJK","OMDB"],"korea_china":["RKSI","RKPC","ZBAA","ZSPD","ZGGG","RCTP"]}'
+        run: cd skylab-train && OUT=out python metar_bands.py 2>&1 | tee bands_log.txt | grep -E "REGION|DECISION|skip"
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/metar_bands; mkdir -p $d
+          cp skylab-train/out/metar_bands.json $d/ 2>/dev/null || true; tail -150 skylab-train/bands_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/metar_bands && git commit -m "SkyLab METAR cloud-base bands (H-C10)" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
