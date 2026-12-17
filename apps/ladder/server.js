@@ -985,7 +985,9 @@ const AD_LATE_MS = 120000; // 2分たっても届かなければ「届いてい�
 // SSV の ad_unit（リワード広告ユニットIDの / より後ろの数字）。環境変数か、管理者が入れた admob.json。
 // 本番で空のときは SSV を受けない（他人の AdMob アプリから、この住所に署名つきの呼び出しを向けられるのを防ぐ）
 const ADMOB_FILE = path.join(DATA_DIR, 'admob.json');
-const admobUnits = () => new Set([...String(process.env.LADDER_ADMOB_REWARDED_UNITS || '').split(','), ...(readJsonFile(ADMOB_FILE, {}).rewardedUnits || [])].map((x) => String(x).trim()).filter((x) => /^\d{6,}$/.test(x)));
+// Rungly のリワード広告ユニット（ca-app-pub-7354297559288194/2435801380）。広告ユニットの ID は秘密ではない
+const ADMOB_DEFAULT_REWARDED = ['2435801380'];
+const admobUnits = () => new Set([...ADMOB_DEFAULT_REWARDED, ...String(process.env.LADDER_ADMOB_REWARDED_UNITS || '').split(','), ...(readJsonFile(ADMOB_FILE, {}).rewardedUnits || [])].map((x) => String(x).trim()).filter((x) => /^\d{6,}$/.test(x)));
 let ADMOB_UNITS = admobUnits();
 function adEligible(G, kind, x, now) {
   const day = dayOf(now);
