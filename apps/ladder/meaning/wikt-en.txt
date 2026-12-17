@@ -1,0 +1,19 @@
+English Wiktionary — definitions
+
+Some English definitions in this app (the words whose source includes "w")
+are taken from English Wiktionary (https://en.wiktionary.org/), retrieved in
+December 2026 through the Wikimedia REST API (/page/definition).
+
+Changes made: only the English sections were kept; for each word the first
+senses were kept (up to four), long definitions were cut to 200 characters,
+example sentences, sub-senses, references and usage-only lines were removed,
+and inflected forms ("plural of …") were linked to the meaning of the base word.
+
+Author: Wiktionary contributors. Each entry's history is available on its page,
+for example https://en.wiktionary.org/wiki/kloof?action=history
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+The adapted definitions are distributed under the same license (CC BY-SA 4.0).
+They are also available, together with the rest of the word data, at
+https://tripfold.net/ladder/v1/data/meaning/
