@@ -1028,6 +1028,8 @@ async function handleSsv(rawQuery, now = nowMs()) {
   const tx = String(q.transaction_id || '');
   if (!tx) return [400, { error: 'noTx' }];
   if (state.adTx[tx]) return [200, { ok: true, dup: true }]; // 二重：AdMob の再送には 200 を返す
+  // AdMob の画面の「URL を確認」が送る試験の呼び出し（署名は本物・広告ユニットは 1234567890）。報酬は渡さず 200 を返す
+  if (String(q.ad_unit) === '1234567890') { aCount('ssv_verify_ping'); return [200, { ok: true, test: true }]; }
   const ts = Number(q.timestamp);
   if (!(ts > now - AD_INTENT_MS && ts < now + 300000)) { aCount('ssv_reject:time'); return [400, { error: 'time' }]; }
   if (!ADMOB_UNITS.size && process.env.NODE_ENV === 'production') { aCount('ssv_reject:noUnits'); return [400, { error: 'unitNotConfigured' }]; }

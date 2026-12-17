@@ -76,6 +76,10 @@ test('リワード広告：偽の署名・知らない鍵・広告ユニット�
   assert.equal((await ssv(ssvQuery({ gid: g.gid, nonce: it.nonce, key: other.privateKey }).q))[0], 400);
   assert.equal((await ssv(ssvQuery({ gid: g.gid, nonce: it.nonce, keyId: '999' }).q))[0], 400);
   assert.equal((await ssv(ssvQuery({ gid: g.gid, nonce: it.nonce, unit: '2222222222' }).q))[0], 400);
+  // AdMob の「URL を確認」の試験呼び出し（広告ユニット 1234567890）は 200 だが何も渡さない。偽の署名なら 400
+  const ping = await ssv(ssvQuery({ gid: g.gid, nonce: it.nonce, unit: '1234567890' }).q);
+  assert.equal(ping[0], 200); assert.equal(ping[1].test, true);
+  assert.equal((await ssv(ssvQuery({ gid: g.gid, nonce: it.nonce, unit: '1234567890', key: other.privateKey }).q))[0], 400);
   assert.equal((await ssv(ssvQuery({ gid: g.gid, nonce: it.nonce, ts: Date.now() - 2 * 3600000 }).q))[0], 400);
   assert.equal((await ssv(ssvQuery({ gid: h.gid, nonce: it.nonce }).q))[0], 400); // 他人のゲストIDでは使えない
   assert.equal((await ssv(ssvQuery({ gid: g.gid, nonce: 'AAAAAAAAAAAAAAAA' }).q))[0], 400);
