@@ -1,0 +1,34 @@
+name: skylab-terrain
+# H-T6：晴れて風の弱い夜の冷え込み補正を、空港の地形（周りとの標高差 TPI）で分ける実験
+# from_run の skylab-temp-pool の書き出し（trow-*）を使う。keep=1 なら書き出しを保存し直すだけ
+on:
+  workflow_dispatch:
+    inputs:
+      from_run: {description: 'trow-* を持つ skylab-temp-pool の実行 ID', default: '47026891226'}
+      keep: {description: '1 なら書き出しを 30 日保存し直すだけ', default: '0'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'trow-*', run-id: '${{ inputs.from_run }}', github-token: '${{ github.token }}'}
+      - uses: actions/upload-artifact@v4
+        with: {name: trow-all, path: skylab-train/dumps, retention-days: 30}
+      - name: experiment
+        if: inputs.keep != '1'
+        run: pip install numpy && cd skylab-train && DUMPS=dumps OUT=out python experiment_terrain.py 2>&1 | tee terrain_log.txt
+      - name: save
+        if: inputs.keep != '1' && always()
+        run: |
+          d=skylab-train/results/terrain; mkdir -p $d
+          cp skylab-train/out/terrain*.json $d/ 2>/dev/null || true
+          tail -200 skylab-train/terrain_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/terrain && git commit -m "SkyLab terrain (H-T6) experiment" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
