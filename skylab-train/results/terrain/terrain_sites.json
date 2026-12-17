@@ -1,0 +1,282 @@
+{
+ "CYZF": {
+  "region": "arctic_na",
+  "z0": 204.0,
+  "ring_mean": 188.9,
+  "ring_min": 155.0,
+  "ring_max": 217.0,
+  "sea_frac": 0.0,
+  "tpi": 15.1,
+  "class": "H"
+ },
+ "EFIV": {
+  "region": "nordic_arctic",
+  "z0": 141.0,
+  "ring_mean": 184.2,
+  "ring_min": 122.0,
+  "ring_max": 401.0,
+  "sea_frac": 0.0,
+  "tpi": -43.2,
+  "class": "V"
+ },
+ "EFKT": {
+  "region": "nordic_arctic",
+  "z0": 191.0,
+  "ring_mean": 212.2,
+  "ring_min": 178.0,
+  "ring_max": 452.0,
+  "sea_frac": 0.0,
+  "tpi": -21.2,
+  "class": "V"
+ },
+ "EFRO": {
+  "region": "nordic_arctic",
+  "z0": 195.0,
+  "ring_mean": 139.0,
+  "ring_min": 75.0,
+  "ring_max": 214.0,
+  "sea_frac": 0.0,
+  "tpi": 56.0,
+  "class": "H"
+ },
+ "EGAA": {
+  "region": "uk",
+  "z0": 62.0,
+  "ring_mean": 64.7,
+  "ring_min": 11.0,
+  "ring_max": 184.0,
+  "sea_frac": 0.0,
+  "tpi": -2.7,
+  "class": "F"
+ },
+ "EGBB": {
+  "region": "uk",
+  "z0": 91.0,
+  "ring_mean": 112.1,
+  "ring_min": 87.0,
+  "ring_max": 168.0,
+  "sea_frac": 0.0,
+  "tpi": -21.1,
+  "class": "V"
+ },
+ "EGCC": {
+  "region": "uk",
+  "z0": 71.0,
+  "ring_mean": 63.0,
+  "ring_min": 21.0,
+  "ring_max": 152.0,
+  "sea_frac": 0.0,
+  "tpi": 8.0,
+  "class": "F"
+ },
+ "EGGD": {
+  "region": "uk",
+  "z0": 183.0,
+  "ring_mean": 92.3,
+  "ring_min": 5.0,
+  "ring_max": 250.0,
+  "sea_frac": 0.0,
+  "tpi": 90.7,
+  "class": "H"
+ },
+ "EGHH": {
+  "region": "uk",
+  "z0": 9.0,
+  "ring_mean": 24.0,
+  "ring_min": 0.0,
+  "ring_max": 74.0,
+  "sea_frac": 0.083,
+  "tpi": -15.0,
+  "class": "V"
+ },
+ "EGLL": {
+  "region": "uk",
+  "z0": 24.0,
+  "ring_mean": 26.8,
+  "ring_min": 8.0,
+  "ring_max": 61.0,
+  "sea_frac": 0.0,
+  "tpi": -2.8,
+  "class": "F"
+ },
+ "EGNT": {
+  "region": "uk",
+  "z0": 73.0,
+  "ring_mean": 67.8,
+  "ring_min": 32.0,
+  "ring_max": 118.0,
+  "sea_frac": 0.0,
+  "tpi": 5.2,
+  "class": "F"
+ },
+ "EGPB": {
+  "region": "uk",
+  "z0": 1.0,
+  "ring_mean": 14.2,
+  "ring_min": 0.0,
+  "ring_max": 199.0,
+  "sea_frac": 0.833,
+  "tpi": -13.2,
+  "class": "V"
+ },
+ "EGPD": {
+  "region": "uk",
+  "z0": 65.0,
+  "ring_mean": 84.1,
+  "ring_min": 0.0,
+  "ring_max": 162.0,
+  "sea_frac": 0.042,
+  "tpi": -19.1,
+  "class": "V"
+ },
+ "EGPH": {
+  "region": "uk",
+  "z0": 34.0,
+  "ring_mean": 81.8,
+  "ring_min": 0.0,
+  "ring_max": 401.0,
+  "sea_frac": 0.125,
+  "tpi": -47.8,
+  "class": "V"
+ },
+ "EGPK": {
+  "region": "uk",
+  "z0": 12.0,
+  "ring_mean": 35.8,
+  "ring_min": 0.0,
+  "ring_max": 132.0,
+  "sea_frac": 0.208,
+  "tpi": -23.8,
+  "class": "V"
+ },
+ "EGSC": {
+  "region": "uk",
+  "z0": 13.0,
+  "ring_mean": 17.4,
+  "ring_min": 0.0,
+  "ring_max": 58.0,
+  "sea_frac": 0.042,
+  "tpi": -4.4,
+  "class": "F"
+ },
+ "ENTC": {
+  "region": "nordic_arctic",
+  "z0": 8.0,
+  "ring_mean": 124.6,
+  "ring_min": 0.0,
+  "ring_max": 536.0,
+  "sea_frac": 0.375,
+  "tpi": -116.6,
+  "class": "V"
+ },
+ "ESNQ": {
+  "region": "nordic_arctic",
+  "z0": 445.0,
+  "ring_mean": 471.0,
+  "ring_min": 390.0,
+  "ring_max": 596.0,
+  "sea_frac": 0.0,
+  "tpi": -26.0,
+  "class": "V"
+ },
+ "PAFA": {
+  "region": "arctic_na",
+  "z0": 129.0,
+  "ring_mean": 162.8,
+  "ring_min": 127.0,
+  "ring_max": 431.0,
+  "sea_frac": 0.0,
+  "tpi": -33.8,
+  "class": "V"
+ },
+ "PANC": {
+  "region": "arctic_na",
+  "z0": 32.0,
+  "ring_mean": 20.5,
+  "ring_min": 0.0,
+  "ring_max": 74.0,
+  "sea_frac": 0.417,
+  "tpi": 11.5,
+  "class": "H"
+ },
+ "RJAA": {
+  "region": "japan",
+  "z0": 52.0,
+  "ring_mean": 34.6,
+  "ring_min": 1.0,
+  "ring_max": 60.0,
+  "sea_frac": 0.0,
+  "tpi": 17.4,
+  "class": "H"
+ },
+ "RJCC": {
+  "region": "japan",
+  "z0": 20.0,
+  "ring_mean": 31.6,
+  "ring_min": 6.0,
+  "ring_max": 89.0,
+  "sea_frac": 0.0,
+  "tpi": -11.6,
+  "class": "V"
+ },
+ "RJCK": {
+  "region": "japan",
+  "z0": 93.0,
+  "ring_mean": 50.3,
+  "ring_min": 0.0,
+  "ring_max": 194.0,
+  "sea_frac": 0.083,
+  "tpi": 42.7,
+  "class": "H"
+ },
+ "RJFF": {
+  "region": "japan",
+  "z0": 5.0,
+  "ring_mean": 60.5,
+  "ring_min": 0.0,
+  "ring_max": 507.0,
+  "sea_frac": 0.083,
+  "tpi": -55.5,
+  "class": "V"
+ },
+ "RJOO": {
+  "region": "japan",
+  "z0": 10.0,
+  "ring_mean": 56.6,
+  "ring_min": 0.0,
+  "ring_max": 402.0,
+  "sea_frac": 0.042,
+  "tpi": -46.6,
+  "class": "V"
+ },
+ "RJSS": {
+  "region": "japan",
+  "z0": 1.0,
+  "ring_mean": 13.8,
+  "ring_min": 0.0,
+  "ring_max": 196.0,
+  "sea_frac": 0.333,
+  "tpi": -12.8,
+  "class": "V"
+ },
+ "RJTT": {
+  "region": "japan",
+  "z0": 4.0,
+  "ring_mean": 3.6,
+  "ring_min": 0.0,
+  "ring_max": 31.0,
+  "sea_frac": 0.583,
+  "tpi": 0.4,
+  "class": "F"
+ },
+ "ROAH": {
+  "region": "japan",
+  "z0": 3.0,
+  "ring_mean": 12.4,
+  "ring_min": 0.0,
+  "ring_max": 95.0,
+  "sea_frac": 0.667,
+  "tpi": -9.4,
+  "class": "F"
+ }
+}
