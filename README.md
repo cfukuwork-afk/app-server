@@ -12,6 +12,7 @@ ConoHa のコンソールで root にログインして、次を実行する。
 - GitHub の main に入れた変更は、5分以内にサーバーへ自動で反映される（update.sh）
 - データは /srv/data/<アプリ名>/、毎日 4:10 に /srv/backup/ へ保存（14日分）
 - 状態の確認: `bash /opt/app-server/status.sh`
+- 見張り：2分ごとに各アプリの /health を確かめ、2回続けて応答がなければ再起動（watchdog.sh）。最後の結果は /srv/data/watchdog.json、異常と再起動の記録は /var/log/app-server-watchdog.log
 
 ## アプリを足すとき
 `apps/<名前>/app.conf`（NAME・PORT・HOSTS）と `apps/<名前>/server.js` を置くだけ。

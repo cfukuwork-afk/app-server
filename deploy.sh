@@ -62,3 +62,7 @@ if ! cmp -s "$TMP" "$CADDY"; then
   systemctl reload caddy || systemctl restart caddy
 fi
 rm -f "$TMP"
+# 見張り：各アプリの /health を2分ごとに確かめ、2回続けて応答がなければ再起動する（watchdog.sh）
+WD=/etc/cron.d/app-server-watchdog
+WANT='*/2 * * * * root bash /opt/app-server/watchdog.sh >> /var/log/app-server-watchdog.log 2>&1'
+if [ "$(cat "$WD" 2>/dev/null)" != "$WANT" ]; then echo "$WANT" > "$WD"; chmod 644 "$WD"; fi
