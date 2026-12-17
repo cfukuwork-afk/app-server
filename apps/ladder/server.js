@@ -1081,11 +1081,11 @@ function adStats(counts, daily, days, today) {
 
 // ── 招待ページ（アプリが入っていなければ App Store へ案内） ──
 const APPSTORE = process.env.LADDER_APPSTORE || '';
-const INVITE = (code, known) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Ladder</title>
+const INVITE = (code, known) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rungly</title>
 <style>body{font-family:system-ui,sans-serif;background:#10163D;color:#F2F5FF;text-align:center;padding:40px 20px;max-width:520px;margin:auto}b{font-size:44px;letter-spacing:8px;display:block;margin:20px 0;background:#202B61;border-radius:14px;padding:14px}a.btn{display:block;margin:12px 0;padding:14px;border-radius:14px;background:#83F2D0;color:#10163D;font-weight:700;text-decoration:none}p{color:#9DAAC8}</style>
-<h1>Word Ladder</h1>${known ? `<p>Party match / フレンド対戦</p><b>${code}</b>
+<h1>Rungly</h1>${known ? `<p>Party match / フレンド対戦</p><b>${code}</b>
 <a class="btn" href="wordladder://join/${code}">Open in the app / アプリで開く</a>
-${APPSTORE ? `<a class="btn" style="background:#A99AF5" href="${APPSTORE}">Get the app / アプリを入手</a>` : '<p>Not installed? Search “Word Ladder” on the App Store / アプリがない場合は App Store で「Word Ladder」を検索</p>'}
+${APPSTORE ? `<a class="btn" style="background:#A99AF5" href="${APPSTORE}">Get the app / アプリを入手</a>` : '<p>Not installed? Search “Rungly” on the App Store / アプリがない場合は App Store で「Rungly」を検索</p>'}
 <p>Then enter this code in the app / アプリでこのコードを入力</p>
 <script>setTimeout(function(){location.href="wordladder://join/${code}"},300)</script>`
     : '<p>This room has ended or the code has expired / この部屋は終了したか、コードの期限が切れています</p>'}</html>`;
