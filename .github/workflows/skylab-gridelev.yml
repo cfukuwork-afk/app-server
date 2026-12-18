@@ -1,0 +1,30 @@
+name: skylab-gridelev
+# H-T9：晴れて風の弱い夜の冷え込みの外れを、Open-Meteo の標高補正（格子の標高 → 空港の標高）で説明できるか
+# from_run の trow-* （skylab-terrain の trow-all）を使う
+on:
+  workflow_dispatch:
+    inputs:
+      from_run: {description: 'trow-* を持つ実行 ID', default: '49965156194'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, pattern: 'trow-*', run-id: '${{ inputs.from_run }}', github-token: '${{ github.token }}'}
+      - name: experiment
+        run: pip install numpy && cd skylab-train && DUMPS=dumps OUT=out python experiment_gridelev.py 2>&1 | tee gridelev_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/gridelev; mkdir -p $d
+          cp skylab-train/out/gridelev*.json $d/ 2>/dev/null || true
+          tail -200 skylab-train/gridelev_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/gridelev && git commit -m "SkyLab gridelev (H-T9) experiment" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
