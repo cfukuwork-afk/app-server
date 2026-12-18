@@ -1,0 +1,146 @@
+loaded arctic_na 196836
+loaded japan 516318
+loaded nordic_arctic 327039
+loaded uk 725004
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr CYZF ecmwf_ifs025 {'delta': 0.274, 'sd': 0.044, 'n': 672, 'def_elev': 204.0, 'nan_elev': 245.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr CYZF icon_seamless {'delta': -0.2, 'sd': 0.0, 'n': 672, 'def_elev': 204.0, 'nan_elev': 178.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr CYZF gfs_seamless {'delta': -0.072, 'sd': 0.045, 'n': 672, 'def_elev': 204.0, 'nan_elev': 191.0}
+corr EFIV ecmwf_ifs025 {'delta': 0.769, 'sd': 0.046, 'n': 672, 'def_elev': 141.0, 'nan_elev': 259.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFIV icon_seamless {'delta': 0.2, 'sd': 0.0, 'n': 672, 'def_elev': 141.0, 'nan_elev': 169.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFIV gfs_seamless {'delta': 0.544, 'sd': 0.05, 'n': 672, 'def_elev': 141.0, 'nan_elev': 229.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFKT ecmwf_ifs025 {'delta': 0.172, 'sd': 0.045, 'n': 672, 'def_elev': 191.0, 'nan_elev': 218.0}
+corr EFKT icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 191.0, 'nan_elev': 187.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFKT gfs_seamless {'delta': 0.122, 'sd': 0.042, 'n': 672, 'def_elev': 191.0, 'nan_elev': 213.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFRO ecmwf_ifs025 {'delta': -0.432, 'sd': 0.047, 'n': 672, 'def_elev': 195.0, 'nan_elev': 132.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFRO icon_seamless {'delta': -0.4, 'sd': 0.0, 'n': 672, 'def_elev': 195.0, 'nan_elev': 135.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EFRO gfs_seamless {'delta': -0.355, 'sd': 0.05, 'n': 672, 'def_elev': 195.0, 'nan_elev': 148.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGAA ecmwf_ifs025 {'delta': 0.104, 'sd': 0.02, 'n': 672, 'def_elev': 62.0, 'nan_elev': 83.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGAA icon_seamless {'delta': 0.049, 'sd': 0.05, 'n': 672, 'def_elev': 62.0, 'nan_elev': 63.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGAA gfs_seamless {'delta': 0.105, 'sd': 0.022, 'n': 672, 'def_elev': 62.0, 'nan_elev': 80.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGBB ecmwf_ifs025 {'delta': 0.156, 'sd': 0.05, 'n': 672, 'def_elev': 91.0, 'nan_elev': 118.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGBB icon_seamless {'delta': -0.044, 'sd': 0.05, 'n': 672, 'def_elev': 91.0, 'nan_elev': 86.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGBB gfs_seamless {'delta': 0.204, 'sd': 0.019, 'n': 672, 'def_elev': 91.0, 'nan_elev': 123.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGCC ecmwf_ifs025 {'delta': 0.261, 'sd': 0.049, 'n': 672, 'def_elev': 71.0, 'nan_elev': 115.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGCC icon_seamless {'delta': -0.042, 'sd': 0.049, 'n': 672, 'def_elev': 71.0, 'nan_elev': 66.0}
+corr EGCC gfs_seamless {'delta': 0.108, 'sd': 0.027, 'n': 672, 'def_elev': 71.0, 'nan_elev': 87.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGGD ecmwf_ifs025 {'delta': -1.098, 'sd': 0.013, 'n': 672, 'def_elev': 183.0, 'nan_elev': 14.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGGD icon_seamless {'delta': -0.45, 'sd': 0.05, 'n': 672, 'def_elev': 183.0, 'nan_elev': 114.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGGD gfs_seamless {'delta': -0.676, 'sd': 0.043, 'n': 672, 'def_elev': 183.0, 'nan_elev': 86.0}
+corr EGHH ecmwf_ifs025 {'delta': 0.0, 'sd': 0.005, 'n': 672, 'def_elev': 9.0, 'nan_elev': 12.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGHH icon_seamless {'delta': 0.002, 'sd': 0.014, 'n': 672, 'def_elev': 9.0, 'nan_elev': 12.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGHH gfs_seamless {'delta': 0.101, 'sd': 0.011, 'n': 672, 'def_elev': 9.0, 'nan_elev': 31.0}
+corr EGLL ecmwf_ifs025 {'delta': -0.044, 'sd': 0.05, 'n': 672, 'def_elev': 24.0, 'nan_elev': 21.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGLL icon_seamless {'delta': -0.044, 'sd': 0.05, 'n': 672, 'def_elev': 24.0, 'nan_elev': 18.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGLL gfs_seamless {'delta': 0.023, 'sd': 0.042, 'n': 672, 'def_elev': 24.0, 'nan_elev': 36.0}
+corr EGNT ecmwf_ifs025 {'delta': 0.059, 'sd': 0.049, 'n': 672, 'def_elev': 73.0, 'nan_elev': 81.0}
+corr EGNT icon_seamless {'delta': 0.009, 'sd': 0.029, 'n': 672, 'def_elev': 73.0, 'nan_elev': 75.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGNT gfs_seamless {'delta': -0.069, 'sd': 0.046, 'n': 672, 'def_elev': 73.0, 'nan_elev': 71.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPB ecmwf_ifs025 {'delta': 0.1, 'sd': 0.0, 'n': 672, 'def_elev': 1.0, 'nan_elev': 22.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPB icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 1.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPB gfs_seamless {'delta': -0.078, 'sd': 0.042, 'n': 672, 'def_elev': 1.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPD ecmwf_ifs025 {'delta': 0.158, 'sd': 0.049, 'n': 672, 'def_elev': 65.0, 'nan_elev': 94.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPD icon_seamless {'delta': -0.046, 'sd': 0.05, 'n': 672, 'def_elev': 65.0, 'nan_elev': 62.0}
+corr EGPD gfs_seamless {'delta': 0.131, 'sd': 0.046, 'n': 672, 'def_elev': 65.0, 'nan_elev': 89.0}
+corr EGPH ecmwf_ifs025 {'delta': -0.243, 'sd': 1.064, 'n': 672, 'def_elev': 34.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPH icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 34.0, 'nan_elev': 34.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPH gfs_seamless {'delta': 0.633, 'sd': 0.047, 'n': 672, 'def_elev': 34.0, 'nan_elev': 138.0}
+corr EGPK ecmwf_ifs025 {'delta': 0.254, 'sd': 0.05, 'n': 672, 'def_elev': 12.0, 'nan_elev': 52.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPK icon_seamless {'delta': 0.149, 'sd': 0.05, 'n': 672, 'def_elev': 12.0, 'nan_elev': 37.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGPK gfs_seamless {'delta': 0.406, 'sd': 0.023, 'n': 672, 'def_elev': 12.0, 'nan_elev': 75.0}
+corr EGSC ecmwf_ifs025 {'delta': 0.058, 'sd': 0.049, 'n': 672, 'def_elev': 13.0, 'nan_elev': 21.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr EGSC icon_seamless {'delta': 0.007, 'sd': 0.025, 'n': 672, 'def_elev': 13.0, 'nan_elev': 15.0}
+corr EGSC gfs_seamless {'delta': 0.106, 'sd': 0.024, 'n': 672, 'def_elev': 13.0, 'nan_elev': 36.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ENTC ecmwf_ifs025 {'delta': 1.264, 'sd': 0.048, 'n': 672, 'def_elev': 8.0, 'nan_elev': 201.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ENTC icon_seamless {'delta': 0.4, 'sd': 0.0, 'n': 672, 'def_elev': 8.0, 'nan_elev': 72.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ENTC gfs_seamless {'delta': 1.131, 'sd': 1.002, 'n': 672, 'def_elev': 8.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ESNQ ecmwf_ifs025 {'delta': 0.316, 'sd': 0.037, 'n': 672, 'def_elev': 445.0, 'nan_elev': 492.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ESNQ icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 445.0, 'nan_elev': 441.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ESNQ gfs_seamless {'delta': 0.124, 'sd': 0.043, 'n': 672, 'def_elev': 445.0, 'nan_elev': 464.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr PAFA ecmwf_ifs025 {'delta': 0.121, 'sd': 0.041, 'n': 672, 'def_elev': 129.0, 'nan_elev': 146.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr PAFA icon_seamless {'delta': 0.453, 'sd': 0.05, 'n': 672, 'def_elev': 129.0, 'nan_elev': 196.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr PAFA gfs_seamless {'delta': 0.549, 'sd': 0.05, 'n': 672, 'def_elev': 129.0, 'nan_elev': 217.0}
+corr PANC ecmwf_ifs025 {'delta': -0.284, 'sd': 0.037, 'n': 672, 'def_elev': 32.0, 'nan_elev': -12.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr PANC icon_seamless {'delta': -0.2, 'sd': 0.0, 'n': 672, 'def_elev': 32.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr PANC gfs_seamless {'delta': 0.313, 'sd': 1.85, 'n': 672, 'def_elev': 32.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJAA ecmwf_ifs025 {'delta': -0.196, 'sd': 0.02, 'n': 672, 'def_elev': 52.0, 'nan_elev': 26.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJAA icon_seamless {'delta': -0.151, 'sd': 0.05, 'n': 672, 'def_elev': 52.0, 'nan_elev': 34.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJAA gfs_seamless {'delta': -0.2, 'sd': 0.0, 'n': 672, 'def_elev': 52.0, 'nan_elev': 28.0}
+corr RJCC ecmwf_ifs025 {'delta': 0.022, 'sd': 0.042, 'n': 672, 'def_elev': 20.0, 'nan_elev': 27.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJCC icon_seamless {'delta': 0.2, 'sd': 0.0, 'n': 672, 'def_elev': 20.0, 'nan_elev': 55.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJCC gfs_seamless {'delta': 0.123, 'sd': 0.042, 'n': 672, 'def_elev': 20.0, 'nan_elev': 42.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJCK ecmwf_ifs025 {'delta': 0.071, 'sd': 2.297, 'n': 672, 'def_elev': 93.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJCK icon_seamless {'delta': -0.35, 'sd': 0.05, 'n': 672, 'def_elev': 93.0, 'nan_elev': 40.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJCK gfs_seamless {'delta': -0.153, 'sd': 0.05, 'n': 672, 'def_elev': 93.0, 'nan_elev': 77.0}
+corr RJFF ecmwf_ifs025 {'delta': 1.254, 'sd': 0.05, 'n': 672, 'def_elev': 5.0, 'nan_elev': 198.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJFF icon_seamless {'delta': 0.149, 'sd': 0.05, 'n': 672, 'def_elev': 5.0, 'nan_elev': 27.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJFF gfs_seamless {'delta': 0.926, 'sd': 0.044, 'n': 672, 'def_elev': 5.0, 'nan_elev': 153.0}
+corr RJOO ecmwf_ifs025 {'delta': 0.154, 'sd': 0.05, 'n': 672, 'def_elev': 10.0, 'nan_elev': 35.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJOO icon_seamless {'delta': 0.7, 'sd': 0.0, 'n': 672, 'def_elev': 10.0, 'nan_elev': 116.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJOO gfs_seamless {'delta': 0.201, 'sd': 0.009, 'n': 672, 'def_elev': 10.0, 'nan_elev': 47.0}
+corr RJSS ecmwf_ifs025 {'delta': 0.151, 'sd': 0.05, 'n': 672, 'def_elev': 1.0, 'nan_elev': 31.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJSS icon_seamless {'delta': 0.1, 'sd': 0.0, 'n': 672, 'def_elev': 1.0, 'nan_elev': 13.0}
