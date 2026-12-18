@@ -697,6 +697,14 @@ function ridPut(gid, rid, code, body) {
   m.set(rid, { code, body, at: Date.now() });
   if (m.size > 100) m.delete(m.keys().next().value);
 }
+// 10分を過ぎた答えは使わないので、1分ごとに捨てる（捨てないと、来たゲストの分だけメモリが増え続ける）
+function ridSweep(now = Date.now()) {
+  for (const [gid, m] of ridCache) {
+    for (const [rid, v] of m) if (now - v.at >= 600000) m.delete(rid);
+    if (!m.size) ridCache.delete(gid);
+  }
+}
+setInterval(ridSweep, 60000).unref();
 
 // ════════════════════════════════════════════════════════════════
 // デイリー（世界共通の1日1問）：日付はサーバーの時刻（UTC）で決める。端末の時計を動かしても変わらない
@@ -1776,4 +1784,4 @@ for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = tr
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted, PRODUCTS, entitlements, handleSsv, V };
+module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted, PRODUCTS, entitlements, handleSsv, V, ridCache, ridSweep };

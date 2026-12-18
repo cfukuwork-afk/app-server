@@ -911,3 +911,13 @@ test('管理用の鍵：まちがえるのは1つの IP から1時間に5回ま�
   assert.equal(st.mode & 0o777, 0o600); assert.ok(fs.readFileSync(path.join(dir, 'admin.key'), 'utf8').trim().length >= 40);
   assert.ok(!fs.readdirSync(path.join(dir, 'backup')).some((f) => /admin/.test(f)), 'サーバーの毎日の写しに鍵は入らない');
 });
+
+test('二重送信の防止の記録は10分で捨てる（メモリが増え続けない）', async () => {
+  const S = require('./server.js');
+  const now = Date.now();
+  S.ridCache.set('g-old', new Map([['r1', { code: 200, body: {}, at: now - 700000 }]]));
+  S.ridCache.set('g-mix', new Map([['r1', { code: 200, body: {}, at: now - 700000 }], ['r2', { code: 200, body: {}, at: now - 1000 }]]));
+  S.ridSweep(now);
+  assert.equal(S.ridCache.has('g-old'), false);
+  assert.deepEqual([...S.ridCache.get('g-mix').keys()], ['r2']);
+});

@@ -10,7 +10,7 @@ echo "# このファイルは deploy.sh が自動で作ります。直接は編�
 for conf in "$ROOT"/apps/*/app.conf; do
   [ -f "$conf" ] || continue
   dir=$(dirname "$conf")
-  NAME=""; PORT=""; HOSTS=""; MAIL_PORT=""
+  NAME=""; PORT=""; HOSTS=""; MAIL_PORT=""; NODE_HEAP=""
   # shellcheck disable=SC1090
   source "$conf"
   [ -n "$NAME" ] && [ -n "$PORT" ] || continue
@@ -32,7 +32,7 @@ Environment=NODE_ENV=production
 ${MAIL_PORT:+Environment=MAIL_PORT=$MAIL_PORT
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE}
-ExecStart=/usr/bin/node $dir/server.js
+ExecStart=/usr/bin/node ${NODE_HEAP:+--max-old-space-size=$NODE_HEAP }$dir/server.js
 Restart=always
 RestartSec=3
 MemoryMax=300M
