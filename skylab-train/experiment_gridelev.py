@@ -46,18 +46,24 @@ def get(url):
         return None
     for k in range(6):
         try:
-            return json.load(urllib.request.urlopen(url, timeout=90))
+            return json.load(urllib.request.urlopen(url, timeout=40))
         except Exception as e:
             print('retry', k, e, flush=True); time.sleep(8 * (k + 1))
     raise RuntimeError('API failed ' + url)
 
 
 # ---------- 1. Open-Meteo の標高補正の量 ----------
-corr = {}
+# 2026-12-19：前回の実行（50215085675、120分で打ち切り）のログに残った Δ を種として読み、足りない分だけ取得する。
+# 途中経過は毎回 gridelev_corr.json に書く（打ち切られても残る）
+SEED = os.environ.get('CORR_SEED', 'results/gridelev/gridelev_corr_seed.json')
+corr = json.load(open(SEED)) if os.path.exists(SEED) else {}
+print('seed entries', sum(len(v) for v in corr.values()), flush=True)
 for st in sorted(st_region):
     lon, lat = coords[st]
-    corr[st] = {}
+    corr.setdefault(st, {})
     for m in MODELS:
+        if m in corr[st] and corr[st][m].get('delta') is not None:
+            continue
         diffs, info = [], {}
         for a, b in PERIODS:
             vals = {}
@@ -75,6 +81,7 @@ for st in sorted(st_region):
             diffs += [x - y for x, y in zip(vals['def'], vals['nan']) if x is not None and y is not None]
         corr[st][m] = {'delta': round(float(np.mean(diffs)), 3) if diffs else None, 'sd': round(float(np.std(diffs)), 3) if diffs else None, 'n': len(diffs), **info}
         print('corr', st, m, corr[st][m], flush=True)
+        json.dump(corr, open(os.path.join(OUT, 'gridelev_corr.json'), 'w'), indent=1)
 json.dump(corr, open(os.path.join(OUT, 'gridelev_corr.json'), 'w'), indent=1)
 
 
