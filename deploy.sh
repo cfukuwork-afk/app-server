@@ -18,7 +18,9 @@ for conf in "$ROOT"/apps/*/app.conf; do
   HOSTS=${HOSTS//\{ip\}/$DASHIP}
   mkdir -p "/srv/data/$NAME"
   chown -R apps:apps "/srv/data/$NAME"
-  cat > "/etc/systemd/system/app-$NAME.service" <<UNIT
+  UNITF="/etc/systemd/system/app-$NAME.service"
+  OLDUNIT=$(cat "$UNITF" 2>/dev/null || true)
+  cat > "$UNITF" <<UNIT
 [Unit]
 Description=app $NAME
 After=network.target
@@ -54,8 +56,15 @@ UNIT
 }" >> "$TMP"
   systemctl daemon-reload
   systemctl enable "app-$NAME" >/dev/null 2>&1 || true
-  systemctl restart "app-$NAME"
-  echo "起動: $NAME → https://${HOSTS%% *}"
+  # 再起動は、そのアプリのファイル・deploy.sh・常駐の設定が変わったときだけ（ほかのアプリの更新で、遊んでいる部屋を止めない）
+  # DEPLOY_FROM（update.sh が渡す、更新前の版）が無いときや、アプリが止まっているときは、これまでどおり再起動する
+  if [ -n "${DEPLOY_FROM:-}" ] && [ "$OLDUNIT" = "$(cat "$UNITF")" ] && systemctl is-active -q "app-$NAME" \
+     && git -C "$ROOT" diff --quiet "$DEPLOY_FROM" HEAD -- "apps/$NAME" deploy.sh 2>/dev/null; then
+    echo "変更なし: $NAME"
+  else
+    systemctl restart "app-$NAME"
+    echo "起動: $NAME → https://${HOSTS%% *}"
+  fi
 done
 if ! cmp -s "$TMP" "$CADDY"; then
   cp "$TMP" "$CADDY"

@@ -15,7 +15,8 @@ if [ -n "$CERT" ] && [ -d /srv/data/tripfold ]; then
 fi
 git fetch -q origin main
 if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+  FROM=$(git rev-parse HEAD)
   git reset -q --hard origin/main
   echo "$(date '+%F %T') 更新: $(git log -1 --format=%s)"
-  bash deploy.sh
+  DEPLOY_FROM="$FROM" bash deploy.sh
 fi
