@@ -2,145 +2,52 @@ loaded arctic_na 196836
 loaded japan 516318
 loaded nordic_arctic 327039
 loaded uk 725004
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr CYZF ecmwf_ifs025 {'delta': 0.274, 'sd': 0.044, 'n': 672, 'def_elev': 204.0, 'nan_elev': 245.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr CYZF icon_seamless {'delta': -0.2, 'sd': 0.0, 'n': 672, 'def_elev': 204.0, 'nan_elev': 178.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr CYZF gfs_seamless {'delta': -0.072, 'sd': 0.045, 'n': 672, 'def_elev': 204.0, 'nan_elev': 191.0}
-corr EFIV ecmwf_ifs025 {'delta': 0.769, 'sd': 0.046, 'n': 672, 'def_elev': 141.0, 'nan_elev': 259.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFIV icon_seamless {'delta': 0.2, 'sd': 0.0, 'n': 672, 'def_elev': 141.0, 'nan_elev': 169.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFIV gfs_seamless {'delta': 0.544, 'sd': 0.05, 'n': 672, 'def_elev': 141.0, 'nan_elev': 229.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFKT ecmwf_ifs025 {'delta': 0.172, 'sd': 0.045, 'n': 672, 'def_elev': 191.0, 'nan_elev': 218.0}
-corr EFKT icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 191.0, 'nan_elev': 187.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFKT gfs_seamless {'delta': 0.122, 'sd': 0.042, 'n': 672, 'def_elev': 191.0, 'nan_elev': 213.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFRO ecmwf_ifs025 {'delta': -0.432, 'sd': 0.047, 'n': 672, 'def_elev': 195.0, 'nan_elev': 132.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFRO icon_seamless {'delta': -0.4, 'sd': 0.0, 'n': 672, 'def_elev': 195.0, 'nan_elev': 135.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EFRO gfs_seamless {'delta': -0.355, 'sd': 0.05, 'n': 672, 'def_elev': 195.0, 'nan_elev': 148.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGAA ecmwf_ifs025 {'delta': 0.104, 'sd': 0.02, 'n': 672, 'def_elev': 62.0, 'nan_elev': 83.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGAA icon_seamless {'delta': 0.049, 'sd': 0.05, 'n': 672, 'def_elev': 62.0, 'nan_elev': 63.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGAA gfs_seamless {'delta': 0.105, 'sd': 0.022, 'n': 672, 'def_elev': 62.0, 'nan_elev': 80.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGBB ecmwf_ifs025 {'delta': 0.156, 'sd': 0.05, 'n': 672, 'def_elev': 91.0, 'nan_elev': 118.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGBB icon_seamless {'delta': -0.044, 'sd': 0.05, 'n': 672, 'def_elev': 91.0, 'nan_elev': 86.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGBB gfs_seamless {'delta': 0.204, 'sd': 0.019, 'n': 672, 'def_elev': 91.0, 'nan_elev': 123.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGCC ecmwf_ifs025 {'delta': 0.261, 'sd': 0.049, 'n': 672, 'def_elev': 71.0, 'nan_elev': 115.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGCC icon_seamless {'delta': -0.042, 'sd': 0.049, 'n': 672, 'def_elev': 71.0, 'nan_elev': 66.0}
-corr EGCC gfs_seamless {'delta': 0.108, 'sd': 0.027, 'n': 672, 'def_elev': 71.0, 'nan_elev': 87.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGGD ecmwf_ifs025 {'delta': -1.098, 'sd': 0.013, 'n': 672, 'def_elev': 183.0, 'nan_elev': 14.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGGD icon_seamless {'delta': -0.45, 'sd': 0.05, 'n': 672, 'def_elev': 183.0, 'nan_elev': 114.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGGD gfs_seamless {'delta': -0.676, 'sd': 0.043, 'n': 672, 'def_elev': 183.0, 'nan_elev': 86.0}
-corr EGHH ecmwf_ifs025 {'delta': 0.0, 'sd': 0.005, 'n': 672, 'def_elev': 9.0, 'nan_elev': 12.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGHH icon_seamless {'delta': 0.002, 'sd': 0.014, 'n': 672, 'def_elev': 9.0, 'nan_elev': 12.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGHH gfs_seamless {'delta': 0.101, 'sd': 0.011, 'n': 672, 'def_elev': 9.0, 'nan_elev': 31.0}
-corr EGLL ecmwf_ifs025 {'delta': -0.044, 'sd': 0.05, 'n': 672, 'def_elev': 24.0, 'nan_elev': 21.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGLL icon_seamless {'delta': -0.044, 'sd': 0.05, 'n': 672, 'def_elev': 24.0, 'nan_elev': 18.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGLL gfs_seamless {'delta': 0.023, 'sd': 0.042, 'n': 672, 'def_elev': 24.0, 'nan_elev': 36.0}
-corr EGNT ecmwf_ifs025 {'delta': 0.059, 'sd': 0.049, 'n': 672, 'def_elev': 73.0, 'nan_elev': 81.0}
-corr EGNT icon_seamless {'delta': 0.009, 'sd': 0.029, 'n': 672, 'def_elev': 73.0, 'nan_elev': 75.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGNT gfs_seamless {'delta': -0.069, 'sd': 0.046, 'n': 672, 'def_elev': 73.0, 'nan_elev': 71.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPB ecmwf_ifs025 {'delta': 0.1, 'sd': 0.0, 'n': 672, 'def_elev': 1.0, 'nan_elev': 22.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPB icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 1.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPB gfs_seamless {'delta': -0.078, 'sd': 0.042, 'n': 672, 'def_elev': 1.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPD ecmwf_ifs025 {'delta': 0.158, 'sd': 0.049, 'n': 672, 'def_elev': 65.0, 'nan_elev': 94.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPD icon_seamless {'delta': -0.046, 'sd': 0.05, 'n': 672, 'def_elev': 65.0, 'nan_elev': 62.0}
-corr EGPD gfs_seamless {'delta': 0.131, 'sd': 0.046, 'n': 672, 'def_elev': 65.0, 'nan_elev': 89.0}
-corr EGPH ecmwf_ifs025 {'delta': -0.243, 'sd': 1.064, 'n': 672, 'def_elev': 34.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPH icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 34.0, 'nan_elev': 34.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPH gfs_seamless {'delta': 0.633, 'sd': 0.047, 'n': 672, 'def_elev': 34.0, 'nan_elev': 138.0}
-corr EGPK ecmwf_ifs025 {'delta': 0.254, 'sd': 0.05, 'n': 672, 'def_elev': 12.0, 'nan_elev': 52.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPK icon_seamless {'delta': 0.149, 'sd': 0.05, 'n': 672, 'def_elev': 12.0, 'nan_elev': 37.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGPK gfs_seamless {'delta': 0.406, 'sd': 0.023, 'n': 672, 'def_elev': 12.0, 'nan_elev': 75.0}
-corr EGSC ecmwf_ifs025 {'delta': 0.058, 'sd': 0.049, 'n': 672, 'def_elev': 13.0, 'nan_elev': 21.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr EGSC icon_seamless {'delta': 0.007, 'sd': 0.025, 'n': 672, 'def_elev': 13.0, 'nan_elev': 15.0}
-corr EGSC gfs_seamless {'delta': 0.106, 'sd': 0.024, 'n': 672, 'def_elev': 13.0, 'nan_elev': 36.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr ENTC ecmwf_ifs025 {'delta': 1.264, 'sd': 0.048, 'n': 672, 'def_elev': 8.0, 'nan_elev': 201.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr ENTC icon_seamless {'delta': 0.4, 'sd': 0.0, 'n': 672, 'def_elev': 8.0, 'nan_elev': 72.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr ENTC gfs_seamless {'delta': 1.131, 'sd': 1.002, 'n': 672, 'def_elev': 8.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr ESNQ ecmwf_ifs025 {'delta': 0.316, 'sd': 0.037, 'n': 672, 'def_elev': 445.0, 'nan_elev': 492.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr ESNQ icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 445.0, 'nan_elev': 441.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr ESNQ gfs_seamless {'delta': 0.124, 'sd': 0.043, 'n': 672, 'def_elev': 445.0, 'nan_elev': 464.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr PAFA ecmwf_ifs025 {'delta': 0.121, 'sd': 0.041, 'n': 672, 'def_elev': 129.0, 'nan_elev': 146.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr PAFA icon_seamless {'delta': 0.453, 'sd': 0.05, 'n': 672, 'def_elev': 129.0, 'nan_elev': 196.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr PAFA gfs_seamless {'delta': 0.549, 'sd': 0.05, 'n': 672, 'def_elev': 129.0, 'nan_elev': 217.0}
-corr PANC ecmwf_ifs025 {'delta': -0.284, 'sd': 0.037, 'n': 672, 'def_elev': 32.0, 'nan_elev': -12.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr PANC icon_seamless {'delta': -0.2, 'sd': 0.0, 'n': 672, 'def_elev': 32.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr PANC gfs_seamless {'delta': 0.313, 'sd': 1.85, 'n': 672, 'def_elev': 32.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJAA ecmwf_ifs025 {'delta': -0.196, 'sd': 0.02, 'n': 672, 'def_elev': 52.0, 'nan_elev': 26.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJAA icon_seamless {'delta': -0.151, 'sd': 0.05, 'n': 672, 'def_elev': 52.0, 'nan_elev': 34.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJAA gfs_seamless {'delta': -0.2, 'sd': 0.0, 'n': 672, 'def_elev': 52.0, 'nan_elev': 28.0}
-corr RJCC ecmwf_ifs025 {'delta': 0.022, 'sd': 0.042, 'n': 672, 'def_elev': 20.0, 'nan_elev': 27.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJCC icon_seamless {'delta': 0.2, 'sd': 0.0, 'n': 672, 'def_elev': 20.0, 'nan_elev': 55.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJCC gfs_seamless {'delta': 0.123, 'sd': 0.042, 'n': 672, 'def_elev': 20.0, 'nan_elev': 42.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJCK ecmwf_ifs025 {'delta': 0.071, 'sd': 2.297, 'n': 672, 'def_elev': 93.0, 'nan_elev': 0.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJCK icon_seamless {'delta': -0.35, 'sd': 0.05, 'n': 672, 'def_elev': 93.0, 'nan_elev': 40.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJCK gfs_seamless {'delta': -0.153, 'sd': 0.05, 'n': 672, 'def_elev': 93.0, 'nan_elev': 77.0}
-corr RJFF ecmwf_ifs025 {'delta': 1.254, 'sd': 0.05, 'n': 672, 'def_elev': 5.0, 'nan_elev': 198.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJFF icon_seamless {'delta': 0.149, 'sd': 0.05, 'n': 672, 'def_elev': 5.0, 'nan_elev': 27.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJFF gfs_seamless {'delta': 0.926, 'sd': 0.044, 'n': 672, 'def_elev': 5.0, 'nan_elev': 153.0}
-corr RJOO ecmwf_ifs025 {'delta': 0.154, 'sd': 0.05, 'n': 672, 'def_elev': 10.0, 'nan_elev': 35.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJOO icon_seamless {'delta': 0.7, 'sd': 0.0, 'n': 672, 'def_elev': 10.0, 'nan_elev': 116.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJOO gfs_seamless {'delta': 0.201, 'sd': 0.009, 'n': 672, 'def_elev': 10.0, 'nan_elev': 47.0}
-corr RJSS ecmwf_ifs025 {'delta': 0.151, 'sd': 0.05, 'n': 672, 'def_elev': 1.0, 'nan_elev': 31.0}
-retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
-corr RJSS icon_seamless {'delta': 0.1, 'sd': 0.0, 'n': 672, 'def_elev': 1.0, 'nan_elev': 13.0}
+seed entries 77
+corr RJSS gfs_seamless {'delta': 0.226, 'sd': 0.044, 'n': 672, 'def_elev': 1.0, 'nan_elev': 42.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJTT ecmwf_ifs025 {'delta': -0.671, 'sd': 2.333, 'n': 672, 'def_elev': 4.0, 'nan_elev': 0.0}
+corr RJTT icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 4.0, 'nan_elev': 4.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr RJTT gfs_seamless {'delta': 0.636, 'sd': 2.114, 'n': 672, 'def_elev': 4.0, 'nan_elev': 0.0}
+corr ROAH ecmwf_ifs025 {'delta': 0.2, 'sd': 0.0, 'n': 672, 'def_elev': 3.0, 'nan_elev': 34.0}
+corr ROAH icon_seamless {'delta': 0.0, 'sd': 0.0, 'n': 672, 'def_elev': 3.0, 'nan_elev': 0.0}
+retry 0 <urlopen error _ssl.c:994: The handshake operation timed out>
+corr ROAH gfs_seamless {'delta': -1.274, 'sd': 1.372, 'n': 672, 'def_elev': 3.0, 'nan_elev': 0.0}
+corr lead 1 {'n_airports': 28, 'spearman_rho_p': (0.268, 0.1697), 'pearson': 0.223}
+corr lead 2 {'n_airports': 28, 'spearman_rho_p': (0.217, 0.2654), 'pearson': 0.172}
+corr lead 3 {'n_airports': 28, 'spearman_rho_p': (0.215, 0.271), 'pearson': 0.14}
+pooled arctic_na 98460
+pooled japan 356571
+pooled nordic_arctic 520083
+pooled uk 882588
+arctic_na 1 all {"n": 32820, "days": 457, "mean3": {"rmse": 2.1023}, "R5_loso": {"rmse": 2.1969, "ci_vs_mean3": [0.0731, 0.1153]}, "H9_loso": {"rmse": 2.1861, "ci_vs_R5_loso": [-0.0143, -0.0071], "ci_vs_mean3": [0.063, 0.1045]}, "G_loso": {"rmse": 2.112, "ci_vs_mean3": [0.007, 0.0125]}, "H9m_loso": {"rmse": 2.103, "ci_vs_G_loso": [-0.0118, -0.0062], "ci_vs_mean3": [-0.0004, 0.0018]}, "U_raw": {"rmse": 2.0873, "ci_vs_mean3": [-0.0194, -0.0106]}}
+arctic_na 1 ccn {"n": 2259, "days": 281, "mean3": {"rmse": 3.2308}, "R5_loso": {"rmse": 3.5402, "ci_vs_mean3": [0.2358, 0.3794]}, "H9_loso": {"rmse": 3.442, "ci_vs_R5_loso": [-0.1185, -0.0746], "ci_vs_mean3": [0.1483, 0.2794]}, "G_loso": {"rmse": 3.3217, "ci_vs_mean3": [0.0753, 0.1035]}, "H9m_loso": {"rmse": 3.2377, "ci_vs_G_loso": [-0.0999, -0.0658], "ci_vs_mean3": [-0.004, 0.0177]}, "U_raw": {"rmse": 3.0866, "ci_vs_mean3": [-0.167, -0.1166]}}
+arctic_na 2 all {"n": 32820, "days": 457, "mean3": {"rmse": 2.2544}, "R5_loso": {"rmse": 2.3576, "ci_vs_mean3": [0.0816, 0.1245]}, "H9_loso": {"rmse": 2.3496, "ci_vs_R5_loso": [-0.0112, -0.0049], "ci_vs_mean3": [0.0735, 0.1158]}, "G_loso": {"rmse": 2.265, "ci_vs_mean3": [0.0076, 0.0139]}, "H9m_loso": {"rmse": 2.2583, "ci_vs_G_loso": [-0.0091, -0.0044], "ci_vs_mean3": [0.0026, 0.0052]}, "U_raw": {"rmse": 2.2409, "ci_vs_mean3": [-0.0178, -0.0094]}}
+arctic_na 2 ccn {"n": 2035, "days": 260, "mean3": {"rmse": 3.4355}, "R5_loso": {"rmse": 3.7246, "ci_vs_mean3": [0.223, 0.3497]}, "H9_loso": {"rmse": 3.6423, "ci_vs_R5_loso": [-0.102, -0.058], "ci_vs_mean3": [0.1426, 0.2715]}, "G_loso": {"rmse": 3.5463, "ci_vs_mean3": [0.0932, 0.1254]}, "H9m_loso": {"rmse": 3.4773, "ci_vs_G_loso": [-0.083, -0.0525], "ci_vs_mean3": [0.0301, 0.0529]}, "U_raw": {"rmse": 3.29, "ci_vs_mean3": [-0.1691, -0.117]}}
+arctic_na 3 all {"n": 32820, "days": 457, "mean3": {"rmse": 2.4511}, "R5_loso": {"rmse": 2.572, "ci_vs_mean3": [0.0972, 0.1449]}, "H9_loso": {"rmse": 2.567, "ci_vs_R5_loso": [-0.0076, -0.0025], "ci_vs_mean3": [0.0924, 0.1389]}, "G_loso": {"rmse": 2.4634, "ci_vs_mean3": [0.0088, 0.0163]}, "H9m_loso": {"rmse": 2.459, "ci_vs_G_loso": [-0.0064, -0.0025], "ci_vs_mean3": [0.0057, 0.0102]}, "U_raw": {"rmse": 2.4401, "ci_vs_mean3": [-0.015, -0.0071]}}
+arctic_na 3 ccn {"n": 1765, "days": 237, "mean3": {"rmse": 3.7242}, "R5_loso": {"rmse": 4.0117, "ci_vs_mean3": [0.2211, 0.3584]}, "H9_loso": {"rmse": 3.9517, "ci_vs_R5_loso": [-0.08, -0.0379], "ci_vs_mean3": [0.1614, 0.2987]}, "G_loso": {"rmse": 3.8724, "ci_vs_mean3": [0.1231, 0.1696]}, "H9m_loso": {"rmse": 3.8198, "ci_vs_G_loso": [-0.0669, -0.0358], "ci_vs_mean3": [0.0777, 0.1123]}, "U_raw": {"rmse": 3.5878, "ci_vs_mean3": [-0.162, -0.1086]}}
+japan 1 all {"n": 86037, "days": 457, "mean3": {"rmse": 1.3863}, "R5_loso": {"rmse": 1.353, "ci_vs_mean3": [-0.0437, -0.0238]}, "H9_loso": {"rmse": 1.3513, "ci_vs_R5_loso": [-0.0038, 0.0004], "ci_vs_mean3": [-0.0451, -0.0256]}, "G_loso": {"rmse": 1.3897, "ci_vs_mean3": [0.0022, 0.0044]}, "H9m_loso": {"rmse": 1.3882, "ci_vs_G_loso": [-0.0035, 0.0003], "ci_vs_mean3": [-0.0002, 0.0038]}, "U_raw": {"rmse": 1.3865, "ci_vs_mean3": [-0.0018, 0.0019]}}
+japan 1 ccn {"n": 8007, "days": 396, "mean3": {"rmse": 1.768}, "R5_loso": {"rmse": 1.8049, "ci_vs_mean3": [0.0169, 0.0544]}, "H9_loso": {"rmse": 1.7918, "ci_vs_R5_loso": [-0.0302, 0.0042], "ci_vs_mean3": [-0.0024, 0.0516]}, "G_loso": {"rmse": 1.7958, "ci_vs_mean3": [0.0193, 0.035]}, "H9m_loso": {"rmse": 1.7833, "ci_vs_G_loso": [-0.0282, 0.0032], "ci_vs_mean3": [-0.0015, 0.0311]}, "U_raw": {"rmse": 1.7691, "ci_vs_mean3": [-0.0143, 0.0165]}}
+japan 2 all {"n": 86037, "days": 457, "mean3": {"rmse": 1.4778}, "R5_loso": {"rmse": 1.4412, "ci_vs_mean3": [-0.0478, -0.0263]}, "H9_loso": {"rmse": 1.441, "ci_vs_R5_loso": [-0.0022, 0.0018], "ci_vs_mean3": [-0.0478, -0.0264]}, "G_loso": {"rmse": 1.4801, "ci_vs_mean3": [0.0011, 0.0035]}, "H9m_loso": {"rmse": 1.4808, "ci_vs_G_loso": [-0.0011, 0.0023], "ci_vs_mean3": [0.0013, 0.0046]}, "U_raw": {"rmse": 1.4799, "ci_vs_mean3": [0.0003, 0.004]}}
+japan 2 ccn {"n": 7650, "days": 390, "mean3": {"rmse": 1.7922}, "R5_loso": {"rmse": 1.8201, "ci_vs_mean3": [0.0067, 0.0492]}, "H9_loso": {"rmse": 1.8186, "ci_vs_R5_loso": [-0.0186, 0.017], "ci_vs_mean3": [-0.0002, 0.053]}, "G_loso": {"rmse": 1.8138, "ci_vs_mean3": [0.0109, 0.0317]}, "H9m_loso": {"rmse": 1.8195, "ci_vs_G_loso": [-0.0094, 0.022], "ci_vs_mean3": [0.0113, 0.043]}, "U_raw": {"rmse": 1.8115, "ci_vs_mean3": [0.0028, 0.0375]}}
+japan 3 all {"n": 86037, "days": 457, "mean3": {"rmse": 1.5855}, "R5_loso": {"rmse": 1.5546, "ci_vs_mean3": [-0.0441, -0.0188]}, "H9_loso": {"rmse": 1.5554, "ci_vs_R5_loso": [-0.0009, 0.0025], "ci_vs_mean3": [-0.0437, -0.0184]}, "G_loso": {"rmse": 1.587, "ci_vs_mean3": [-0.0002, 0.0032]}, "H9m_loso": {"rmse": 1.5875, "ci_vs_G_loso": [-0.0011, 0.002], "ci_vs_mean3": [0.0001, 0.0038]}, "U_raw": {"rmse": 1.5877, "ci_vs_mean3": [0.0004, 0.0041]}}
+japan 3 ccn {"n": 7349, "days": 379, "mean3": {"rmse": 1.8914}, "R5_loso": {"rmse": 1.9199, "ci_vs_mean3": [0.0044, 0.0505]}, "H9_loso": {"rmse": 1.9267, "ci_vs_R5_loso": [-0.0087, 0.0233], "ci_vs_mean3": [0.0055, 0.0624]}, "G_loso": {"rmse": 1.9061, "ci_vs_mean3": [-0.0031, 0.0309]}, "H9m_loso": {"rmse": 1.9104, "ci_vs_G_loso": [-0.0095, 0.0194], "ci_vs_mean3": [0.0007, 0.0366]}, "U_raw": {"rmse": 1.9127, "ci_vs_mean3": [0.0053, 0.0397]}}
+nordic_arctic 1 all {"n": 54504, "days": 457, "mean3": {"rmse": 2.1281}, "R5_loso": {"rmse": 2.0685, "ci_vs_mean3": [-0.0849, -0.0358]}, "H9_loso": {"rmse": 2.0672, "ci_vs_R5_loso": [-0.0022, -0.0004], "ci_vs_mean3": [-0.0865, -0.0372]}, "G_loso": {"rmse": 2.1282, "ci_vs_mean3": [-0.0006, 0.0008]}, "H9m_loso": {"rmse": 2.1276, "ci_vs_G_loso": [-0.0016, 0.0003], "ci_vs_mean3": [-0.0014, 0.0003]}, "U_raw": {"rmse": 2.1267, "ci_vs_mean3": [-0.0037, 0.0011]}}
+nordic_arctic 1 ccn {"n": 2130, "days": 230, "mean3": {"rmse": 2.6862}, "R5_loso": {"rmse": 2.6639, "ci_vs_mean3": [-0.1284, 0.0938]}, "H9_loso": {"rmse": 2.638, "ci_vs_R5_loso": [-0.0425, -0.0075], "ci_vs_mean3": [-0.1571, 0.0626]}, "G_loso": {"rmse": 2.6885, "ci_vs_mean3": [-0.0118, 0.0165]}, "H9m_loso": {"rmse": 2.6758, "ci_vs_G_loso": [-0.0316, 0.0066], "ci_vs_mean3": [-0.0313, 0.0078]}, "U_raw": {"rmse": 2.6584, "ci_vs_mean3": [-0.0754, 0.0214]}}
+nordic_arctic 2 all {"n": 54504, "days": 457, "mean3": {"rmse": 2.329}, "R5_loso": {"rmse": 2.2997, "ci_vs_mean3": [-0.0557, -0.0023]}, "H9_loso": {"rmse": 2.299, "ci_vs_R5_loso": [-0.0016, 0.0001], "ci_vs_mean3": [-0.0566, -0.0024]}, "G_loso": {"rmse": 2.3291, "ci_vs_mean3": [-0.0006, 0.0009]}, "H9m_loso": {"rmse": 2.3289, "ci_vs_G_loso": [-0.0009, 0.0006], "ci_vs_mean3": [-0.0009, 0.0007]}, "U_raw": {"rmse": 2.3283, "ci_vs_mean3": [-0.0031, 0.0016]}}
+nordic_arctic 2 ccn {"n": 1777, "days": 214, "mean3": {"rmse": 2.8538}, "R5_loso": {"rmse": 2.8641, "ci_vs_mean3": [-0.1159, 0.1403]}, "H9_loso": {"rmse": 2.8468, "ci_vs_R5_loso": [-0.0353, 0.0038], "ci_vs_mean3": [-0.1279, 0.1178]}, "G_loso": {"rmse": 2.8564, "ci_vs_mean3": [-0.0171, 0.0197]}, "H9m_loso": {"rmse": 2.8515, "ci_vs_G_loso": [-0.0227, 0.0141], "ci_vs_mean3": [-0.0259, 0.0181]}, "U_raw": {"rmse": 2.8364, "ci_vs_mean3": [-0.0705, 0.0446]}}
+nordic_arctic 3 all {"n": 54504, "days": 457, "mean3": {"rmse": 2.4793}, "R5_loso": {"rmse": 2.4582, "ci_vs_mean3": [-0.0484, 0.0057]}, "H9_loso": {"rmse": 2.4578, "ci_vs_R5_loso": [-0.0012, 0.0003], "ci_vs_mean3": [-0.0485, 0.0053]}, "G_loso": {"rmse": 2.4796, "ci_vs_mean3": [-0.0007, 0.0013]}, "H9m_loso": {"rmse": 2.4796, "ci_vs_G_loso": [-0.0007, 0.0006], "ci_vs_mean3": [-0.0007, 0.0013]}, "U_raw": {"rmse": 2.4786, "ci_vs_mean3": [-0.003, 0.0014]}}
+nordic_arctic 3 ccn {"n": 1379, "days": 192, "mean3": {"rmse": 3.0653}, "R5_loso": {"rmse": 3.2057, "ci_vs_mean3": [-0.0315, 0.3049]}, "H9_loso": {"rmse": 3.1931, "ci_vs_R5_loso": [-0.031, 0.0107], "ci_vs_mean3": [-0.0411, 0.2835]}, "G_loso": {"rmse": 3.0749, "ci_vs_mean3": [-0.0247, 0.0386]}, "H9m_loso": {"rmse": 3.0734, "ci_vs_G_loso": [-0.0204, 0.0208], "ci_vs_mean3": [-0.0283, 0.0382]}, "U_raw": {"rmse": 3.0418, "ci_vs_mean3": [-0.0803, 0.0507]}}
+uk 1 all {"n": 120835, "days": 457, "mean3": {"rmse": 1.1915}, "R5_loso": {"rmse": 1.1472, "ci_vs_mean3": [-0.0505, -0.0384]}, "H9_loso": {"rmse": 1.1456, "ci_vs_R5_loso": [-0.002, -0.0013], "ci_vs_mean3": [-0.0522, -0.0398]}, "G_loso": {"rmse": 1.195, "ci_vs_mean3": [0.0026, 0.0043]}, "H9m_loso": {"rmse": 1.1942, "ci_vs_G_loso": [-0.0011, -0.0005], "ci_vs_mean3": [0.0018, 0.0035]}, "U_raw": {"rmse": 1.1876, "ci_vs_mean3": [-0.0049, -0.0031]}}
+uk 1 ccn {"n": 5127, "days": 320, "mean3": {"rmse": 1.864}, "R5_loso": {"rmse": 1.8029, "ci_vs_mean3": [-0.0817, -0.0406]}, "H9_loso": {"rmse": 1.7786, "ci_vs_R5_loso": [-0.0282, -0.0203], "ci_vs_mean3": [-0.1067, -0.0649]}, "G_loso": {"rmse": 1.9154, "ci_vs_mean3": [0.0424, 0.0598]}, "H9m_loso": {"rmse": 1.9036, "ci_vs_G_loso": [-0.016, -0.0078], "ci_vs_mean3": [0.029, 0.0494]}, "U_raw": {"rmse": 1.8034, "ci_vs_mean3": [-0.071, -0.0494]}}
+uk 2 all {"n": 120835, "days": 457, "mean3": {"rmse": 1.3086}, "R5_loso": {"rmse": 1.2719, "ci_vs_mean3": [-0.0442, -0.0298]}, "H9_loso": {"rmse": 1.2709, "ci_vs_R5_loso": [-0.0012, -0.0008], "ci_vs_mean3": [-0.0451, -0.0307]}, "G_loso": {"rmse": 1.311, "ci_vs_mean3": [0.0016, 0.0031]}, "H9m_loso": {"rmse": 1.3104, "ci_vs_G_loso": [-0.0008, -0.0004], "ci_vs_mean3": [0.001, 0.0025]}, "U_raw": {"rmse": 1.3055, "ci_vs_mean3": [-0.004, -0.0024]}}
+uk 2 ccn {"n": 4552, "days": 309, "mean3": {"rmse": 1.8606}, "R5_loso": {"rmse": 1.8201, "ci_vs_mean3": [-0.0586, -0.0222]}, "H9_loso": {"rmse": 1.8017, "ci_vs_R5_loso": [-0.0223, -0.0149], "ci_vs_mean3": [-0.0775, -0.0408]}, "G_loso": {"rmse": 1.9045, "ci_vs_mean3": [0.0325, 0.054]}, "H9m_loso": {"rmse": 1.8941, "ci_vs_G_loso": [-0.0142, -0.007], "ci_vs_mean3": [0.0212, 0.0451]}, "U_raw": {"rmse": 1.8008, "ci_vs_mean3": [-0.0717, -0.0488]}}
+uk 3 all {"n": 120835, "days": 457, "mean3": {"rmse": 1.4576}, "R5_loso": {"rmse": 1.4325, "ci_vs_mean3": [-0.0334, -0.0173]}, "H9_loso": {"rmse": 1.4317, "ci_vs_R5_loso": [-0.0011, -0.0006], "ci_vs_mean3": [-0.0341, -0.0181]}, "G_loso": {"rmse": 1.4602, "ci_vs_mean3": [0.0017, 0.0037]}, "H9m_loso": {"rmse": 1.4598, "ci_vs_G_loso": [-0.0006, -0.0002], "ci_vs_mean3": [0.0013, 0.0032]}, "U_raw": {"rmse": 1.455, "ci_vs_mean3": [-0.0033, -0.0019]}}
+uk 3 ccn {"n": 3982, "days": 286, "mean3": {"rmse": 1.9367}, "R5_loso": {"rmse": 1.9249, "ci_vs_mean3": [-0.028, 0.0039]}, "H9_loso": {"rmse": 1.9063, "ci_vs_R5_loso": [-0.0222, -0.0148], "ci_vs_mean3": [-0.0475, -0.0148]}, "G_loso": {"rmse": 1.9968, "ci_vs_mean3": [0.0415, 0.0773]}, "H9m_loso": {"rmse": 1.9878, "ci_vs_G_loso": [-0.0127, -0.0054], "ci_vs_mean3": [0.0317, 0.0687]}, "U_raw": {"rmse": 1.8777, "ci_vs_mean3": [-0.0717, -0.0465]}}
+all 1 all {"n": 294196, "days": 457, "mean3": {"rmse": 1.5739}, "R5_loso": {"rmse": 1.5514, "ci_vs_mean3": [-0.031, -0.0146]}, "H9_loso": {"rmse": 1.5485, "ci_vs_R5_loso": [-0.0037, -0.0021], "ci_vs_mean3": [-0.034, -0.0176]}, "G_loso": {"rmse": 1.5773, "ci_vs_mean3": [0.0028, 0.0041]}, "H9m_loso": {"rmse": 1.5752, "ci_vs_G_loso": [-0.0028, -0.0015], "ci_vs_mean3": [0.0006, 0.0019]}, "U_raw": {"rmse": 1.5702, "ci_vs_mean3": [-0.0048, -0.0027]}}
+all 1 ccn {"n": 17523, "days": 454, "mean3": {"rmse": 2.1605}, "R5_loso": {"rmse": 2.2176, "ci_vs_mean3": [0.0315, 0.0833]}, "H9_loso": {"rmse": 2.1831, "ci_vs_R5_loso": [-0.044, -0.0248], "ci_vs_mean3": [-0.0006, 0.0474]}, "G_loso": {"rmse": 2.2018, "ci_vs_mean3": [0.0353, 0.0472]}, "H9m_loso": {"rmse": 2.176, "ci_vs_G_loso": [-0.0336, -0.0176], "ci_vs_mean3": [0.0076, 0.023]}, "U_raw": {"rmse": 2.114, "ci_vs_mean3": [-0.058, -0.034]}}
+all 2 all {"n": 294196, "days": 457, "mean3": {"rmse": 1.707}, "R5_loso": {"rmse": 1.6946, "ci_vs_mean3": [-0.0214, -0.0035]}, "H9_loso": {"rmse": 1.6929, "ci_vs_R5_loso": [-0.0025, -0.0011], "ci_vs_mean3": [-0.023, -0.0054]}, "G_loso": {"rmse": 1.7099, "ci_vs_mean3": [0.0023, 0.0036]}, "H9m_loso": {"rmse": 1.7089, "ci_vs_G_loso": [-0.0016, -0.0005], "ci_vs_mean3": [0.0013, 0.0025]}, "U_raw": {"rmse": 1.7044, "ci_vs_mean3": [-0.0036, -0.0017]}}
+all 2 ccn {"n": 16014, "days": 453, "mean3": {"rmse": 2.2186}, "R5_loso": {"rmse": 2.2798, "ci_vs_mean3": [0.0354, 0.0853]}, "H9_loso": {"rmse": 2.2556, "ci_vs_R5_loso": [-0.0334, -0.0149], "ci_vs_mean3": [0.0132, 0.0609]}, "G_loso": {"rmse": 2.2597, "ci_vs_mean3": [0.0339, 0.0481]}, "H9m_loso": {"rmse": 2.245, "ci_vs_G_loso": [-0.0221, -0.0066], "ci_vs_mean3": [0.0187, 0.0339]}, "U_raw": {"rmse": 2.1812, "ci_vs_mean3": [-0.0505, -0.0242]}}
+all 3 all {"n": 294196, "days": 457, "mean3": {"rmse": 1.8485}, "R5_loso": {"rmse": 1.8459, "ci_vs_mean3": [-0.0112, 0.0066]}, "H9_loso": {"rmse": 1.8449, "ci_vs_R5_loso": [-0.0015, -0.0004], "ci_vs_mean3": [-0.0123, 0.0056]}, "G_loso": {"rmse": 1.8516, "ci_vs_mean3": [0.0023, 0.004]}, "H9m_loso": {"rmse": 1.8509, "ci_vs_G_loso": [-0.0012, -0.0002], "ci_vs_mean3": [0.0017, 0.0032]}, "U_raw": {"rmse": 1.8464, "ci_vs_mean3": [-0.003, -0.0012]}}
+all 3 ccn {"n": 14475, "days": 451, "mean3": {"rmse": 2.3312}, "R5_loso": {"rmse": 2.415, "ci_vs_mean3": [0.0578, 0.1146]}, "H9_loso": {"rmse": 2.3999, "ci_vs_R5_loso": [-0.023, -0.0067], "ci_vs_mean3": [0.0431, 0.099]}, "G_loso": {"rmse": 2.3813, "ci_vs_mean3": [0.0385, 0.0609]}, "H9m_loso": {"rmse": 2.3704, "ci_vs_G_loso": [-0.018, -0.0032], "ci_vs_mean3": [0.0286, 0.0497]}, "U_raw": {"rmse": 2.2974, "ci_vs_mean3": [-0.0477, -0.0193]}}
+done
