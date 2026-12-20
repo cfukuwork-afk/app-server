@@ -28,7 +28,7 @@ const CODE_FAILS = Number(process.env.SUTEKURA_CODE_FAILS || 30); // 10分で存
 const NEW_LISTS_DAY = Number(process.env.SUTEKURA_NEW_LISTS_DAY || 20); // 1人が1日に作れる共有リストの数
 const NEW_LISTS_IP = Number(process.env.SUTEKURA_NEW_LISTS_IP || 30); // 1つの IP から1日に作れる共有リストの数（ゲストを作り直しても）
 const NEW_LISTS_HOUR = Number(process.env.SUTEKURA_NEW_LISTS_HOUR || 600); // サーバー全体で1時間に作れる共有リストの数
-const MAX_BYTES = Number(process.env.SUTEKURA_MAX_BYTES || 120e6); // リストの中身（品目・変化の記録）の合計の目安。超えたら新しく作る・増やすのを断る
+const MAX_BYTES = Number(process.env.SUTEKURA_MAX_BYTES || 120e6); // リストの中身（品目・変化の記録）の合計の目安。超えたら、たくさん使っている作り手だけ断る（BUDGET）
 const STATE_MAX_BYTES = Number(process.env.SUTEKURA_STATE_MAX_BYTES || 150e6); // 起動のときに読む state.json の上限（超えたら写しから戻す）
 const JOIN_FAILS_ALARM = Number(process.env.SUTEKURA_JOIN_FAILS_ALARM || 500); // 10分でこれだけコードが外れたらログに出す（全体の総当たり）
 const MAX_MEMBERS = 8;
@@ -266,11 +266,57 @@ setInterval(ridSweep, 60000).unref();
 // リスト
 // ════════════════════════════════════════════════════════════════
 // 中身の大きさの合計（目安）。1分ごとに数え直し、間は増えた分を足す
+// 1か所で全体を止めると、だれか1人（1つの IP）がためこむだけで全員が増やせなくなる。そこで、リストを作った人（ゲスト）と
+// 作ったときの IP ごとに分けて数え、それぞれの取り分を超えた作り手のリストだけを断る（監査 V-S2）
+//  - creator：1人のゲストが作ったリストの合計（ふつうの家族は数十 KB。品目200の満杯のリストは約240 KB）
+//  - creatorIp：1つの IP から作ったリストの合計（携帯の回線は多くの人が同じ IP なので、ゲストより大きくする）。IP は保存せず、メモリの中だけ（再起動で消える）
+//  - max を超えたら：small を超えて使っている作り手だけ断る（小さいリストの家族はそのまま足せる）
+//  - hard を超えたら：メモリと保存を守るため、全員の追加を断る（state.json を読み込む上限 150 MB より下）
+//  - warn：合計がこの割合を超えたらログに出す（1時間に1回まで）
+const BUDGET = {
+  max: MAX_BYTES,
+  hard: Number(process.env.SUTEKURA_HARD_BYTES || MAX_BYTES * 1.15),
+  creator: Number(process.env.SUTEKURA_CREATOR_BYTES || 4e6),
+  creatorIp: Number(process.env.SUTEKURA_CREATOR_IP_BYTES || 12e6),
+  small: Number(process.env.SUTEKURA_SMALL_BYTES || 1e6),
+  warn: 0.7,
+};
 let approxBytes = 0;
+const usedBy = new Map(); // 'g:ゲストID' / 'ip:IP' -> そこが作ったリストの大きさの合計
+const listIp = new Map(); // リストID -> 作ったときの IP（保存しない）
 const listBytes = (L) => { let n = 200; for (const it of Object.values(L.items)) n += 80 + (it.name ? it.name.length * 3 : 0) + (it.note ? it.note.length * 3 : 0); for (const ev of L.log) n += ev.sz || 0; return n; };
-function recount() { let n = 0; for (const L of lists.values()) n += listBytes(L); approxBytes = n; }
+/** リストを作った人のかぎ（前の版で作ったリストは cg がないので、先頭のメンバー） */
+const creatorKeys = (L) => { const g = L.cg || L.members[0]?.gid; const ip = listIp.get(L.id); return [g ? 'g:' + g : null, ip ? 'ip:' + ip : null].filter(Boolean); };
+function addUse(L, n) {
+  approxBytes += n;
+  for (const k of creatorKeys(L)) usedBy.set(k, (usedBy.get(k) || 0) + n);
+  warnIfNear();
+}
+function recount() {
+  usedBy.clear();
+  let n = 0;
+  for (const L of lists.values()) { const b = listBytes(L); n += b; for (const k of creatorKeys(L)) usedBy.set(k, (usedBy.get(k) || 0) + b); }
+  approxBytes = n;
+  warnIfNear();
+}
 setInterval(recount, 60000).unref();
-const overBudget = () => approxBytes > MAX_BYTES;
+let warnedAt = 0;
+function warnIfNear(now = Date.now()) {
+  if (approxBytes < BUDGET.max * BUDGET.warn || now - warnedAt < 3600000) return;
+  warnedAt = now;
+  const top = [...usedBy.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k.startsWith('ip:') ? 'ip' : k.slice(0, 8)}=${Math.round(v / 1e3)}KB`).join(' ');
+  console.warn(`sutekura: stored lists ${Math.round(approxBytes / 1e6)}MB of ${Math.round(BUDGET.max / 1e6)}MB (${Math.round((100 * approxBytes) / BUDGET.max)}%). largest creators: ${top}`);
+}
+/** その作り手（ゲスト・IP）が、もう作る・増やすことができないか。できないときは true */
+function overBudgetFor(gid, ip) {
+  if (approxBytes > BUDGET.hard) return true;
+  const g = gid ? usedBy.get('g:' + gid) || 0 : 0;
+  const i = ip ? usedBy.get('ip:' + ip) || 0 : 0;
+  if (g > BUDGET.creator || i > BUDGET.creatorIp) return true;
+  return approxBytes > BUDGET.max && (g > BUDGET.small || i > BUDGET.creatorIp / 2);
+}
+/** リストに品目を足せないか（そのリストを作った人の取り分で見る。足した人ではない） */
+const overBudgetList = (L) => overBudgetFor(L.cg || L.members[0]?.gid, listIp.get(L.id));
 const newCode = () => { for (;;) { let c = ''; for (let i = 0; i < 6; i++) c += CODE_ABC[crypto.randomInt(CODE_ABC.length)]; if (!byCode.has(c)) return c; } };
 const normCode = (s) => String(s || '').toUpperCase().replace(/[\s-]/g, '');
 const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -328,6 +374,9 @@ const itemOut = (it) => (it.deleted
 const liveItems = (L) => Object.values(L.items).filter((x) => !x.deleted).sort((a, b) => a.o - b.o); // 入れた順（o：リストの中の通し番号）
 const memberOut = (m) => ({ id: m.id, label: m.label, joinedAt: m.joinedAt });
 const memberOf = (L, gid) => L.members.find((m) => m.gid === gid) || null;
+// リストの持ち主：作った人（members の先頭）。作った人が抜けたら、次に早く入った人が持ち主になる
+// ほかのメンバーを外せるのは持ち主だけ（招待コードが知らない人に知られても、家族を外してリストを乗っ取れないように）
+const ownerOf = (L) => L.members[0] || null;
 
 /** そのメンバーに見せる形（ゲストIDと通知先は見せない） */
 function view(L, gid) {
@@ -335,7 +384,7 @@ function view(L, gid) {
   return {
     id: L.id, code: L.code, inviteUrl: inviteUrl(L.code), version: L.version,
     muni: L.muni, pickup: { ...L.pickup }, items: liveItems(L).map(itemOut),
-    members: L.members.map(memberOut), me: me ? me.id : null, maxMembers: MAX_MEMBERS,
+    members: L.members.map(memberOut), me: me ? me.id : null, owner: ownerOf(L)?.id || null, maxMembers: MAX_MEMBERS,
     createdAt: L.created, updatedAt: L.updatedAt,
   };
 }
@@ -352,7 +401,7 @@ function commit(L, by, change, content = true) {
   L.updatedAt = now; L.touched = now;
   const ev = { v: L.version, at: now, by, ...change };
   ev.sz = JSON.stringify(ev).length;
-  approxBytes += ev.sz;
+  addUse(L, ev.sz);
   L.log.push(ev);
   trimLog(L);
   mark();
@@ -364,6 +413,7 @@ function commit(L, by, change, content = true) {
 /** リストを消す（全員が抜けた・180日使われていない） */
 function deleteList(L, reason) {
   lists.delete(L.id);
+  listIp.delete(L.id);
   if (byCode.get(L.code) === L.id) byCode.delete(L.code);
   for (const m of L.members) dropMine(m.gid, L.id);
   for (const c of [...(streams.get(L.id) || [])]) closeStream(c, reason);
@@ -423,7 +473,7 @@ function applyOps(L, me, base, ops, force) {
     } else return [400, { error: 'op' }];
   }
   if (liveItems(L).length + adds > MAX_ITEMS) return [409, { error: 'tooManyItems', max: MAX_ITEMS }];
-  if (adds && overBudget()) return [503, { error: 'full' }];
+  if (adds && overBudgetList(L)) return [503, { error: 'full' }];
   // 市区町村・収集日：見ていた版（base）より後に、ほかの人が変えていたら競合（force で上書きできる）
   if (!force) {
     for (const o of plan) {
@@ -603,7 +653,7 @@ const PAGES = {
 <h2>端末に保存する情報</h2><p>処分リスト（品目・手数料・個数・メモ・市区町村・収集日・受付番号）は、お使いの端末の中に保存します。家族共有を使わない限り、これらを運営者のサーバーへ送ることはありません。</p>
 <h2>家族共有を使うときにサーバーへ保存する情報</h2><p>リストの共有を始めたとき（共有を作る・招待コードで参加する）に限り、そのリストについて次の情報をサーバーに保存し、同じリストのメンバーの端末へ届けます。</p>
 <ul><li>リストの内容（品目・手数料・個数・メモ・市区町村コード・収集日・受付番号）と、だれがいつ変えたかの記録</li>
-<li>アプリが自動で作るランダムな識別子（あなた個人を特定するものではありません）と、任意で入れる呼び名（例：「母」）</li>
+<li>アプリが自動で作るランダムな識別子と、任意で入れる呼び名（例：「母」）。識別子は氏名やアカウントとは結びつきませんが、リストの内容と下の端末トークンはこの識別子と結びつけて保存します（App Store では「ユーザーに関連付けられたデータ」として申告しています）</li>
 <li>共有しているあいだ：変更を端末に知らせるためのプッシュ通知用の端末トークンと表示する言語（共有を始めると自動で送ります。画面に出る通知を許可しなくても送ります）</li></ul>
 <p>メモ欄や呼び名には、氏名・住所・電話番号などの個人情報を書かないでください。受付番号は同じリストのメンバー全員に見えます。</p>
 <h2>通知</h2><p>ほかのメンバーがリストを変えたとき、Apple Push Notification service（APNs）を通じて画面に出ない通知を送ります。アプリが裏にあるときは iPhone が許す範囲で最新の内容を取り、そうでないときはアプリを開いたときに反映されます。通知の中身には品目の名前などリストの内容を入れません。通知は iPhone の設定からいつでも止められます。</p>
@@ -626,7 +676,7 @@ const PAGES = {
 <h2>Data stored on your device</h2><p>Your disposal list (items, fees, quantities, notes, municipality, pickup date and receipt number) is stored on your device. Unless you use family sharing, it is never sent to our server.</p>
 <h2>Data stored on our server when you use family sharing</h2><p>Only when you start sharing a list (create a shared list or join one with an invite code) do we store the following for that list and deliver it to the other members’ devices:</p>
 <ul><li>The list contents (items, fees, quantities, notes, municipality code, pickup date, receipt number) and a record of who changed what and when</li>
-<li>A random identifier created by the app (it does not identify you personally) and an optional nickname (for example “Mom”)</li>
+<li>A random identifier created by the app and an optional nickname (for example “Mom”). The identifier is not tied to your name or any account, but the list contents and the device token below are stored together with it (on the App Store this is declared as “Data Linked to You”)</li>
 <li>While you share a list: your device’s push token and display language, used to tell the app about changes (sent automatically when you start sharing, even if you do not allow visible notifications)</li></ul>
 <p>Please do not put personal information such as names, addresses or phone numbers in notes or nicknames. The receipt number is visible to every member of the list.</p>
 <h2>Notifications</h2><p>When another member changes the list, we send a silent notification through Apple Push Notification service (APNs). If the app is in the background, it fetches the latest list when iOS allows it; otherwise the change appears when you open the app. Notifications do not include the list contents. You can turn them off anytime in iPhone Settings.</p>
@@ -765,7 +815,7 @@ async function handle(req, res, ip, url, p) {
     if (lists.size >= MAX_LISTS) return reply(503, { error: 'full' });
     // 答えが届かずにやり直した作成（サーバーが再起動して rid の控えが消えていても）は、前に作ったリストを返す
     for (const id of mine.get(gid) || []) { const L0 = lists.get(id); if (L0 && L0.crid && L0.crid === rid && L0.members[0]?.gid === gid) return reply(200, { list: view(L0, gid) }); }
-    if (overBudget()) return reply(503, { error: 'full' });
+    if (overBudgetFor(gid, ip)) return reply(503, { error: 'full' });
     if (over('newlist:' + gid, NEW_LISTS_DAY, 86400000)) return reply(429, { error: 'busy' });
     if (over('newlistip:' + ip, NEW_LISTS_IP, 86400000)) return reply(429, { error: 'busy' });
     if (over('newlist:all', NEW_LISTS_HOUR, 3600000)) return reply(503, { error: 'full' });
@@ -774,7 +824,7 @@ async function handle(req, res, ip, url, p) {
     if (!pickup) return reply(400, { error: 'pickup' });
     const items = b.items === undefined ? [] : b.items;
     if (!Array.isArray(items) || items.length > MAX_ITEMS) return reply(400, { error: 'items' });
-    const L = { id: 'L' + crypto.randomBytes(8).toString('hex'), crid: rid, code: newCode(), version: 1, created: now, updatedAt: now, touched: now, muni: b.muni || '', pickup: { date: '', receipt: '', ...pickup }, items: {}, seq: 0, members: [], log: [], fv: {} };
+    const L = { id: 'L' + crypto.randomBytes(8).toString('hex'), crid: rid, cg: gid, code: newCode(), version: 1, created: now, updatedAt: now, touched: now, muni: b.muni || '', pickup: { date: '', receipt: '', ...pickup }, items: {}, seq: 0, members: [], log: [], fv: {} };
     const me = newMember(L, gid, b.label);
     L.members.push(me);
     for (const src of items) {
@@ -784,7 +834,8 @@ async function handle(req, res, ip, url, p) {
       L.items[id] = { id, ...f, addedBy: me.id, createdAt: now, updatedAt: now, updatedBy: me.id, v: 1, o: L.seq++ };
     }
     lists.set(L.id, L); byCode.set(L.code, L.id); addMine(gid, L.id); mark();
-    approxBytes += listBytes(L);
+    if (ip) listIp.set(L.id, ip);
+    addUse(L, listBytes(L));
     return reply(200, { list: view(L, gid) });
   }
   // 招待コードで入る（同じ人がもう一度送っても1人分）
@@ -861,10 +912,12 @@ async function handle(req, res, ip, url, p) {
     return reply(200, { ok: true });
   }
   // ほかのメンバーを外す（招待コードが知らない人に知られたとき・使わなくなった端末）。外された人の端末には gone を送る
+  // 外せるのは持ち主（作った人）だけ。自分を外す（抜ける）のはだれでもできる
   if (m[2] === 'remove') {
     const who = L.members.find((x) => x.id === b.member);
     if (!who) return reply(404, { error: 'noMember' });
     if (who === me) { removeMember(L, me); return reply(200, { ok: true }); }
+    if (ownerOf(L) !== me) return reply(403, { error: 'notOwner' });
     removeMember(L, who, me, 'removed');
     return reply(200, { list: view(L, gid) });
   }
@@ -932,4 +985,5 @@ if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(
 module.exports = {
   server, lists, byCode, state, cleanup, persist: persistNow, load, pushStats, KEEP_MS, mergeNote,
   setApns: (a) => { apns = a; }, flushPush, pushQ, streams,
+  BUDGET, recount, budgetUse: () => ({ total: approxBytes, by: new Map(usedBy) }),
 };

@@ -590,6 +590,105 @@ test('リストが変わると、変えた人以外の端末へまとめて1回�
   }
 });
 
+// ════════ メンバーを外せるのは持ち主だけ（監査 V-S5） ════════
+test('ほかのメンバーを外せるのは作った人（持ち主）だけ。自分を外す（抜ける）のはだれでもできる', async () => {
+  const f = await family(4);
+  const [, v0] = await call(`/v1/lists/${f.id}`, { tok: f.T[0] });
+  const ids = v0.list.members.map((m) => m.id);
+  assert.equal(v0.list.owner, ids[0]); // 持ち主は作った人
+  assert.equal((await call(`/v1/lists/${f.id}`, { tok: f.T[2] }))[1].list.owner, ids[0]); // ほかの人にも同じ持ち主が見える
+  // 招待コードで入った人は、ほかの人（作った人も、ほかの家族も）を外せない
+  const [s1, e1] = await call(`/v1/lists/${f.id}/remove`, { tok: f.T[1], body: { member: ids[0] } });
+  assert.equal(s1, 403); assert.equal(e1.error, 'notOwner');
+  assert.equal((await call(`/v1/lists/${f.id}/remove`, { tok: f.T[1], body: { member: ids[2] } }))[0], 403);
+  assert.equal(f.L().members.length, 4);
+  // 自分を外すのは持ち主でなくてもできる
+  const [s2] = await call(`/v1/lists/${f.id}/remove`, { tok: f.T[3], body: { member: ids[3] } });
+  assert.equal(s2, 200); assert.equal(f.L().members.length, 3);
+  // 持ち主はほかの人を外せる
+  const [s3, a3] = await call(`/v1/lists/${f.id}/remove`, { tok: f.T[0], body: { member: ids[2] } });
+  assert.equal(s3, 200); assert.equal(a3.list.members.length, 2);
+  // 持ち主が抜けたら、次に早く入った人が持ち主になり、外せるようになる
+  await call(`/v1/lists/${f.id}/leave`, { tok: f.T[0], body: {} });
+  const [, v1] = await call(`/v1/lists/${f.id}`, { tok: f.T[1] });
+  assert.equal(v1.list.owner, ids[1]);
+  const g = await guest();
+  await call('/v1/join', { tok: g, body: { code: f.code } });
+  const newcomer = f.L().members.find((m) => m.id !== ids[1]).id;
+  assert.equal((await call(`/v1/lists/${f.id}/remove`, { tok: g, body: { member: ids[1] } }))[0], 403); // あとから入った人は外せない
+  assert.equal((await call(`/v1/lists/${f.id}/remove`, { tok: f.T[1], body: { member: newcomer } }))[0], 200);
+});
+
+// ════════ 大きさの取り分は作り手ごと（監査 V-S2） ════════
+test('大きさの取り分は作った人（ゲスト・IP）ごと。たくさん作った人だけ断り、ほかの家族の小さいリストはそのまま使える', async () => {
+  const keep = { ...S.BUDGET };
+  const warns = [];
+  const warn0 = console.warn;
+  console.warn = (...a) => warns.push(a.join(' '));
+  try {
+    const big = (n, tag) => Array.from({ length: n }, (_, k) => ({ id: `${tag}-${k}`, name: 'あ'.repeat(60), fee: 400 }));
+    // 前からある小さい家族のリスト（別の IP）
+    const fam = await guest();
+    const [sf, af] = await call('/v1/lists', { tok: fam, ip: '198.51.100.7', body: { items: big(2, 'fam') } });
+    assert.equal(sf, 200);
+    // 1人のゲストの取り分を 120 KB にする（品目200・名前60字のリストは約 50 KB）
+    S.BUDGET.creator = 120e3; S.BUDGET.creatorIp = 1e9; S.BUDGET.small = 30e3;
+    const heavy = await guest();
+    const made = [];
+    for (let k = 0; k < 5; k++) {
+      const [st, a] = await call('/v1/lists', { tok: heavy, ip: '203.0.113.9', body: { items: big(200, `h${k}`) } });
+      if (st !== 200) { assert.equal(st, 503); assert.equal(a.error, 'full'); break; }
+      made.push(a.list);
+    }
+    assert.ok(made.length >= 2 && made.length < 5, `作れたリスト ${made.length}`);
+    // 取り分を超えた人は、自分のリストに品目を足せない（消す・直すはできる）
+    const hl = made[0];
+    const [sa, ea] = await call(`/v1/lists/${hl.id}/ops`, { tok: heavy, body: { base: hl.version, ops: [{ op: 'del', id: 'h0-0' }] } });
+    assert.equal(sa, 200, JSON.stringify(ea));
+    const L0 = lists.get(hl.id);
+    const [sb, eb] = await call(`/v1/lists/${hl.id}/ops`, { tok: heavy, body: { base: L0.version, ops: [{ op: 'add', item: { id: 'h0-new', name: 'x' } }] } });
+    assert.equal(sb, 503); assert.equal(eb.error, 'full');
+    // ほかの人（ほかの IP）は作れて、前からある小さいリストにも足せる
+    const other = await guest();
+    assert.equal((await call('/v1/lists', { tok: other, ip: '192.0.2.44', body: { items: big(3, 'oth') } }))[0], 200);
+    const fv = lists.get(af.list.id).version;
+    assert.equal((await call(`/v1/lists/${af.list.id}/ops`, { tok: fam, body: { base: fv, ops: [{ op: 'add', item: { id: 'fam-new', name: 'たんす' } }] } }))[0], 200);
+
+    // 1つの IP の取り分: ゲストを作り直しても、同じ IP から作った合計で断る
+    S.BUDGET.creator = 1e9; S.BUDGET.creatorIp = 120e3;
+    let ipRefused = false;
+    for (let k = 0; k < 5; k++) {
+      const [st] = await call('/v1/lists', { tok: await guest(), ip: '203.0.113.50', body: { items: big(200, `ip${k}`) } });
+      if (st === 503) { ipRefused = true; break; }
+    }
+    assert.ok(ipRefused, '同じ IP からゲストを作り直すと断られない');
+    assert.equal((await call('/v1/lists', { tok: await guest(), ip: '203.0.113.51', body: { items: big(2, 'nnn') } }))[0], 200);
+
+    // 全体が max を超えたら: たくさん使っている作り手だけ断り、小さい作り手は足せる。ログに出す
+    S.BUDGET.creator = 1e9; S.BUDGET.creatorIp = 1e9;
+    S.recount();
+    const total = S.budgetUse().total;
+    S.BUDGET.max = total - 1; S.BUDGET.hard = total * 10; S.BUDGET.small = 30e3;
+    S.recount();
+    assert.ok(warns.some((w) => /stored lists .*MB/.test(w)), `大きさのログがない: ${warns.join(' / ')}`);
+    assert.ok(!warns.some((w) => /203\.0\.113|198\.51\.100/.test(w)), 'ログに IP を出している');
+    const [sh, eh] = await call('/v1/lists', { tok: heavy, ip: '203.0.113.9', body: {} });
+    assert.equal(sh, 503); assert.equal(eh.error, 'full');
+    const fv2 = lists.get(af.list.id).version;
+    assert.equal((await call(`/v1/lists/${af.list.id}/ops`, { tok: fam, body: { base: fv2, ops: [{ op: 'add', item: { id: 'fam-new2', name: 'いす' } }] } }))[0], 200);
+    assert.equal((await call('/v1/lists', { tok: await guest(), ip: '192.0.2.99', body: { items: big(1, 'sml') } }))[0], 200);
+    // hard を超えたら全員の追加を断る（メモリと保存を守る）
+    S.recount();
+    S.BUDGET.hard = S.budgetUse().total - 1;
+    const fv3 = lists.get(af.list.id).version;
+    assert.equal((await call(`/v1/lists/${af.list.id}/ops`, { tok: fam, body: { base: fv3, ops: [{ op: 'add', item: { id: 'fam-new3', name: '机' } }] } }))[0], 503);
+  } finally {
+    Object.assign(S.BUDGET, keep);
+    console.warn = warn0;
+    S.recount();
+  }
+});
+
 // ════════ 180日の片付け（最後に：ほかのテストのリストも消える） ════════
 test('最後の利用から180日たったリストと、リストのない使われていないゲストを消す', async () => {
   const f = await family(2);
