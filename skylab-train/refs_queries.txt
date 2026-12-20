@@ -57,3 +57,24 @@ Case MacDonald Viereck 2016 Using citizen science reports to define the equatori
 Wing Johnson Jen 2005 Kp forecast models
 Starkov 1994 Mathematical model of the auroral boundaries
 Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases
+# 2026-12-20：晴れて風の弱い夜の気温（安定境界層・冷気湖・標高補正）、地点の気温の後処理、市民観測
+Dutra Munoz-Sabater Boussetta Komori Hirahara Balsamo 2020 Environmental lapse rate for high-resolution land surface downscaling: an application to ERA5
+Sheridan Smith Brown Vosper 2010 A simple height-based correction for temperature downscaling in complex terrain
+Holtslag Svensson Baas 2013 Stable atmospheric boundary layers and diurnal cycles: challenges for weather and climate models
+Sandu Beljaars Bechtold Mauritsen Balsamo 2013 Why is it so difficult to represent stably stratified conditions in numerical weather prediction (NWP) models
+Vosper Brown 2008 Numerical simulations of sheltering in valleys: the formation of nighttime cold-air pools
+Price Vosper Brown 2011 COLPEX: field and numerical studies over a region of small hills
+Mahrt 2014 Stably stratified atmospheric boundary layers Annual Review of Fluid Mechanics
+Steeneveld 2014 Current challenges in understanding and forecasting stable boundary layers over land and ice
+Minder Mote Lundquist 2010 Surface temperature lapse rates over complex terrain: lessons from the Cascade Mountains
+Rolland 2003 Spatial and seasonal variations of air temperature lapse rates in Alpine regions
+Stahl Moore Floyer Asplin McKendry 2006 Comparison of approaches for spatial interpolation of daily air temperature in a large region with complex topography
+Hewson Pillosu 2021 A low-cost post-processing technique improves weather forecasts around the world
+Demaeyer 2023 The EUPPBench postprocessing benchmark dataset v1.0
+Nipen Seierstad Lussana Kristiansen Hov 2020 Adopting citizen observations in operational weather prediction
+Lussana Seierstad Nipen Cantarello 2019 Spatial interpolation of two-metre temperature over Norway based on the combination of numerical weather prediction ensembles and in situ observations
+Kann Haiden Wittmann 2011 Combining 2-m temperature nowcasting and short range ensemble forecasting
+Whiteman Zhong Shaw Hubbe Bian Mittelstadt 2001 Cold pools in the Columbia Basin
+Daly Conklin Unsworth 2010 Local atmospheric decoupling in complex topography alters climate change impacts
+Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
+Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
