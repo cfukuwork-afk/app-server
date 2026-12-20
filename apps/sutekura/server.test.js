@@ -13,6 +13,8 @@ process.env.SUTEKURA_RATE_GUEST = '1000000';
 process.env.SUTEKURA_GUEST_NEW = '1000000';
 process.env.SUTEKURA_CODE_FAILS = '1000000';
 process.env.SUTEKURA_NEW_LISTS_DAY = '1000000';
+process.env.SUTEKURA_NEW_LISTS_IP = '1000000';
+process.env.SUTEKURA_NEW_LISTS_HOUR = '1000000';
 process.env.SUTEKURA_WAIT_MS = '400'; // 本番は25秒
 process.env.SUTEKURA_PING_MS = '150'; // 本番は20秒
 process.env.SUTEKURA_PUSH_DELAY_MS = '250'; // 本番は3秒
@@ -213,6 +215,34 @@ test('招待コードを作り直すと前のコードは使えない', async ()
   assert.equal((await call('/v1/join', { tok: await guest(), body: { code: a.list.code } }))[0], 200);
 });
 
+test('ほかのメンバーを外せる。外された人はリストを読めず、招待コードを作り直せば入り直せない', async () => {
+  const f = await family(3);
+  const L = f.L();
+  const target = L.members[2].id;
+  const [s, a] = await call(`/v1/lists/${f.id}/remove`, { tok: f.T[0], body: { member: target } });
+  assert.equal(s, 200); assert.equal(a.list.members.length, 2);
+  assert.equal((await call(`/v1/lists/${f.id}`, { tok: f.T[2] }))[0], 404);
+  assert.equal((await call(`/v1/lists/${f.id}/remove`, { tok: f.T[0], body: { member: 'mzzzzzz' } }))[0], 404);
+  const [, c] = await call(`/v1/lists/${f.id}/code`, { tok: f.T[0], body: {} });
+  assert.equal((await call('/v1/join', { tok: f.T[2], body: { code: f.code } }))[0], 404);
+  assert.notEqual(c.list.code, f.code);
+});
+
+test('品目の note（JSON）は、変わった項目だけを当てはめる（同じ品目の別の項目を同時に変えても消えない）', async () => {
+  const f = await family(2);
+  const v1 = f.L().version;
+  await ops(f, 0, v1, [{ op: 'add', item: { id: 'note-1', name: 'たんす', note: '' } }]);
+  const base = f.L().version;
+  assert.equal((await ops(f, 1, base, [{ op: 'set', id: 'note-1', fields: { note: '{"way":"sell","done":1}', noteBase: '' } }]))[0], 200);
+  assert.equal((await ops(f, 0, base, [{ op: 'set', id: 'note-1', fields: { note: '{"way":"give"}', noteBase: '' } }]))[0], 200);
+  assert.deepEqual(JSON.parse(f.L().items['note-1'].note), { way: 'give', done: 1 });
+  // 項目を外す変更も当てはまる
+  assert.equal((await ops(f, 1, f.L().version, [{ op: 'set', id: 'note-1', fields: { note: '{"way":"give"}', noteBase: '{"way":"give","done":1}' } }]))[0], 200);
+  assert.deepEqual(JSON.parse(f.L().items['note-1'].note), { way: 'give' });
+  // JSON でない note は後勝ち
+  assert.equal(S.mergeNote('abc', '', '{"a":1}'), '{"a":1}');
+});
+
 test('ゲストのデータを消すと、入っているリストから抜けてトークンも使えなくなる', async () => {
   const f = await family(2);
   const [s] = await call('/v1/guest/delete', { tok: f.T[1], body: {} });
@@ -367,6 +397,16 @@ test('品目は200まで、1回の操作は50まで、中身が大きすぎる�
   assert.equal(sb, 413);
 });
 
+test('変化の記録は大きさでも切る（大きな変更を続けてもメモリが増え続けない）。古すぎる端末には全体を送る', async () => {
+  const f = await family(1);
+  const big = (k) => Array.from({ length: 50 }, (_, i) => ({ op: 'add', item: { id: `big-${i}`, name: 'あ'.repeat(60), note: `${k}`.padEnd(200, 'x') } }));
+  for (let k = 0; k < 30; k++) assert.equal((await ops(f, 0, f.L().version, big(k)))[0], 200);
+  const L = f.L();
+  const bytes = L.log.reduce((n, ev) => n + JSON.stringify(ev).length, 0);
+  assert.ok(bytes <= 64000 + 1000, `log ${bytes} bytes`);
+  assert.ok(L.log.length >= 1 && L.log.length < 30);
+});
+
 test('IP ごと・ゲストごとの制限、コードの総当たり（本番に近い値で別のサーバーを起動して確かめる）', async () => {
   const { spawnSync } = require('node:child_process');
   const code = `
@@ -382,6 +422,10 @@ test('IP ごと・ゲストごとの制限、コードの総当たり（本番�
       const g2=await (await mk('1.1.1.2')).json();
       s=[]; for(let i=0;i<5;i++) s.push(await fetch(B+'/v1/join',{method:'POST',headers:{authorization:'Bearer '+g2.token,'x-forwarded-for':'3.3.3.3','content-type':'application/json'},body:JSON.stringify({rid:'r0000000'+i,code:'ZZZZZ'+(i+2)})}).then(r=>r.status)); out.codes=s;
       out.page=await fetch(B+'/j/ABCDEF',{headers:{'x-forwarded-for':'3.3.3.3'}}).then(r=>r.status);
+      const g3=await (await mk('1.1.1.3')).json();
+      const mine=await fetch(B+'/v1/lists',{method:'POST',headers:{authorization:'Bearer '+g3.token,'x-forwarded-for':'3.3.3.3','content-type':'application/json'},body:JSON.stringify({rid:'r1111111'})}).then(r=>r.json());
+      out.member=await fetch(B+'/v1/lists/'+mine.list.id,{headers:{authorization:'Bearer '+g3.token,'x-forwarded-for':'3.3.3.3'}}).then(r=>r.status);
+      s=[]; for(let i=0;i<4;i++) s.push(await fetch(B+'/v1/join',{method:'POST',headers:{authorization:'Bearer '+g2.token,'x-forwarded-for':'5.5.5.'+i,'content-type':'application/json'},body:JSON.stringify({rid:'r2000000'+i,code:'YYYYY'+(i+2)})}).then(r=>r.status)); out.guestCodes=s;
       s=[]; for(let i=0;i<22;i++) s.push(await fetch(B+'/v1/nothing',{headers:{'x-forwarded-for':'4.4.4.4'}}).then(r=>r.status)); out.ip=s;
       console.log(JSON.stringify(out)); process.exit(0);
     });`;
@@ -391,6 +435,8 @@ test('IP ごと・ゲストごとの制限、コードの総当たり（本番�
   assert.deepEqual(out.guest.slice(0, 10), Array(10).fill(200)); assert.ok(out.guest.slice(10).every((x) => x === 429), JSON.stringify(out.guest));
   assert.deepEqual(out.codes, [404, 404, 404, 429, 429]);
   assert.equal(out.page, 429);
+  assert.equal(out.member, 200); // 同じ IP でも、入っているリストは読める
+  assert.deepEqual(out.guestCodes, [429, 429, 429, 429]); // IP を変えても、同じゲストは止まる
   assert.ok(out.ip.slice(0, 20).every((x) => x !== 429) && out.ip.slice(20).every((x) => x === 429), JSON.stringify(out.ip));
 });
 

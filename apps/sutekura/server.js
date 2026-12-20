@@ -23,9 +23,14 @@ const BASE = (process.env.SUTEKURA_BASE || 'https://tripfold.net/sutekura').repl
 const APPSTORE = process.env.SUTEKURA_APPSTORE || ''; // App Store のURL（決まったら入れる）
 const RATE = Number(process.env.SUTEKURA_RATE || 600); // 1分あたりの上限（1つのIPから）
 const RATE_GUEST = Number(process.env.SUTEKURA_RATE_GUEST || 300); // 1分あたりの上限（1人のゲストから）
-const GUEST_NEW = Number(process.env.SUTEKURA_GUEST_NEW || 30); // 1つの IP から1時間に作れるゲストの数
+const GUEST_NEW = Number(process.env.SUTEKURA_GUEST_NEW || 10); // 1つの IP から1時間に作れるゲストの数
 const CODE_FAILS = Number(process.env.SUTEKURA_CODE_FAILS || 30); // 10分で存在しないコード・リストをこれ以上試したら止める
 const NEW_LISTS_DAY = Number(process.env.SUTEKURA_NEW_LISTS_DAY || 20); // 1人が1日に作れる共有リストの数
+const NEW_LISTS_IP = Number(process.env.SUTEKURA_NEW_LISTS_IP || 30); // 1つの IP から1日に作れる共有リストの数（ゲストを作り直しても）
+const NEW_LISTS_HOUR = Number(process.env.SUTEKURA_NEW_LISTS_HOUR || 600); // サーバー全体で1時間に作れる共有リストの数
+const MAX_BYTES = Number(process.env.SUTEKURA_MAX_BYTES || 120e6); // リストの中身（品目・変化の記録）の合計の目安。超えたら新しく作る・増やすのを断る
+const STATE_MAX_BYTES = Number(process.env.SUTEKURA_STATE_MAX_BYTES || 150e6); // 起動のときに読む state.json の上限（超えたら写しから戻す）
+const JOIN_FAILS_ALARM = Number(process.env.SUTEKURA_JOIN_FAILS_ALARM || 500); // 10分でこれだけコードが外れたらログに出す（全体の総当たり）
 const MAX_MEMBERS = 8;
 const MAX_ITEMS = 200; // 1つのリストの品目の上限
 const MAX_OPS = 50; // 1回の書き込みで送れる操作の数
@@ -35,6 +40,7 @@ const MAX_DEVICES = 4; // 1人（1つのリストの中）の通知先の数
 const KEEP_MS = 180 * 86400000; // 最後の利用から180日で消す（プライバシーポリシーに書いた期間）
 const TOMB_MS = 30 * 86400000; // 消した品目の印（後から届く古い変更をはじくため）は30日で捨てる
 const LOG_MAX = 100; // 続きから送るために残す変化の数
+const LOG_MAX_BYTES = Number(process.env.SUTEKURA_LOG_MAX_BYTES || 64000); // 変化の記録の大きさの上限（1つのリスト。超えたら古いものから捨て、続きが分からない端末には全体を送る）
 const WAIT_MS = Number(process.env.SUTEKURA_WAIT_MS || 25000); // 長めの待ち受けの最長
 const PING_MS = Number(process.env.SUTEKURA_PING_MS || 20000); // SSE の生存確認（途中の機器に切られないように）
 const SSE_MAX_MS = Number(process.env.SUTEKURA_SSE_MAX_MS || 30 * 60000); // 1本の SSE の最長（つなぎ直してもらう）
@@ -80,10 +86,18 @@ const byCode = new Map(); // 招待コード -> id
 const mine = new Map(); // ゲストID -> Set(リストid)
 let dirty = false;
 const mark = () => { dirty = true; };
+let lastSaveAt = 0;
+let lastSaveSize = 0;
+/** 保存の間隔。大きくなったら間を空ける（JSON にする間は ほかの処理が止まるため） */
+const saveEvery = () => (lastSaveSize > 20e6 ? 30000 : lastSaveSize > 5e6 ? 10000 : 1000);
 function save(force) {
   if (!dirty && !force) return;
+  if (!force && Date.now() - lastSaveAt < saveEvery()) return;
   dirty = false;
-  writeAtomic(STATE_FILE, JSON.stringify({ savedAt: Date.now(), guests: state.guests, lists: [...lists.values()] }));
+  lastSaveAt = Date.now();
+  const text = JSON.stringify({ savedAt: Date.now(), guests: state.guests, lists: [...lists.values()] });
+  lastSaveSize = text.length;
+  writeAtomic(STATE_FILE, text);
   const day = new Date().toISOString().slice(0, 10);
   const bk = path.join(DATA_DIR, 'backup', `state-${day}.json`);
   if (!fs.existsSync(bk)) {
@@ -91,12 +105,37 @@ function save(force) {
     for (const f of fs.readdirSync(path.join(DATA_DIR, 'backup')).filter((x) => x.startsWith('state-')).sort().slice(0, -14)) fs.rmSync(path.join(DATA_DIR, 'backup', f));
   }
 }
+/** 読める大きさの保存ファイル。state.json が大きすぎる（壊れた・あふれた）ときは脇へ移し、上限に収まるいちばん新しい写しを使う */
+function stateFileToLoad() {
+  const size = (f) => { try { return fs.statSync(f).size; } catch { return -1; } };
+  const s = size(STATE_FILE);
+  if (s <= STATE_MAX_BYTES) return STATE_FILE;
+  const aside = `${STATE_FILE}.toolarge-${Date.now()}`;
+  try { fs.renameSync(STATE_FILE, aside); } catch { /* 移せなくても読まない */ }
+  console.error(`state.json is too large (${s} bytes); moved to ${path.basename(aside)}`);
+  const dir = path.join(DATA_DIR, 'backup');
+  const bk = fs.readdirSync(dir).filter((x) => x.startsWith('state-')).sort().reverse().map((x) => path.join(dir, x)).find((f) => { const n = size(f); return n > 0 && n <= STATE_MAX_BYTES; });
+  if (bk) console.error(`restoring from ${path.basename(bk)}`);
+  return bk || null;
+}
+/** 変化の記録を上限（数と大きさ）に収める */
+function trimLog(L) {
+  if (L.log.length > LOG_MAX) L.log.splice(0, L.log.length - LOG_MAX);
+  let bytes = 0;
+  for (let i = L.log.length - 1; i >= 0; i--) {
+    bytes += L.log[i].sz || (L.log[i].sz = JSON.stringify(L.log[i]).length);
+    if (bytes > LOG_MAX_BYTES) { L.log.splice(0, i + 1); break; }
+  }
+}
 /** state.json から戻す。戻したリストの数を返す */
 function load() {
-  const snap = readJsonFile(STATE_FILE, null);
+  const file = stateFileToLoad();
+  const snap = file ? readJsonFile(file, null) : null;
   state.guests = (snap && snap.guests) || {};
   lists.clear(); byCode.clear(); mine.clear();
   for (const L of (snap && snap.lists) || []) {
+    if (!Array.isArray(L.log)) L.log = [];
+    trimLog(L);
     lists.set(L.id, L);
     byCode.set(L.code, L.id);
     for (const m of L.members) addMine(m.gid, L.id);
@@ -124,9 +163,10 @@ function issueRefresh(id) {
   mark();
   return r;
 }
-// 入れ替えた直後の答えを暗号化して10分だけ残す：答えが届かずに同じ古い更新用トークンでやり直したとき、同じ答えを返す（盗難とみなさない）
-const RT_GRACE_MS = 10 * 60000;
-const RT_REPLAYS = 3;
+// 入れ替えた直後の答えを暗号化して7日だけ残す：答えが届かずに同じ古い更新用トークンでやり直したとき、同じ答えを返す（盗難とみなさない）
+// 端末が答えを受け取ったあと、保存する前にアプリが終わることがある。アクセストークンの期限（30日）より短い7日のあいだは、同じ答えを返す
+const RT_GRACE_MS = Number(process.env.SUTEKURA_RT_GRACE_MS || 7 * 86400000);
+const RT_REPLAYS = 5;
 const encKey = crypto.createHash('sha256').update('rt-last:').update(KEY).digest();
 function seal(obj) { const iv = crypto.randomBytes(12); const c = crypto.createCipheriv('aes-256-gcm', encKey, iv); const d = Buffer.concat([c.update(JSON.stringify(obj)), c.final()]); return [iv, c.getAuthTag(), d].map((x) => x.toString('base64url')).join('.'); }
 function unseal(s) { try { const [iv, tag, d] = s.split('.').map((x) => Buffer.from(x, 'base64url')); const c = crypto.createDecipheriv('aes-256-gcm', encKey, iv); c.setAuthTag(tag); return JSON.parse(Buffer.concat([c.update(d), c.final()]).toString()); } catch { return null; } }
@@ -181,14 +221,25 @@ function over(key, limit, winMs = 60000) {
   if (!h || h.m !== m) { hits.set(key, { m, n: 1 }); return false; }
   return ++h.n > limit;
 }
-const codeFails = new Map(); // ip -> [時刻...]（10分）
-function codeBlocked(ip) {
+// 招待コードの総当たり：IP ごと（携帯の回線は多くの人が同じ IP のことがある）とゲストごとに数える。
+// 止めるのは招待コードを使う所（/v1/join・/j/<コード>）だけ。入っているリストの読み書きは止めない
+const codeFails = new Map(); // 'ip:…' / 'g:…' -> [時刻...]（10分）
+function failsOf(key) {
   const now = Date.now();
-  const list = (codeFails.get(ip) || []).filter((t) => now - t < 600000);
-  codeFails.set(ip, list);
-  return list.length >= CODE_FAILS;
+  const list = (codeFails.get(key) || []).filter((t) => now - t < 600000);
+  if (list.length) codeFails.set(key, list); else codeFails.delete(key);
+  return list.length;
 }
-const codeFailed = (ip) => { (codeFails.get(ip) || codeFails.set(ip, []).get(ip)).push(Date.now()); };
+function codeBlocked(ip, gid) {
+  return failsOf('ip:' + ip) >= CODE_FAILS || (gid ? failsOf('g:' + gid) >= CODE_FAILS : false);
+}
+let joinFails = { m: 0, n: 0, warned: false };
+function codeFailed(ip, gid) {
+  for (const k of ['ip:' + ip, gid ? 'g:' + gid : null]) if (k) (codeFails.get(k) || codeFails.set(k, []).get(k)).push(Date.now());
+  const m = Math.floor(Date.now() / 600000);
+  if (joinFails.m !== m) joinFails = { m, n: 0, warned: false };
+  if (++joinFails.n >= JOIN_FAILS_ALARM && !joinFails.warned) { joinFails.warned = true; console.warn(`many failed invite codes: ${joinFails.n} in 10 minutes`); }
+}
 
 // ── 二重送信の防止：同じリクエストID（rid）には、前と同じ答えを返し、処理は1回だけ ──
 const ridCache = new Map(); // gid -> Map(rid -> {code, body, at})
@@ -214,6 +265,12 @@ setInterval(ridSweep, 60000).unref();
 // ════════════════════════════════════════════════════════════════
 // リスト
 // ════════════════════════════════════════════════════════════════
+// 中身の大きさの合計（目安）。1分ごとに数え直し、間は増えた分を足す
+let approxBytes = 0;
+const listBytes = (L) => { let n = 200; for (const it of Object.values(L.items)) n += 80 + (it.name ? it.name.length * 3 : 0) + (it.note ? it.note.length * 3 : 0); for (const ev of L.log) n += ev.sz || 0; return n; };
+function recount() { let n = 0; for (const L of lists.values()) n += listBytes(L); approxBytes = n; }
+setInterval(recount, 60000).unref();
+const overBudget = () => approxBytes > MAX_BYTES;
 const newCode = () => { for (;;) { let c = ''; for (let i = 0; i < 6; i++) c += CODE_ABC[crypto.randomInt(CODE_ABC.length)]; if (!byCode.has(c)) return c; } };
 const normCode = (s) => String(s || '').toUpperCase().replace(/[\s-]/g, '');
 const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -234,7 +291,25 @@ function itemFields(src, partial) {
   if (src.fee !== undefined) { if (src.fee === null) f.fee = null; else if (Number.isInteger(src.fee) && src.fee >= 0 && src.fee <= 1000000) f.fee = src.fee; else return null; } else if (!partial) f.fee = null;
   if (src.qty !== undefined) { if (Number.isInteger(src.qty) && src.qty >= 1 && src.qty <= 99) f.qty = src.qty; else return null; } else if (!partial) f.qty = 1;
   if (src.note !== undefined) { if (typeof src.note !== 'string') return null; f.note = multiLine(src.note, 200); } else if (!partial) f.note = '';
+  // noteBase：端末がその変更を作ったときに見ていた note（変更だけのとき）。note が JSON のときは、変わった項目だけを当てはめる
+  if (partial && src.noteBase !== undefined && f.note !== undefined) { if (typeof src.noteBase !== 'string') return null; f.noteBase = multiLine(src.noteBase, 200); }
   return f;
+}
+const asObj = (s) => { if (typeof s !== 'string' || s.charCodeAt(0) !== 123) return s === '' ? {} : null; try { const v = JSON.parse(s); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
+/**
+ * note の3方向のまとめ：cur（いまのサーバー）に、base（端末が見ていた形）から next（端末の新しい形）へ変わった項目だけを当てる。
+ * 同じ品目の別の項目（手放し方と「済み」など）を、ほかの人が同時に変えても消さない。JSON でなければ next（後勝ち）
+ */
+function mergeNote(cur, base, next) {
+  const c = asObj(cur), b = asObj(base), n = asObj(next);
+  if (!c || !b || !n) return next;
+  const out = { ...c };
+  for (const k of new Set([...Object.keys(b), ...Object.keys(n)])) {
+    if (JSON.stringify(b[k]) === JSON.stringify(n[k])) continue;
+    if (n[k] === undefined) delete out[k]; else out[k] = n[k];
+  }
+  const s = Object.keys(out).length ? JSON.stringify(out) : '';
+  return s.length <= 200 ? s : next;
 }
 /** 収集日・受付番号（アプリが決めた形の短い文字列。中身はサーバーでは解釈しない） */
 function pickupFields(v) {
@@ -276,8 +351,10 @@ function commit(L, by, change, content = true) {
   L.version++;
   L.updatedAt = now; L.touched = now;
   const ev = { v: L.version, at: now, by, ...change };
+  ev.sz = JSON.stringify(ev).length;
+  approxBytes += ev.sz;
   L.log.push(ev);
-  if (L.log.length > LOG_MAX) L.log.splice(0, L.log.length - LOG_MAX);
+  trimLog(L);
   mark();
   for (const c of streams.get(L.id) || []) sseSend(c, 'change', ev.v, ev);
   wake(L.id);
@@ -295,13 +372,13 @@ function deleteList(L, reason) {
   const q = pushQ.get(L.id); if (q) { clearTimeout(q.timer); pushQ.delete(L.id); }
   mark();
 }
-/** メンバーが抜ける（通知先も一緒に消す） */
-function removeMember(L, m) {
+/** メンバーが抜ける・外される（通知先も一緒に消す）。by：外したメンバー（自分で抜けたときは本人） */
+function removeMember(L, m, by = m, reason = 'left') {
   L.members = L.members.filter((x) => x !== m);
   dropMine(m.gid, L.id);
-  for (const c of [...(streams.get(L.id) || [])]) if (c.member === m.id) closeStream(c, 'left');
+  for (const c of [...(streams.get(L.id) || [])]) if (c.member === m.id) closeStream(c, reason);
   if (!L.members.length) { deleteList(L, 'deleted'); return; }
-  commit(L, m.id, { members: L.members.map(memberOut) }, false);
+  commit(L, by.id, { members: L.members.map(memberOut) }, false);
 }
 
 /**
@@ -346,6 +423,7 @@ function applyOps(L, me, base, ops, force) {
     } else return [400, { error: 'op' }];
   }
   if (liveItems(L).length + adds > MAX_ITEMS) return [409, { error: 'tooManyItems', max: MAX_ITEMS }];
+  if (adds && overBudget()) return [503, { error: 'full' }];
   // 市区町村・収集日：見ていた版（base）より後に、ほかの人が変えていたら競合（force で上書きできる）
   if (!force) {
     for (const o of plan) {
@@ -373,7 +451,9 @@ function applyOps(L, me, base, ops, force) {
     } else if (o.op === 'set') {
       if (!it) { skipped.push({ id: o.id, why: 'notFound' }); continue; }
       if (it.deleted) { skipped.push({ id: o.id, why: 'gone' }); continue; }
-      touchItem(it); Object.assign(it, o.f);
+      const f = { ...o.f };
+      if (f.noteBase !== undefined) { f.note = mergeNote(it.note, f.noteBase, f.note); delete f.noteBase; }
+      touchItem(it); Object.assign(it, f);
     } else if (o.op === 'del') {
       if (!it || it.deleted) continue;
       touchItem(it);
@@ -404,7 +484,8 @@ const guestStreams = new Map(); // gid -> Set(つなぎ先)
 let sseOpened = 0;
 function sseSend(c, event, id, data) {
   if (c.res.writableEnded || c.res.destroyed) return;
-  c.res.write(`${id != null ? `id: ${id}\n` : ''}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  const out = data && data.sz !== undefined ? { ...data, sz: undefined } : data;
+  c.res.write(`${id != null ? `id: ${id}\n` : ''}event: ${event}\ndata: ${JSON.stringify(out)}\n\n`);
 }
 function closeStream(c, reason) {
   if (reason) sseSend(c, 'gone', null, { reason });
@@ -523,9 +604,9 @@ const PAGES = {
 <h2>家族共有を使うときにサーバーへ保存する情報</h2><p>リストの共有を始めたとき（共有を作る・招待コードで参加する）に限り、そのリストについて次の情報をサーバーに保存し、同じリストのメンバーの端末へ届けます。</p>
 <ul><li>リストの内容（品目・手数料・個数・メモ・市区町村コード・収集日・受付番号）と、だれがいつ変えたかの記録</li>
 <li>アプリが自動で作るランダムな識別子（あなた個人を特定するものではありません）と、任意で入れる呼び名（例：「母」）</li>
-<li>通知を受け取る設定にした場合：プッシュ通知用の端末トークンと表示する言語</li></ul>
+<li>共有しているあいだ：変更を端末に知らせるためのプッシュ通知用の端末トークンと表示する言語（共有を始めると自動で送ります。画面に出る通知を許可しなくても送ります）</li></ul>
 <p>メモ欄や呼び名には、氏名・住所・電話番号などの個人情報を書かないでください。受付番号は同じリストのメンバー全員に見えます。</p>
-<h2>通知</h2><p>ほかのメンバーがリストを変えたとき、アプリを閉じていても反映されるように Apple Push Notification service（APNs）を通じて通知を送ります。通知の中身には品目の名前などリストの内容を入れません。通知は iPhone の設定からいつでも止められます。</p>
+<h2>通知</h2><p>ほかのメンバーがリストを変えたとき、Apple Push Notification service（APNs）を通じて画面に出ない通知を送ります。アプリが裏にあるときは iPhone が許す範囲で最新の内容を取り、そうでないときはアプリを開いたときに反映されます。通知の中身には品目の名前などリストの内容を入れません。通知は iPhone の設定からいつでも止められます。</p>
 <h2>通信の記録</h2><p>不正な利用を防ぐため、IP アドレスを回数制限の判定に一時的に使います。アクセスの記録として保存することはありません。通信は HTTPS で暗号化します。</p>
 <h2>広告・追跡</h2><p>現在、本アプリは広告・行動の追跡（トラッキング）・利用状況の分析ツールを使っていません。今後加える場合は、このページを更新し、必要な同意をいただいてから行います。</p>
 <h2>第三者への提供</h2><p>法令にもとづく場合を除き、保存した情報を第三者に提供・販売しません。</p>
@@ -546,9 +627,9 @@ const PAGES = {
 <h2>Data stored on our server when you use family sharing</h2><p>Only when you start sharing a list (create a shared list or join one with an invite code) do we store the following for that list and deliver it to the other members’ devices:</p>
 <ul><li>The list contents (items, fees, quantities, notes, municipality code, pickup date, receipt number) and a record of who changed what and when</li>
 <li>A random identifier created by the app (it does not identify you personally) and an optional nickname (for example “Mom”)</li>
-<li>If you turn on notifications: your device’s push token and display language</li></ul>
+<li>While you share a list: your device’s push token and display language, used to tell the app about changes (sent automatically when you start sharing, even if you do not allow visible notifications)</li></ul>
 <p>Please do not put personal information such as names, addresses or phone numbers in notes or nicknames. The receipt number is visible to every member of the list.</p>
-<h2>Notifications</h2><p>When another member changes the list, we send a notification through Apple Push Notification service (APNs) so the change appears even when the app is closed. Notifications do not include the list contents. You can turn them off anytime in iPhone Settings.</p>
+<h2>Notifications</h2><p>When another member changes the list, we send a silent notification through Apple Push Notification service (APNs). If the app is in the background, it fetches the latest list when iOS allows it; otherwise the change appears when you open the app. Notifications do not include the list contents. You can turn them off anytime in iPhone Settings.</p>
 <h2>Connection data</h2><p>To prevent abuse, your IP address is used briefly for rate limiting. It is not stored as an access log. All communication is encrypted with HTTPS.</p>
 <h2>Ads and tracking</h2><p>The app currently uses no ads, no tracking and no analytics tools. If we add any in the future, we will update this page and ask for any required consent first.</p>
 <h2>Sharing with third parties</h2><p>We do not share or sell stored data to third parties, except where required by law.</p>
@@ -568,11 +649,11 @@ const PAGES = {
 <li>お住まいの市区町村を選び、申し込んだら収集日と受付番号を書いておきます</li>
 <li>家族と使うときは「共有」から共有リストを作り、表示される招待コードか招待リンクを家族に送ります</li>
 <li>家族はアプリで招待コードを入力するか、招待リンクを開くと参加できます（最大8人）</li>
-<li>だれかが変えると、ほかのメンバーの画面にすぐ反映されます。通知を許可すると、アプリを閉じていても反映されます</li></ol>
+<li>だれかが変えると、アプリを開いているほかのメンバーの画面にすぐ反映されます。アプリを開いていないときは、次に開いたとき（裏にあるときは iPhone が許す範囲で先に）反映されます</li></ol>
 <h2>よくある質問</h2>
-<h3>共有をやめたい</h3><p>「共有」から「共有から抜ける」を選んでください。サーバーにあるあなたのメンバー情報はすぐに消えます。全員が抜けるとリストもサーバーから消えます。</p>
+<h3>共有をやめたい</h3><p>処分リストの「家族と共有」から「共有をやめる」を選んでください。サーバーにあるあなたのメンバー情報はすぐに消えます。全員が抜けるとリストもサーバーから消えます。</p>
 <h3>変更が反映されない</h3><p>通信状態を確かめて、アプリを開き直してください。Wi-Fi でもモバイル通信（4G/5G）でも使えます。</p>
-<h3>招待コードを知らない人に知られた</h3><p>「共有」から招待コードを作り直すと、前のコードは使えなくなります。</p>
+<h3>招待コードを知らない人に知られた</h3><p>「家族と共有」から「コードを作り直す」を選ぶと、前のコードは使えなくなります。もう入ってしまった知らない人は、メンバーの一覧の「外す」で外してください。</p>
 <h3>手数料は正確ですか</h3><p>手数料や出し方は自治体によって変わることがあります。申し込みの前に、必ずお住まいの自治体の案内で確かめてください。</p>
 <h3>使っていない共有リストはどうなりますか</h3><p>最後に使われてから180日たつと、サーバーから自動で消えます（端末の中のリストは残ります）。</p>
 <h2>お問い合わせ</h2><p>不具合・ご意見・データの削除のご依頼は ${CONTACT} へお送りください。</p>
@@ -584,11 +665,11 @@ const PAGES = {
 <li>Choose your municipality, and after you apply for pickup, write down the pickup date and receipt number</li>
 <li>To use the list with your family, create a shared list from “Share” and send them the invite code or invite link</li>
 <li>Family members join by entering the code in the app or opening the invite link (up to 8 members)</li>
-<li>Changes appear on everyone’s screen right away. Allow notifications to receive changes even when the app is closed</li></ol>
+<li>Changes appear right away for members who have the app open. Otherwise they appear the next time the app is opened (or earlier in the background, when iOS allows it)</li></ol>
 <h2>FAQ</h2>
-<h3>How do I stop sharing?</h3><p>Choose “Leave shared list” in “Share”. Your member record on the server is deleted immediately, and the list is deleted once everyone has left.</p>
+<h3>How do I stop sharing?</h3><p>Choose “Stop sharing” under “Share with family” on the disposal list. Your member record on the server is deleted immediately, and the list is deleted once everyone has left.</p>
 <h3>Changes do not show up</h3><p>Check your connection and reopen the app. Both Wi-Fi and mobile data (4G/5G) work.</p>
-<h3>Someone I do not know got the invite code</h3><p>Create a new invite code from “Share”. The old code stops working.</p>
+<h3>Someone I do not know got the invite code</h3><p>Choose “Make a new code” under “Share with family”. The old code stops working. If someone you do not know has already joined, remove them with “Remove” in the member list.</p>
 <h3>Are the fees accurate?</h3><p>Fees and rules can change. Always check your municipality’s official information before applying.</p>
 <h3>What happens to shared lists I no longer use?</h3><p>They are deleted from the server 180 days after last use (the list on your device stays).</p>
 <h2>Contact</h2><p>Bug reports, feedback and data deletion requests: ${CONTACT}</p>
@@ -682,13 +763,18 @@ async function handle(req, res, ip, url, p) {
   if (p === '/v1/lists' && req.method === 'POST') {
     if ((mine.get(gid)?.size || 0) >= MAX_MY_LISTS) return reply(409, { error: 'tooManyLists', max: MAX_MY_LISTS });
     if (lists.size >= MAX_LISTS) return reply(503, { error: 'full' });
+    // 答えが届かずにやり直した作成（サーバーが再起動して rid の控えが消えていても）は、前に作ったリストを返す
+    for (const id of mine.get(gid) || []) { const L0 = lists.get(id); if (L0 && L0.crid && L0.crid === rid && L0.members[0]?.gid === gid) return reply(200, { list: view(L0, gid) }); }
+    if (overBudget()) return reply(503, { error: 'full' });
     if (over('newlist:' + gid, NEW_LISTS_DAY, 86400000)) return reply(429, { error: 'busy' });
+    if (over('newlistip:' + ip, NEW_LISTS_IP, 86400000)) return reply(429, { error: 'busy' });
+    if (over('newlist:all', NEW_LISTS_HOUR, 3600000)) return reply(503, { error: 'full' });
     if (b.muni !== undefined && (typeof b.muni !== 'string' || !/^(\d{6})?$/.test(b.muni))) return reply(400, { error: 'muni' });
     const pickup = b.pickup === undefined ? {} : pickupFields(b.pickup);
     if (!pickup) return reply(400, { error: 'pickup' });
     const items = b.items === undefined ? [] : b.items;
     if (!Array.isArray(items) || items.length > MAX_ITEMS) return reply(400, { error: 'items' });
-    const L = { id: 'L' + crypto.randomBytes(8).toString('hex'), code: newCode(), version: 1, created: now, updatedAt: now, touched: now, muni: b.muni || '', pickup: { date: '', receipt: '', ...pickup }, items: {}, seq: 0, members: [], log: [], fv: {} };
+    const L = { id: 'L' + crypto.randomBytes(8).toString('hex'), crid: rid, code: newCode(), version: 1, created: now, updatedAt: now, touched: now, muni: b.muni || '', pickup: { date: '', receipt: '', ...pickup }, items: {}, seq: 0, members: [], log: [], fv: {} };
     const me = newMember(L, gid, b.label);
     L.members.push(me);
     for (const src of items) {
@@ -698,14 +784,15 @@ async function handle(req, res, ip, url, p) {
       L.items[id] = { id, ...f, addedBy: me.id, createdAt: now, updatedAt: now, updatedBy: me.id, v: 1, o: L.seq++ };
     }
     lists.set(L.id, L); byCode.set(L.code, L.id); addMine(gid, L.id); mark();
+    approxBytes += listBytes(L);
     return reply(200, { list: view(L, gid) });
   }
   // 招待コードで入る（同じ人がもう一度送っても1人分）
   if (p === '/v1/join' && req.method === 'POST') {
-    if (codeBlocked(ip)) return send(res, 429, { error: 'tooManyCodes' }); // コードの総当たりを止める
+    if (codeBlocked(ip, gid)) return send(res, 429, { error: 'tooManyCodes' }); // コードの総当たりを止める
     const code = normCode(b.code);
     const L = CODE_RE.test(code) ? lists.get(byCode.get(code)) : null;
-    if (!L) { codeFailed(ip); return reply(404, { error: 'noList' }); }
+    if (!L) { codeFailed(ip, gid); return reply(404, { error: 'noList' }); }
     const already = memberOf(L, gid);
     if (already) return reply(200, { list: view(L, gid) });
     if (L.members.length >= MAX_MEMBERS) return reply(409, { error: 'full', max: MAX_MEMBERS });
@@ -723,12 +810,13 @@ async function handle(req, res, ip, url, p) {
     return send(res, 200, { ok: true });
   }
 
-  const m = /^\/v1\/lists\/([^/]+)(?:\/(events|poll|ops|leave|code|device))?$/.exec(p);
+  const m = /^\/v1\/lists\/([^/]+)(?:\/(events|poll|ops|leave|code|device|remove))?$/.exec(p);
   if (!m) return send(res, 404, { error: 'notFound' });
-  if (codeBlocked(ip)) return send(res, 429, { error: 'tooManyCodes' });
   const L = LIST_RE.test(m[1]) ? lists.get(m[1]) : null;
   const me = L && memberOf(L, gid);
-  if (!L || !me) { codeFailed(ip); return send(res, 404, { error: 'noList' }); } // 入っていないリストは、あるかどうかも教えない
+  // 入っていないリストは、あるかどうかも教えない。リストID は推測できない長さなので、ここでは総当たりとして数えない
+  // （抜けた・外されたあとの端末が何度も来ても、同じ回線の家族の招待コードを止めないため）
+  if (!L || !me) return send(res, 404, { error: 'noList' });
   if (now - L.touched > 3600000) { L.touched = now; mark(); } // 開いただけでも「使っている」（1時間単位）
 
   // 今の形
@@ -771,6 +859,14 @@ async function handle(req, res, ip, url, p) {
   if (m[2] === 'leave') {
     removeMember(L, me);
     return reply(200, { ok: true });
+  }
+  // ほかのメンバーを外す（招待コードが知らない人に知られたとき・使わなくなった端末）。外された人の端末には gone を送る
+  if (m[2] === 'remove') {
+    const who = L.members.find((x) => x.id === b.member);
+    if (!who) return reply(404, { error: 'noMember' });
+    if (who === me) { removeMember(L, me); return reply(200, { ok: true }); }
+    removeMember(L, who, me, 'removed');
+    return reply(200, { list: view(L, gid) });
   }
   // 招待コードを作り直す（前のコードは使えなくなる）
   if (m[2] === 'code') {
@@ -822,16 +918,18 @@ function cleanup(now = Date.now()) {
   return n;
 }
 function persist() { try { save(); } catch (e) { console.error('save', e); } }
+function persistNow() { try { save(true); } catch (e) { console.error('save', e); } }
 const restored = load();
 if (restored) console.log(`restored ${restored} lists`);
 cleanup();
+recount();
 setInterval(persist, 1000).unref();
 setInterval(() => cleanup(), 3600000).unref();
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { dirty = true; persist(); process.exit(0); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { persistNow(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`sutekura on ${PORT}${apns.enabled ? ' (APNs on)' : ' (APNs off: ' + apns.reason + ')'}`));
 module.exports = {
-  server, lists, byCode, state, cleanup, persist, load, pushStats, KEEP_MS,
+  server, lists, byCode, state, cleanup, persist: persistNow, load, pushStats, KEEP_MS, mergeNote,
   setApns: (a) => { apns = a; }, flushPush, pushQ, streams,
 };
