@@ -542,15 +542,15 @@ const mail = require('./mail')({ DATA, send, readJson, limited });
 
 const server = http.createServer(async (req, res) => {
   // 他のアプリの API も tripfold.net 経由で届くようにする（sslip.io の住所は携帯回線の DNS で引けないことがあるため）
-  // /skylab/* → 3106, /nowmoji/* → 3103, /hush/* → 3105, /ladder/* → 3108。HTML の中の "/..." のリンクと Location は前置きを付けて書き換える
-  const PROXY = { skylab: 3106, nowmoji: 3103, hush: 3105, ladder: 3108 };
-  const pm = /^\/(skylab|nowmoji|hush|ladder)(\/|$|\?)/.exec(req.url);
+  // /skylab/* → 3106, /nowmoji/* → 3103, /hush/* → 3105, /ladder/* → 3108, /sutekura/* → 3109。HTML の中の "/..." のリンクと Location は前置きを付けて書き換える
+  const PROXY = { skylab: 3106, nowmoji: 3103, hush: 3105, ladder: 3108, sutekura: 3109 };
+  const pm = /^\/(skylab|nowmoji|hush|ladder|sutekura)(\/|$|\?)/.exec(req.url);
   if (pm) {
     const pre = '/' + pm[1];
     const rest = req.url.slice(pre.length) || '/';
     const h = {};
-    // x-dict-version：Word Ladder の辞書の版（無いと部屋に入れない）。x-admin-key：集計を見る鍵（ログには出さない）
-    for (const k of ['content-type', 'content-length', 'authorization', 'accept', 'accept-language', 'user-agent', 'if-none-match', 'range', 'x-dict-version', 'x-admin-key']) if (req.headers[k]) h[k] = req.headers[k];
+    // x-dict-version：Word Ladder の辞書の版（無いと部屋に入れない）。x-admin-key：集計を見る鍵（ログには出さない）。last-event-id：すてくらの SSE を続きから受け取る
+    for (const k of ['content-type', 'content-length', 'authorization', 'accept', 'accept-language', 'user-agent', 'if-none-match', 'range', 'x-dict-version', 'x-admin-key', 'last-event-id']) if (req.headers[k]) h[k] = req.headers[k];
     h['x-forwarded-for'] = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '');
     h['x-forwarded-prefix'] = pre;
     h['host'] = 'tripfold.net';
@@ -574,6 +574,8 @@ const server = http.createServer(async (req, res) => {
     });
     up.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); });
     up.setTimeout(60000, () => up.destroy());
+    // 相手が途中で切ったら、つなぎっぱなし（すてくらの SSE など）の中継もやめる
+    res.on('close', () => { if (!res.writableFinished) up.destroy(); });
     req.pipe(up);
     return;
   }

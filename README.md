@@ -25,4 +25,5 @@ ConoHa のコンソールで root にログインして、次を実行する。
 | hush | https://hush.160-251-171-249.sslip.io | 静かな作業部屋（友だちと机を並べて作業する） |
 | scrap | https://scrap.160-251-171-249.sslip.io/privacy | Scraplanet（ゲーム）のプライバシーポリシーとサポートのページ |
 | ladder | https://tripfold.net/ladder/health | Word Ladder（英単語のはしご）のフレンド通信対戦。招待ページ /j/<コード> |
+| sutekura | https://tripfold.net/sutekura/health | すてくら（粗大ごみの処分リスト）の家族共有（SSE・APNs）。プライバシー /privacy・サポート /support・招待ページ /j/<コード> |
 | skylab | https://skylab.160-251-171-249.sslip.io/status | SkyLab のデータ収集（予報・太陽風を取得時刻つきで保存。データは非公開） |
