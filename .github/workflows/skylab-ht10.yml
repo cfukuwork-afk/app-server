@@ -1,0 +1,68 @@
+name: skylab-ht10
+# H-T10：晴れて風の弱い夜に、空港が格子より高い（Δ<0）ときだけ Open-Meteo の標高補正を取り消すと当たるか
+# 2026-12-19 の 28 空港を使わず、新しい空港（欧州大陸 14・米国本土 12）だけで検証する（事前登録 2026-12-20）
+# 1) 地域ごとに気温・風・雲量の過去予報と METAR を取り、trow-* を書き出す（experiment_temp_pool.py の dump）
+# 2) Δ を取り、mean3・R5_loso・H10 を比べて results/ht10 に保存
+# from_run を入れると 1) を飛ばし、その実行の trow-* を使う
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: 'europe,us から選ぶ', default: 'europe,us'}
+      from_run: {description: '空なら dump から。入れるとその実行の trow-* を使う', default: ''}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  dump:
+    if: inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: europe, ck: skylab-cache-europe-t, nets: 'FR__ASOS,DE__ASOS,ES__ASOS,IT__ASOS,NL__ASOS,PL__ASOS', st: 'LFPG,LFLL,LFML,LFBO,EDDF,EDDM,EDDH,EDDB,LEMD,LEBL,LIMC,LIRF,EHAM,EPWA'}
+          - {name: us,     ck: skylab-cache-us-t,     nets: 'WA_ASOS,CA_ASOS,AZ_ASOS,CO_ASOS,TX_ASOS,IL_ASOS,GA_ASOS,FL_ASOS,NY_ASOS,MA_ASOS,MN_ASOS', st: 'SEA,SFO,LAX,PHX,DEN,DFW,ORD,ATL,MIA,JFK,BOS,MSP'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(inputs.regions, matrix.name)
+      - uses: actions/setup-python@v5
+        if: contains(inputs.regions, matrix.name)
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(inputs.regions, matrix.name)
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(inputs.regions, matrix.name)
+        run: cd skylab-train && mkdir -p out/cache && GET_TRIES=10 MODE=dump OUT=out REGION=${{ matrix.name }} MODELS=ecmwf_ifs025,icon_seamless,gfs_seamless LEADS=1,2,3 NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_temp_pool.py 2>&1 | tail -60
+      - uses: actions/upload-artifact@v4
+        if: contains(inputs.regions, matrix.name)
+        with: {name: 'trow-${{ matrix.name }}', path: 'skylab-train/out/trow_${{ matrix.name }}.json.gz', retention-days: 30}
+  ht10:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run == ''
+        with: {path: skylab-train/dumps, pattern: 'trow-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/dumps, pattern: 'trow-*', run-id: '${{ inputs.from_run }}', github-token: '${{ github.token }}'}
+      - name: experiment
+        run: pip install numpy && cd skylab-train && DUMPS=dumps OUT=out python experiment_ht10.py 2>&1 | tee ht10_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/ht10; mkdir -p $d
+          cp skylab-train/out/ht10*.json $d/ 2>/dev/null || true
+          tail -200 skylab-train/ht10_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/ht10 && git commit -m "SkyLab H-T10 experiment" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
