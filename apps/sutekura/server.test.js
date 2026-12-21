@@ -103,7 +103,8 @@ test('/health と公開ページ（プライバシー・サポート・招待）
     assert.doesNotMatch(t, /<script|<link|src=|https?:\/\/(?!tripfold)/); // 外部の読み込みなし
   }
   const pv = await (await fetch(B + '/privacy')).text();
-  for (const w of ['HALFSTEP', 'info@anzenshorui.com', 'lang="en"', '180日', '180 days', '端末', 'APNs', '広告']) assert.ok(pv.includes(w), w);
+  for (const w of ['HALFSTEP', 'info@anzenshorui.com', 'lang="en"', '180日', '180 days', '端末', 'APNs', '広告', 'Google AdMob', 'App Tracking Transparency', 'UMP', 'policies.google.com/privacy']) assert.ok(pv.includes(w), w);
+  assert.ok(!pv.includes('広告・行動の追跡（トラッキング）・利用状況の分析ツールを使っていません'), 'old no-ads text');
   const sp = await (await fetch(B + '/support')).text();
   assert.ok(sp.includes('info@anzenshorui.com') && sp.includes('lang="en"') && sp.includes('招待コード'));
   const f = await family(1);

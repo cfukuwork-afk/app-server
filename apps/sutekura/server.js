@@ -648,7 +648,7 @@ const PAGES = {
   '/privacy': page('すてくら プライバシーポリシー / Privacy Policy', `<h1>すてくら プライバシーポリシー</h1>
 <nav aria-label="言語"><a href="#ja">日本語</a><a href="#en">English</a></nav>
 <section id="ja" lang="ja">
-<p class="m">最終更新：2026年12月20日　運営者：HALFSTEP</p>
+<p class="m">最終更新：2026年12月21日　運営者：HALFSTEP</p>
 <h2>基本の考え方</h2><p>すてくら（以下「本アプリ」）は、アカウントの登録なしで使えます。氏名・メールアドレス・電話番号・住所・位置情報・連絡先は集めません。</p>
 <h2>端末に保存する情報</h2><p>処分リスト（品目・手数料・個数・メモ・市区町村・収集日・受付番号）は、お使いの端末の中に保存します。家族共有を使わない限り、これらを運営者のサーバーへ送ることはありません。</p>
 <h2>家族共有を使うときにサーバーへ保存する情報</h2><p>リストの共有を始めたとき（共有を作る・招待コードで参加する）に限り、そのリストについて次の情報をサーバーに保存し、同じリストのメンバーの端末へ届けます。</p>
@@ -658,7 +658,11 @@ const PAGES = {
 <p>メモ欄や呼び名には、氏名・住所・電話番号などの個人情報を書かないでください。受付番号は同じリストのメンバー全員に見えます。</p>
 <h2>通知</h2><p>ほかのメンバーがリストを変えたとき、Apple Push Notification service（APNs）を通じて画面に出ない通知を送ります。アプリが裏にあるときは iPhone が許す範囲で最新の内容を取り、そうでないときはアプリを開いたときに反映されます。通知の中身には品目の名前などリストの内容を入れません。通知は iPhone の設定からいつでも止められます。</p>
 <h2>通信の記録</h2><p>不正な利用を防ぐため、IP アドレスを回数制限の判定に一時的に使います。アクセスの記録として保存することはありません。通信は HTTPS で暗号化します。</p>
-<h2>広告・追跡</h2><p>現在、本アプリは広告・行動の追跡（トラッキング）・利用状況の分析ツールを使っていません。今後加える場合は、このページを更新し、必要な同意をいただいてから行います。</p>
+<h2>広告（Google AdMob）</h2><p>本アプリは、Google LLC の広告サービス「Google AdMob」のバナー広告を、検索結果の下と品目の画面のいちばん下だけに出します（広告の上に「広告」と書きます）。料金の表示・おすすめの順番・通知・申し込みメモ・送る文・家族共有の画面には広告を入れません。運営者は、利用状況の分析ツールを使っていません。</p>
+<p>広告を出すため、Google が端末の情報（広告識別子・IP アドレスから分かるおおよその地域・端末の種類や OS の版・広告の表示やタップ・不具合や動作の情報など）を集めることがあります。これらは広告の配信・効果の測定・不正の防止に使われ、Google のプライバシーポリシー（policies.google.com/privacy）と、提携先のサイトやアプリのデータの使い方（policies.google.com/technologies/partner-sites）にしたがって扱われます。運営者はこれらの情報を受け取りません。</p>
+<ul><li>iPhone では、App Tracking Transparency（ATT）で、ほかの会社のアプリやサイトをまたいだ追跡（トラッキング）を許可するかを一度だけおたずねします。許可しない場合、広告識別子は使われず、すべての機能をそのまま使えます。許可は「設定」→「プライバシーとセキュリティ」→「トラッキング」でいつでも変えられます</li>
+<li>同意が必要な地域では、Google の同意管理（UMP）で先に同意をおたずねします。同意が確かめられるまで広告を取りに行きません。同意しなくても使え、その場合は個人に合わせない広告になります</li>
+<li>広告の内容は全年齢向け（G）に限っています</li></ul>
 <h2>第三者への提供</h2><p>法令にもとづく場合を除き、保存した情報を第三者に提供・販売しません。</p>
 <h2>保存期間と削除</h2><ul><li>共有から抜けると、そのリストにあるあなたのメンバー情報と通知用の端末トークンをすぐに消します</li>
 <li>メンバー全員が抜けたリストは、すぐにサーバーから消します</li>
@@ -671,7 +675,7 @@ const PAGES = {
 </section>
 <section id="en" lang="en">
 <h1>Sutekura Privacy Policy</h1>
-<p class="m">Last updated: December 20, 2026. Operator: HALFSTEP</p>
+<p class="m">Last updated: December 21, 2026. Operator: HALFSTEP</p>
 <h2>Overview</h2><p>Sutekura (“the app”) works without an account. We do not collect names, email addresses, phone numbers, postal addresses, location or contacts.</p>
 <h2>Data stored on your device</h2><p>Your disposal list (items, fees, quantities, notes, municipality, pickup date and receipt number) is stored on your device. Unless you use family sharing, it is never sent to our server.</p>
 <h2>Data stored on our server when you use family sharing</h2><p>Only when you start sharing a list (create a shared list or join one with an invite code) do we store the following for that list and deliver it to the other members’ devices:</p>
@@ -681,7 +685,11 @@ const PAGES = {
 <p>Please do not put personal information such as names, addresses or phone numbers in notes or nicknames. The receipt number is visible to every member of the list.</p>
 <h2>Notifications</h2><p>When another member changes the list, we send a silent notification through Apple Push Notification service (APNs). If the app is in the background, it fetches the latest list when iOS allows it; otherwise the change appears when you open the app. Notifications do not include the list contents. You can turn them off anytime in iPhone Settings.</p>
 <h2>Connection data</h2><p>To prevent abuse, your IP address is used briefly for rate limiting. It is not stored as an access log. All communication is encrypted with HTTPS.</p>
-<h2>Ads and tracking</h2><p>The app currently uses no ads, no tracking and no analytics tools. If we add any in the future, we will update this page and ask for any required consent first.</p>
+<h2>Ads (Google AdMob)</h2><p>The app shows banner ads from Google AdMob (Google LLC) only below search results and at the very bottom of item screens, labeled “Ad”. Ads are never placed in fee information, the suggested order, notifications, application memos, messages you send, or the family sharing screens. We do not use analytics tools.</p>
+<p>To show ads, Google may collect device information such as the advertising identifier, approximate location derived from the IP address, device type and OS version, ad views and taps, and crash and performance data. Google uses it to serve and measure ads and to prevent fraud, as described in the Google Privacy Policy (policies.google.com/privacy) and “How Google uses information from sites or apps that use its services” (policies.google.com/technologies/partner-sites). We do not receive this information.</p>
+<ul><li>On iPhone, the app asks once through App Tracking Transparency (ATT) whether you allow tracking across other companies’ apps and websites. If you do not allow it, the advertising identifier is not used and every feature still works. You can change this anytime in Settings → Privacy &amp; Security → Tracking</li>
+<li>Where consent is required, we first ask for it through Google’s User Messaging Platform (UMP). No ads are requested until consent has been checked. You can use the app without consenting; ads are then not personalised</li>
+<li>Ad content is limited to the general audience rating (G)</li></ul>
 <h2>Sharing with third parties</h2><p>We do not share or sell stored data to third parties, except where required by law.</p>
 <h2>Retention and deletion</h2><ul><li>When you leave a shared list, your member record and push token for that list are deleted immediately</li>
 <li>A list is deleted from the server as soon as all members have left</li>
