@@ -90,6 +90,8 @@ test('4人なら13×13。辞書の版が違うと入れない', async () => {
   const g = await guest();
   const [s] = await call(`/v1/b`, { tok: g, body: { name: 'X' }, dict: 'old' });
   assert.equal(s, 426);
+  const [s2] = await call(`/v1/b`, { tok: g, body: { name: 'X', dict: DV }, dict: '' });
+  assert.equal(s2, 200, '本文の版でも入れる（見出しが落ちたとき）');
 });
 
 test('置く：サーバーが確かめて点を入れる。番でない人・古い手・置けない手ははじく', async () => {

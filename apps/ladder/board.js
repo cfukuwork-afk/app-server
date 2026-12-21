@@ -153,13 +153,14 @@ module.exports = function makeBoard(dep) {
   }
 
   const DICT_ERR = { error: 'dictVersion', dict: DICT_VERSION };
-  const dictOk = (req) => req.headers['x-board-dict'] === DICT_VERSION;
+  // 辞書の版：見出しか本文で受け取る（本番の手前で独自の見出しが落ちることがあるため、本文も見る）
+  const dictOk = (req, b) => req.headers['x-board-dict'] === DICT_VERSION || (b && b.dict === DICT_VERSION);
 
   /** /v1/b と /v1/b/<code>/... を受け持つ。ゲストの確認・回数制限・リクエストIDは server.js が済ませてから呼ぶ */
   function handle(req, res, ip, url, p, ctx) {
     const { gid, G, b, reply } = ctx;
     if (p === '/v1/b' && req.method === 'POST') {
-      if (!dictOk(req)) return reply(426, DICT_ERR);
+      if (!dictOk(req, b)) return reply(426, DICT_ERR);
       if (G.blocked) return reply(403, { error: 'blocked' });
       if (badName(b.name)) return reply(400, { error: 'badName', why: badName(b.name) });
       const host = { id: newId(), gid, name: cleanName(b.name), ready: true, seen: Date.now() };
@@ -176,7 +177,7 @@ module.exports = function makeBoard(dep) {
     settle(room);
 
     if (m[2] === 'join' && req.method === 'POST') {
-      if (!dictOk(req)) return reply(426, DICT_ERR);
+      if (!dictOk(req, b)) return reply(426, DICT_ERR);
       if (mine) { mine.seen = Date.now(); return reply(200, { room: view(room, mine.id), back: true }); }
       if (G.blocked) return reply(403, { error: 'blocked' });
       if (badName(b.name)) return reply(400, { error: 'badName', why: badName(b.name) });
