@@ -67,7 +67,7 @@ module.exports = function makeBoard(dep) {
       grid: g ? rows(g) : null,
       bag: g ? g.bag.length : 0,
       turn: g && !g.over ? room.order[g.turn] : null,
-      moveNo: room.moveNo || 0,
+      matchId: room.matchId || null, moveNo: room.moveNo || 0,
       timeLeft: playing ? Math.max(0, room.deadline - now) : 0,
       rack: g && k >= 0 ? g.players[k].rack : null,
       canSwap: g ? E.canSwap(g) : false,
