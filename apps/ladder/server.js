@@ -1105,7 +1105,7 @@ ${APPSTORE ? `<a class="btn" style="background:#A99AF5" href="${APPSTORE}">Get t
 // ════════════════════════════════════════════════════════════════
 // HTTP
 // ════════════════════════════════════════════════════════════════
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization, x-dict-version', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization, x-dict-version, x-board-dict', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 function send(res, code, body) {
   const s = JSON.stringify(body);
   res.writeHead(code, { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(s) });
@@ -1125,7 +1125,7 @@ const dictOk = (req) => req.headers['x-dict-version'] === DICT_VERSION;
 const DICT_ERR = { error: 'dictMismatch', server: DICT_VERSION, update: true }; // アプリを更新してもらう
 
 async function handle(req, res, ip, url, p) {
-  if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size, dict: DICT_VERSION, version: SERVER_VERSION, started: STARTED_AT });
+  if (p === '/health') return send(res, 200, { ok: true, rooms: rooms.size, boards: BOARD.rooms.size, dict: DICT_VERSION, boardDict: BOARD.DICT_VERSION, version: SERVER_VERSION, started: STARTED_AT });
   // App Store に載せるページ（アプリの規約と同じ中身・5言語。rungle の tools/make_pages.mjs で作る）
   const pg = /^\/(privacy|terms|support)$/.exec(p);
   if (pg && req.method === 'GET') {
@@ -1544,6 +1544,9 @@ async function handle(req, res, ip, url, p) {
     return send(res, 404, { error: 'notFound' });
   }
 
+  // ── Rungly Board のオンライン対戦（board.js） ──
+  if (p === '/v1/b' || p.startsWith('/v1/b/')) return BOARD.handle(req, res, ip, url, p, { gid, G, b, reply });
+
   // ── 部屋 ──
   if (p === '/v1/rooms' && req.method === 'POST') {
     if (!dictOk(req)) return reply(426, DICT_ERR);
@@ -1772,16 +1775,18 @@ function sweep(now = Date.now()) {
   if (hits.size > 20000) hits.clear();
   if (codeFails.size > 20000) codeFails.clear();
 }
-function persist() { try { saveState(); saveRooms(); saveAnalytics(); } catch (e) { console.error('save', e); } }
+function persist() { try { saveState(); saveRooms(); saveAnalytics(); BOARD.save(); } catch (e) { console.error('save', e); } }
+const BOARD = require('./board')({ send, DATA_DIR, writeAtomic, readJsonFile, cleanName, badName, blocks, shownName, aCount, codeBlocked, codeFailed });
 const restored = loadRooms();
 if (restored) console.log(`restored ${restored} rooms`);
+{ const n = BOARD.load(); if (n) console.log(`restored ${n} board rooms`); }
 { const n = purgeDeleted(); if (n) console.log(`purged ${n} records of deleted guests`); }
-setInterval(() => { sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
+setInterval(() => { sweep(); BOARD.sweep(); pruneDaily(); pruneAnalytics(); persist(); }, 1000).unref();
 // 名前の報告は30日で消す（プライバシーポリシーに書いた保存期間）
 function pruneReports(now = Date.now()) { if (state.reports?.some((r) => now - r.at >= 30 * 86400000)) { state.reports = state.reports.filter((r) => now - r.at < 30 * 86400000); markState(); } }
 setInterval(() => { pruneAds(); pruneReports(); }, 3600000).unref();
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; aDirty = true; persist(); process.exit(0); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { roomsDirty = true; aDirty = true; BOARD.save(true); persist(); process.exit(0); });
 
 server.keepAliveTimeout = 65000;
 if (require.main === module) server.listen(PORT, '127.0.0.1', () => console.log(`ladder on ${PORT}`));
-module.exports = { setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted, PRODUCTS, entitlements, handleSsv, V, ridCache, ridSweep };
+module.exports = { BOARD, setClockSkew: (ms) => { clockSkew = ms; }, revokeGuest, server, rooms, state, settle, sweep, LEVELS, autoSec, DICT_VERSION, saveRooms: () => { roomsDirty = true; persist(); }, loadRooms, dailyPuzzle, dayOf, guestToken, analytics: () => A, purgeDeleted, PRODUCTS, entitlements, handleSsv, V, ridCache, ridSweep };
