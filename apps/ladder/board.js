@@ -86,6 +86,7 @@ module.exports = function makeBoard(dep) {
     room.moveNo = 0; room.last = []; room.timeouts = {}; room.timedOut = null;
     room.deadline = Date.now() + room.settings.turnSec * 1000;
     room.matchId = crypto.randomBytes(4).toString('hex');
+    for (const p of room.players) p.ready = p.id === room.host; // 再戦の「準備OK」は結果画面で押し直す
   }
   function afterMove(room) {
     room.moveNo++;
@@ -274,7 +275,7 @@ module.exports = function makeBoard(dep) {
       if (room.status !== 'over') return reply(409, { error: 'notOver' });
       if (!isHost) { mine.ready = true; bump(room); return reply(200, view(room, myId)); }
       room.status = 'lobby'; room.game = null; room.order = null; room.last = []; room.moveNo = 0; room.timedOut = null; room.deadline = 0;
-      for (const x of room.players) x.ready = x.id === room.host;
+      for (const x of room.players) x.ready = x.id === room.host || x.ready; // 結果画面で再戦を押した人は準備OKのまま
       bump(room);
       return reply(200, view(room, myId));
     }

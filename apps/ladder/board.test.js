@@ -67,7 +67,7 @@ function findMove(room) {
   return null;
 }
 const DW = JSON.parse(fs.readFileSync(path.join(__dirname, 'board-words.json'), 'utf8')).words;
-const BOARD_WORDS = (n) => DW[n].split(' ').slice(0, 4000);
+const BOARD_WORDS = (n) => (n <= 3 ? DW[n].split(' ') : DW[n].split(' ').slice(0, 3000)); // 2〜3文字は全部試す（手持ちが悪くても置ける手を見つける）
 
 test('部屋を作って2人で始める：盤の大きさ・手持ちは自分の分だけ', async () => {
   const t = await table(2);
@@ -101,7 +101,7 @@ test('置く：サーバーが確かめて点を入れる。番でない人・�
   assert.ok(ps, '置ける手がある');
   const [s0] = await call(`/v1/b/${t.code}/play`, { tok: t.T[other], body: { matchId: room.matchId, moveNo: 0, ps } });
   assert.equal(s0, 409, '番でない');
-  const [s1, e1] = await call(`/v1/b/${t.code}/play`, { tok: t.T[turn], body: { matchId: room.matchId, moveNo: 0, ps: [{ r: 0, c: 0, ch: room.game.players[turn].rack[0], blank: false }] } });
+  const [s1, e1] = await call(`/v1/b/${t.code}/play`, { tok: t.T[turn], body: { matchId: room.matchId, moveNo: 0, ps: [{ r: 0, c: 0, ch: room.game.players[turn].rack.find((x) => x !== '?'), blank: false }] } });
   assert.equal(s1, 400); assert.equal(e1.why, 'center');
   const [s2, v2] = await call(`/v1/b/${t.code}/play`, { tok: t.T[turn], body: { matchId: room.matchId, moveNo: 0, ps } });
   assert.equal(s2, 200);
