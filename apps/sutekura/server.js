@@ -640,7 +640,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const page = (title, body) => `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>body{font-family:-apple-system,system-ui,sans-serif;max-width:680px;margin:0 auto;padding:24px 20px 48px;line-height:1.75;color:#1d232b;background:#fafbfc}h1{font-size:22px;line-height:1.4}h2{font-size:17px;margin-top:28px}h3{font-size:15px;margin-top:20px}a{color:#0a6b78}a:focus-visible{outline:3px solid #0a6b78;outline-offset:2px}nav a{margin-right:14px}section{border-top:1px solid #d5dbe1;margin-top:28px}.code{font-size:36px;letter-spacing:6px;font-weight:700;background:#eef2f5;border-radius:12px;padding:12px;text-align:center}.btn{display:block;margin:12px 0;padding:14px;border-radius:12px;background:#0a6b78;color:#fff;text-align:center;font-weight:700;text-decoration:none}.m{color:#4a5560;font-size:14px}@media (prefers-color-scheme:dark){body{background:#14181c;color:#e8ecef}a{color:#7fd3de}.code{background:#232a30}.btn{background:#7fd3de;color:#0d1215}section{border-color:#333b42}.m{color:#aab4bd}}</style></head>
 <body><main>${body}</main></body></html>`;
-const CONTACT = '<a href="mailto:info@halfstep.dev">info@halfstep.dev</a>';
+const CONTACT = '<a href="mailto:info@anzenshorui.com">info@anzenshorui.com</a>';
 const PAGES = {
   '/': page('すてくら', `<h1>すてくら</h1><p>粗大ごみの「出すもの・手数料・収集日」をまとめておく処分リストのアプリです。家族とリストを共有できます。</p>
 <p lang="en">Sutekura keeps a list of the bulky items you plan to throw out, with fees and pickup dates, and lets your family share it.</p>

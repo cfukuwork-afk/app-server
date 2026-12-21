@@ -103,9 +103,9 @@ test('/health と公開ページ（プライバシー・サポート・招待）
     assert.doesNotMatch(t, /<script|<link|src=|https?:\/\/(?!tripfold)/); // 外部の読み込みなし
   }
   const pv = await (await fetch(B + '/privacy')).text();
-  for (const w of ['HALFSTEP', 'info@halfstep.dev', 'lang="en"', '180日', '180 days', '端末', 'APNs', '広告']) assert.ok(pv.includes(w), w);
+  for (const w of ['HALFSTEP', 'info@anzenshorui.com', 'lang="en"', '180日', '180 days', '端末', 'APNs', '広告']) assert.ok(pv.includes(w), w);
   const sp = await (await fetch(B + '/support')).text();
-  assert.ok(sp.includes('info@halfstep.dev') && sp.includes('lang="en"') && sp.includes('招待コード'));
+  assert.ok(sp.includes('info@anzenshorui.com') && sp.includes('lang="en"') && sp.includes('招待コード'));
   const f = await family(1);
   const inv = await fetch(B + `/j/${f.code}`); const it = await inv.text();
   assert.equal(inv.status, 200); assert.ok(it.includes(`sutekura://join/${f.code}`));
