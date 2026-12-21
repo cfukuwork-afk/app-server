@@ -1,99 +1,178 @@
-retry 0 https://mesonet.agron.iastate.edu/geojson/network/GB__ASOS.geojson Remote end closed connection without response wait 10
 stations ['EGSC', 'EGLL', 'EGPH', 'EGPB', 'EGCC', 'EGGD', 'EGAA', 'EGPD', 'EGBB', 'EGNT', 'EGHH', 'EGPK', 'RJTT', 'RJAA', 'RJCC', 'RJOO', 'RJFF', 'ROAH', 'RJSS', 'RJCK', 'EFHK', 'EFRO', 'EFIV', 'EFKT', 'EFOU', 'ENTC', 'ENGM', 'ENBO', 'ESNQ', 'ESSA', 'BIRK', 'BIKF', 'PAFA', 'PANC', 'CYZF']
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.205&longitude=0.175&hourly=temperature_2m_previous_day1 <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGSC obs 7708 fc 24408 pairs 61664
+EGSC obs 7763 fc 24576 pairs 62104
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.4785&longitude=-0.4614&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGLL obs 24399 fc 24408 pairs 195180
+EGLL obs 24567 fc 24576 pairs 196524
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.95&longitude=-3.35&hourly=temperature_2m_previous_day1% <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGPH obs 24155 fc 24408 pairs 193232
+EGPH obs 24323 fc 24576 pairs 194576
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=59.8789&longitude=-1.2956&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGPB obs 24228 fc 24408 pairs 193808
+EGPB obs 24396 fc 24576 pairs 195152
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3537&longitude=-2.275&hourly=temperature_2m_previous_da <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGCC obs 24397 fc 24408 pairs 195168
+EGCC obs 24565 fc 24576 pairs 196512
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.3827&longitude=-2.7191&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.3827&longitude=-2.7191&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.3827&longitude=-2.7191&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGGD obs 24395 fc 24408 pairs 195144
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=51.3827&longitude=-2.7191&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+EGGD obs 24563 fc 24576 pairs 196488
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EGAA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk IncompleteRead(3618166 bytes read) wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.6633&longitude=-6.2258&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGAA obs 24218 fc 24408 pairs 193736
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=57.2049&longitude=-2.2053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=57.2049&longitude=-2.2053&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGPD obs 24403 fc 24408 pairs 195216
+EGAA obs 24385 fc 24576 pairs 195072
+EGPD obs 24571 fc 24576 pairs 196560
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4602&longitude=-1.7576&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGBB obs 24162 fc 24408 pairs 193284
+EGBB obs 24330 fc 24576 pairs 194628
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGNT obs 23839 fc 24408 pairs 190696
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.0375&longitude=-1.6917&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+EGNT obs 24007 fc 24576 pairs 192040
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.7794&longitude=-1.8362&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGHH obs 18071 fc 24408 pairs 144568
+EGHH obs 18193 fc 24576 pairs 145544
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.5094&longitude=-4.5867&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.5094&longitude=-4.5867&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=55.5094&longitude=-4.5867&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-EGPK obs 24149 fc 24408 pairs 193184
+EGPK obs 24316 fc 24576 pairs 194520
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.5533&longitude=139.7811&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-RJTT obs 24408 fc 24408 pairs 195264
+RJTT obs 24576 fc 24576 pairs 196608
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ The read operation timed out wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=35.7653&longitude=140.3856&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-RJAA obs 24408 fc 24408 pairs 195264
-RJCC obs 24407 fc 24408 pairs 195256
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ The read operation timed out wait 10
-retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 20
-RJOO obs 24407 fc 24408 pairs 195068
+RJAA obs 24576 fc 24576 pairs 196608
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=RJCC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 104] Connection reset by peer> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=42.7742&longitude=141.6926&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+RJCC obs 24575 fc 24576 pairs 196600
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=34.7844&longitude=135.4392&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+RJOO obs 24575 fc 24576 pairs 196412
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-RJFF obs 24407 fc 24408 pairs 195256
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=33.5844&longitude=130.4517&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+RJFF obs 24575 fc 24576 pairs 196600
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-ROAH obs 24407 fc 24408 pairs 195256
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=26.1958&longitude=127.6458&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+ROAH obs 24575 fc 24576 pairs 196600
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 20
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 10
-retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 20
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 10
 retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
-retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 20
-retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 30
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 10
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 10
-retry 1 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 20
-retry 2 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ The read operation timed out wait 30
-retry 3 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 40
-skip RJSS failed https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Ctemperature_2m_previous_day5%2Cwind_speed_10m_previous_day1%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3%2Cwind_speed_10m_previous_day5%2Ccloud_cover_previous_day1%2Ccloud_cover_previous_day2%2Ccloud_cover_previous_day3%2Ccloud_cover_previous_day5&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cukmo_seamless&start_date=2025-08-23&end_date=2025-11-20&wind_speed_unit=ms&timezone=GMT
-RJCK obs 24393 fc 24408 pairs 195100
-EFHK obs 24400 fc 24408 pairs 195192
-retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=66.5584&longitude=25.8321&hourly=temperature_2m_previous_d
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=38.1397&longitude=140.9169&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+RJSS obs 17973 fc 24576 pairs 143784
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=43.0408&longitude=144.1931&hourly=temperature_2m_previous_ <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+RJCK obs 24561 fc 24576 pairs 196444
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+retry 0 https://previous-runs-api.open-meteo.com/v1/forecast?latitude=60.3172&longitude=24.9633&hourly=temperature_2m_previous_d <urlopen error _ssl.c:994: The handshake operation timed out> wait 10
+EFHK obs 24568 fc 24576 pairs 196536
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFRO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFRO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFRO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFRO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip EFRO failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFRO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFIV&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFIV&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFIV&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFIV&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip EFIV failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFIV&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFKT&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFKT&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFKT&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFKT&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip EFKT failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFKT&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFOU&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFOU&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFOU&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFOU&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip EFOU failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFOU&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENTC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENTC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENTC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENTC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip ENTC failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENTC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENGM&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENGM&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENGM&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENGM&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip ENGM failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENGM&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENBO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENBO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENBO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENBO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip ENBO failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENBO&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESNQ&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESNQ&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESNQ&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESNQ&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip ESNQ failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESNQ&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESSA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESSA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESSA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESSA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip ESSA failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ESSA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIRK&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIRK&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIRK&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIRK&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip BIRK failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIRK&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIKF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIKF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIKF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIKF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip BIKF failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BIKF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PAFA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PAFA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PAFA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PAFA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip PAFA failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PAFA&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PANC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PANC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PANC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PANC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip PANC failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PANC&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+retry 0 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=CYZF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 10
+retry 1 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=CYZF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 20
+retry 2 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=CYZF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 30
+retry 3 https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=CYZF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=sk <urlopen error [Errno 101] Network is unreachable> wait 40
+skip CYZF failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=CYZF&data=tmpf&data=sknt&data=skyc1&data=skyc2&data=skyc3&data=skyc4&data=metar&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=empty&trace=empty&report_type=3&report_type=4&year1=2024&month1=3&day1=1&year2=2026&month2=12&day2=20
+train 2064032 test 1811880
+temperature_2m 1 {"ecmwf_ifs025": 1.481, "gfs_seamless": 1.724, "icon_seamless": 1.393, "ukmo_seamless": 1.414, "mean_of_models": 1.241, "skylab_blend": 1.16, "skylab_gbm": 1.195}
+temperature_2m 2 {"ecmwf_ifs025": 1.599, "gfs_seamless": 1.852, "icon_seamless": 1.534, "ukmo_seamless": 1.613, "mean_of_models": 1.346, "skylab_blend": 1.271, "skylab_gbm": 1.305}
+temperature_2m 3 {"ecmwf_ifs025": 1.743, "gfs_seamless": 2.006, "icon_seamless": 1.712, "ukmo_seamless": 1.775, "mean_of_models": 1.485, "skylab_blend": 1.416, "skylab_gbm": 1.465}
+temperature_2m 5 {"ecmwf_ifs025": 2.152, "gfs_seamless": 2.47, "icon_seamless": 2.334, "ukmo_seamless": 2.329, "mean_of_models": 1.896, "skylab_blend": 1.849, "skylab_gbm": 1.924}
+temperature_2m all {"ecmwf_ifs025": 1.762, "gfs_seamless": 2.033, "icon_seamless": 1.779, "ukmo_seamless": 1.803, "mean_of_models": 1.512, "skylab_blend": 1.449, "skylab_gbm": 1.494}
+wind_speed_10m 1 {"ecmwf_ifs025": 1.822, "gfs_seamless": 1.824, "icon_seamless": 1.822, "ukmo_seamless": 1.759, "mean_of_models": 1.587, "skylab_blend": 1.361, "skylab_gbm": 1.33}
+wind_speed_10m 2 {"ecmwf_ifs025": 1.902, "gfs_seamless": 1.963, "icon_seamless": 1.937, "ukmo_seamless": 1.899, "mean_of_models": 1.677, "skylab_blend": 1.458, "skylab_gbm": 1.432}
+wind_speed_10m 3 {"ecmwf_ifs025": 2.052, "gfs_seamless": 2.137, "icon_seamless": 2.101, "ukmo_seamless": 2.046, "mean_of_models": 1.8, "skylab_blend": 1.595, "skylab_gbm": 1.583}
+wind_speed_10m 5 {"ecmwf_ifs025": 2.371, "gfs_seamless": 2.578, "icon_seamless": 2.589, "ukmo_seamless": 2.476, "mean_of_models": 2.113, "skylab_blend": 1.943, "skylab_gbm": 1.955}
+wind_speed_10m all {"ecmwf_ifs025": 2.048, "gfs_seamless": 2.144, "icon_seamless": 2.133, "ukmo_seamless": 2.055, "mean_of_models": 1.805, "skylab_blend": 1.605, "skylab_gbm": 1.585}
+per_station 21
+cloud lead 1 {"test_n": 226451, "brier_calibrated": 0.1929, "brier_raw_cloudcover": 0.239, "brier_climatology": 0.2492, "climatology": 0.527}
+cloud lead 2 {"test_n": 226451, "brier_calibrated": 0.2015, "brier_raw_cloudcover": 0.2513, "brier_climatology": 0.2492, "climatology": 0.527}
+cloud lead 3 {"test_n": 226451, "brier_calibrated": 0.2067, "brier_raw_cloudcover": 0.2569, "brier_climatology": 0.2492, "climatology": 0.527}
+cloud lead 5 {"test_n": 226451, "brier_calibrated": 0.2194, "brier_raw_cloudcover": 0.2717, "brier_climatology": 0.2492, "climatology": 0.527}
