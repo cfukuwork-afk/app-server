@@ -1,0 +1,33 @@
+name: skylab-ht13
+# H-T13：晴れて風の弱い夜の空港ごとの気温バイアス（学習期間）と、周りの建物の割合（ESA WorldCover 2021、CC BY 4.0）の相関
+# 予報を使わない確認。trow-*（28空港：skylab-terrain の trow-all、26空港：skylab-ht10 の trow-europe/us）を使う
+on:
+  workflow_dispatch:
+    inputs:
+      run_a: {description: 'trow-* を持つ実行 ID（1）', default: '49965156194'}
+      run_b: {description: 'trow-* を持つ実行 ID（2）', default: '50574189602'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps/a, pattern: 'trow-*', run-id: '${{ inputs.run_a }}', github-token: '${{ github.token }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps/b, pattern: 'trow-*', run-id: '${{ inputs.run_b }}', github-token: '${{ github.token }}'}
+      - name: experiment
+        run: pip install numpy rasterio && cd skylab-train && GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR DUMPS=dumps OUT=out python experiment_ht13.py 2>&1 | tee ht13_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/ht13; mkdir -p $d
+          cp skylab-train/out/ht13*.json $d/ 2>/dev/null || true
+          tail -250 skylab-train/ht13_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/ht13 && git commit -m "SkyLab H-T13 experiment" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
