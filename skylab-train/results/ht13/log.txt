@@ -1,0 +1,97 @@
+loaded arctic_na split 2025-09-01 airports 3
+loaded japan split 2025-09-01 airports 8
+loaded nordic_arctic split 2025-09-01 airports 5
+loaded uk split 2025-09-01 airports 12
+loaded europe split 2025-09-01 airports 14
+loaded us split 2025-09-01 airports 12
+lc ATL 33.6301 -84.4418 {"tree": 0.4117, "crop": 0.0048, "built": 0.4365, "water": 0.0017, "n_px": 121799}
+lc BOS 42.3606 -71.0097 {"tree": 0.0488, "crop": 0.0007, "built": 0.3706, "water": 0.4919, "n_px": 137252}
+lc CYZF 62.4628 -114.4403 {"tree": 0.5791, "crop": 0.0, "built": 0.0939, "water": 0.1572, "n_px": 219325}
+lc DEN 39.8328 -104.6575 {"tree": 0.0, "crop": 0.3194, "built": 0.1955, "water": 0.0008, "n_px": 132053}
+lc DFW 32.8968 -97.038 {"tree": 0.1424, "crop": 0.0199, "built": 0.4605, "water": 0.0022, "n_px": 120759}
+lc EDDB 52.3822 13.5325 {"tree": 0.3104, "crop": 0.1558, "built": 0.246, "water": 0.0018, "n_px": 166148}
+lc EDDF 50.0258 8.5214 {"tree": 0.4845, "crop": 0.0436, "built": 0.2607, "water": 0.0229, "n_px": 157843}
+lc EDDH 53.635 9.99 {"tree": 0.5891, "crop": 0.0204, "built": 0.2495, "water": 0.006, "n_px": 171020}
+lc EDDM 48.3583 11.8092 {"tree": 0.1212, "crop": 0.4361, "built": 0.157, "water": 0.0045, "n_px": 152597}
+lc EFIV 68.6073 27.4053 {"tree": 0.7197, "crop": 0.0, "built": 0.0075, "water": 0.108, "n_px": 277985}
+lc EFKT 67.701 24.8468 {"tree": 0.6052, "crop": 0.0, "built": 0.01, "water": 0.0302, "n_px": 267253}
+lc EFRO 66.5584 25.8321 {"tree": 0.825, "crop": 0.0013, "built": 0.0325, "water": 0.0227, "n_px": 254902}
+lc EGAA 54.6633 -6.2258 {"tree": 0.0839, "crop": 0.0345, "built": 0.0452, "water": 0.1466, "n_px": 175321}
+lc EGBB 52.4602 -1.7576 {"tree": 0.3458, "crop": 0.0644, "built": 0.3751, "water": 0.0031, "n_px": 166432}
+lc EGCC 53.3537 -2.275 {"tree": 0.3757, "crop": 0.041, "built": 0.2399, "water": 0.0006, "n_px": 169900}
+lc EGGD 51.3827 -2.7191 {"tree": 0.2801, "crop": 0.0958, "built": 0.0445, "water": 0.007, "n_px": 162485}
+lc EGHH 50.7794 -1.8362 {"tree": 0.3779, "crop": 0.0604, "built": 0.191, "water": 0.0014, "n_px": 160364}
+lc EGLL 51.4785 -0.4614 {"tree": 0.2047, "crop": 0.0397, "built": 0.4113, "water": 0.0687, "n_px": 162820}
+lc EGNT 55.0375 -1.6917 {"tree": 0.1838, "crop": 0.2657, "built": 0.1817, "water": 0.0016, "n_px": 176978}
+lc EGPB 59.8789 -1.2956 {"tree": 0.0012, "crop": 0.0097, "built": 0.0063, "water": 0.7271, "n_px": 202063}
+lc EGPD 57.2049 -2.2053 {"tree": 0.2532, "crop": 0.1522, "built": 0.1307, "water": 0.0085, "n_px": 187214}
+lc EGPH 55.95 -3.35 {"tree": 0.2562, "crop": 0.2806, "built": 0.2022, "water": 0.0231, "n_px": 181102}
+lc EGPK 55.5094 -4.5867 {"tree": 0.1027, "crop": 0.1666, "built": 0.1168, "water": 0.1526, "n_px": 179072}
+lc EGSC 52.205 0.175 {"tree": 0.2062, "crop": 0.354, "built": 0.2104, "water": 0.0044, "n_px": 165456}
+lc EHAM 52.3154 4.7902 {"tree": 0.2208, "crop": 0.0962, "built": 0.3948, "water": 0.0457, "n_px": 165887}
+lc ENTC 69.6767 18.9131 {"tree": 0.2508, "crop": 0.0, "built": 0.0993, "water": 0.4515, "n_px": 291974}
+lc EPWA 52.1628 20.9611 {"tree": 0.2678, "crop": 0.1316, "built": 0.3978, "water": 0.0106, "n_px": 165421}
+lc ESNQ 67.8228 20.34 {"tree": 0.5515, "crop": 0.0, "built": 0.0551, "water": 0.0251, "n_px": 268630}
+lc JFK 40.6386 -73.7622 {"tree": 0.14, "crop": 0.0041, "built": 0.5205, "water": 0.1906, "n_px": 133647}
+lc LAX 33.9382 -118.3865 {"tree": 0.0493, "crop": 0.0018, "built": 0.8432, "water": 0.0127, "n_px": 122223}
+lc LEBL 41.2928 2.07 {"tree": 0.0605, "crop": 0.117, "built": 0.2302, "water": 0.3098, "n_px": 134959}
+lc LEMD 40.4667 -3.5556 {"tree": 0.1114, "crop": 0.1247, "built": 0.4815, "water": 0.0025, "n_px": 133285}
+lc LFBO 43.6211 1.3789 {"tree": 0.2044, "crop": 0.05, "built": 0.5631, "water": 0.0173, "n_px": 140101}
+lc LFLL 45.7264 5.0778 {"tree": 0.0827, "crop": 0.5851, "built": 0.1551, "water": 0.002, "n_px": 145257}
+lc LFML 43.4417 5.2267 {"tree": 0.0828, "crop": 0.0135, "built": 0.3357, "water": 0.3218, "n_px": 139670}
+lc LFPG 49.0153 2.5344 {"tree": 0.1081, "crop": 0.3757, "built": 0.3253, "water": 0.001, "n_px": 154615}
+lc LIMC 45.63 8.7231 {"tree": 0.5177, "crop": 0.0535, "built": 0.2212, "water": 0.0199, "n_px": 145012}
+lc LIRF 41.8003 12.2389 {"tree": 0.0493, "crop": 0.2053, "built": 0.2027, "water": 0.2788, "n_px": 136021}
+lc MIA 25.788 -80.3169 {"tree": 0.0892, "crop": 0.0001, "built": 0.705, "water": 0.0366, "n_px": 112618}
+lc MSP 44.8854 -93.2313 {"tree": 0.3894, "crop": 0.0183, "built": 0.3499, "water": 0.0542, "n_px": 143117}
+lc ORD 41.9602 -87.9316 {"tree": 0.1711, "crop": 0.0105, "built": 0.6276, "water": 0.0066, "n_px": 136520}
+lc PAFA 64.8039 -147.8761 {"tree": 0.5686, "crop": 0.0015, "built": 0.08, "water": 0.1203, "n_px": 238188}
+lc PANC 61.1697 -150.0261 {"tree": 0.2323, "crop": 0.0, "built": 0.1227, "water": 0.5185, "n_px": 210401}
+lc PHX 33.4343 -112.0116 {"tree": 0.046, "crop": 0.0006, "built": 0.6986, "water": 0.0006, "n_px": 121501}
+lc RJAA 35.7653 140.3856 {"tree": 0.4308, "crop": 0.1861, "built": 0.2645, "water": 0.0015, "n_px": 124974}
+lc RJCC 42.7742 141.6926 {"tree": 0.5382, "crop": 0.1021, "built": 0.1221, "water": 0.0016, "n_px": 138157}
+lc RJCK 43.0408 144.1931 {"tree": 0.5794, "crop": 0.2476, "built": 0.0222, "water": 0.0033, "n_px": 138752}
+lc RJFF 33.5844 130.4517 {"tree": 0.0885, "crop": 0.0335, "built": 0.8106, "water": 0.0233, "n_px": 121718}
+lc RJOO 34.7844 135.4392 {"tree": 0.0586, "crop": 0.018, "built": 0.8583, "water": 0.0144, "n_px": 123467}
+lc RJSS 38.1397 140.9169 {"tree": 0.0209, "crop": 0.3391, "built": 0.2567, "water": 0.2257, "n_px": 128936}
+lc RJTT 35.5533 139.7811 {"tree": 0.0208, "crop": 0.0105, "built": 0.4494, "water": 0.4659, "n_px": 124635}
+lc ROAH 26.1958 127.6458 {"tree": 0.0591, "crop": 0.0055, "built": 0.3172, "water": 0.5808, "n_px": 113013}
+lc SEA 47.4447 -122.3144 {"tree": 0.413, "crop": 0.0008, "built": 0.3617, "water": 0.1265, "n_px": 149942}
+lc SFO 37.619 -122.3749 {"tree": 0.0953, "crop": 0.0009, "built": 0.4093, "water": 0.4361, "n_px": 128022}
+lead1|2km|built {'n': 54, 'pooled': (-0.248, 0.0663), 'within_region': (-0.168, 0.2447)}
+lead1|2km|tree {'n': 54, 'pooled': (0.088, 0.52), 'within_region': (-0.048, 0.733)}
+lead1|2km|crop {'n': 54, 'pooled': (0.419, 0.001), 'within_region': (0.131, 0.3332)}
+lead1|2km|water {'n': 54, 'pooled': (-0.142, 0.3123), 'within_region': (0.082, 0.539)}
+lead1|5km|built {'n': 54, 'pooled': (-0.245, 0.0754), 'within_region': (-0.155, 0.2789)}
+lead1|5km|tree {'n': 54, 'pooled': (0.053, 0.7037), 'within_region': (0.023, 0.8795)}
+lead1|5km|crop {'n': 54, 'pooled': (0.492, 0.0), 'within_region': (0.099, 0.4642)}
+lead1|5km|water {'n': 54, 'pooled': (-0.076, 0.5773), 'within_region': (-0.038, 0.7973)}
+lead1|10km|built {'n': 54, 'pooled': (-0.273, 0.0473), 'within_region': (-0.218, 0.1232)}
+lead1|10km|tree {'n': 54, 'pooled': (0.063, 0.6585), 'within_region': (0.067, 0.6745)}
+lead1|10km|crop {'n': 54, 'pooled': (0.501, 0.0), 'within_region': (0.116, 0.404)}
+lead1|10km|water {'n': 54, 'pooled': (-0.103, 0.449), 'within_region': (-0.035, 0.812)}
+lead2|2km|built {'n': 54, 'pooled': (-0.037, 0.7857), 'within_region': (-0.075, 0.5988)}
+lead2|2km|tree {'n': 54, 'pooled': (-0.061, 0.661), 'within_region': (-0.048, 0.7255)}
+lead2|2km|crop {'n': 54, 'pooled': (0.247, 0.0742), 'within_region': (0.061, 0.6368)}
+lead2|2km|water {'n': 54, 'pooled': (-0.165, 0.2283), 'within_region': (0.058, 0.6655)}
+lead2|5km|built {'n': 54, 'pooled': (-0.021, 0.889), 'within_region': (-0.02, 0.8962)}
+lead2|5km|tree {'n': 54, 'pooled': (-0.02, 0.8758), 'within_region': (0.013, 0.9267)}
+lead2|5km|crop {'n': 54, 'pooled': (0.322, 0.02), 'within_region': (0.032, 0.8155)}
+lead2|5km|water {'n': 54, 'pooled': (-0.124, 0.3608), 'within_region': (-0.117, 0.4183)}
+lead2|10km|built {'n': 54, 'pooled': (-0.068, 0.6248), 'within_region': (-0.069, 0.6412)}
+lead2|10km|tree {'n': 54, 'pooled': (0.038, 0.7833), 'within_region': (0.066, 0.6675)}
+lead2|10km|crop {'n': 54, 'pooled': (0.32, 0.0192), 'within_region': (0.045, 0.7328)}
+lead2|10km|water {'n': 54, 'pooled': (-0.112, 0.417), 'within_region': (-0.076, 0.605)}
+lead3|2km|built {'n': 54, 'pooled': (-0.013, 0.9293), 'within_region': (-0.042, 0.7618)}
+lead3|2km|tree {'n': 54, 'pooled': (-0.088, 0.5222), 'within_region': (-0.064, 0.6468)}
+lead3|2km|crop {'n': 54, 'pooled': (0.24, 0.0803), 'within_region': (0.057, 0.647)}
+lead3|2km|water {'n': 54, 'pooled': (-0.135, 0.325), 'within_region': (0.044, 0.7488)}
+lead3|5km|built {'n': 54, 'pooled': (0.01, 0.9463), 'within_region': (0.014, 0.9233)}
+lead3|5km|tree {'n': 54, 'pooled': (-0.049, 0.7153), 'within_region': (0.004, 0.9788)}
+lead3|5km|crop {'n': 54, 'pooled': (0.307, 0.0272), 'within_region': (0.025, 0.8448)}
+lead3|5km|water {'n': 54, 'pooled': (-0.119, 0.382), 'within_region': (-0.13, 0.3785)}
+lead3|10km|built {'n': 54, 'pooled': (-0.047, 0.7305), 'within_region': (-0.05, 0.7402)}
+lead3|10km|tree {'n': 54, 'pooled': (0.005, 0.9702), 'within_region': (0.057, 0.7017)}
+lead3|10km|crop {'n': 54, 'pooled': (0.309, 0.024), 'within_region': (0.047, 0.7198)}
+lead3|10km|water {'n': 54, 'pooled': (-0.106, 0.434), 'within_region': (-0.077, 0.5952)}
+verdict {'primary': 'lead1|5km|built within_region', 'rho_p': (-0.155, 0.2789), 'supported': False}
