@@ -214,3 +214,24 @@ test('保存して読み直しても試合が続く', async () => {
   const snap = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'board-rooms.json'), 'utf8'));
   assert.ok(snap.rooms.some((r) => r.code === t.code && r.game && r.game.bag.length > 0));
 });
+
+test('辞書にない単語の報告：同じ人は1回、辞書にある単語は数えない、管理者だけが見られる', async () => {
+  const a = await guest(), b = await guest();
+  const [s1] = await call('/v1/wordreport', { tok: a, body: { word: 'Zorbly', mode: 'solo' } });
+  assert.equal(s1, 200);
+  await call('/v1/wordreport', { tok: a, body: { word: 'zorbly', mode: 'solo' } }); // 同じ人の2回目は数えない
+  await call('/v1/wordreport', { tok: b, body: { words: ['zorbly', 'ladder', 'qwxy'], mode: 'board' } }); // ladder は辞書にある
+  const [s2] = await call('/v1/wordreport', { tok: a, body: { word: 'hello world' } });
+  assert.equal(s2, 400, '英字以外ははじく');
+  assert.equal((await fetch(U + '/v1/admin/wordreports')).status, 404, '鍵がないと見られない');
+  const r = await fetch(U + '/v1/admin/wordreports', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } });
+  const { list } = await r.json();
+  const z = list.find((x) => x.word === 'zorbly');
+  assert.equal(z.n, 2);
+  assert.deepEqual(z.modes, { solo: 1, board: 1 });
+  assert.equal(list.some((x) => x.word === 'ladder'), false);
+  assert.equal(JSON.stringify(list).includes(a), false, '報告した人は返さない');
+  await fetch(U + '/v1/admin/wordreports/clear', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': 'test-admin-key-0123456789' }, body: JSON.stringify({ words: ['zorbly'] }) });
+  const after = (await (await fetch(U + '/v1/admin/wordreports', { headers: { 'x-admin-key': 'test-admin-key-0123456789' } })).json()).list;
+  assert.equal(after.some((x) => x.word === 'zorbly'), false);
+});

@@ -1199,6 +1199,19 @@ async function handle(req, res, ip, url, p) {
       revokeGuest(id); audit('admin', 'guest_revoke', { guest: id, note: String(ab.note || '').slice(0, 100) });
       return send(res, 200, { ok: true });
     }
+    // 辞書にない単語の報告（多い順）。報告した人の ID は返さない
+    if (p === '/v1/admin/wordreports' && req.method === 'GET') {
+      const list = Object.entries(state.wordReports || {}).map(([word, e]) => ({ word, n: e.n, modes: e.modes, first: e.first, last: e.last }))
+        .sort((a, b2) => b2.n - a.n || b2.last - a.last).slice(0, 500);
+      return send(res, 200, { list });
+    }
+    // 辞書に足した・足さないと決めた単語を一覧から消す
+    if (p === '/v1/admin/wordreports/clear' && req.method === 'POST') {
+      const ws = (Array.isArray(ab.words) ? ab.words : []).map((w) => String(w).toLowerCase());
+      for (const w of ws) delete (state.wordReports || {})[w];
+      markState(); audit('admin', 'wordreports_clear', { n: ws.length });
+      return send(res, 200, { ok: true });
+    }
     // 報告の一覧（新しい順・対象ごとの件数つき）
     if (p === '/v1/admin/reports' && req.method === 'GET') {
       const list = (state.reports || []).slice(-300).reverse();
@@ -1294,6 +1307,36 @@ async function handle(req, res, ip, url, p) {
   if (req.method === 'POST' && !rid) return send(res, 400, { error: 'rid' }); // 書き込みにはリクエストIDが必要
   if (rid) { const hit = ridGet(gid, rid); if (hit) return send(res, hit.code, { ...hit.body, replay: true }); }
   const reply = (code, body) => { if (rid) ridPut(gid, rid, code, body); return send(res, code, body); };
+
+  // 辞書にない単語の報告（本物の単語なら管理者が確かめて辞書に足す）
+  // - 自由な文は受け取らない。英字2〜15文字の単語とモードだけ
+  // - 同じ人が同じ単語を送れるのは1回。1人1日20件まで（超えた分は受け付けたと答えて数えない）
+  // - すでに辞書にある単語は数えない（ladder は ladder の辞書、board は Rungly Board の辞書で確かめる）
+  if (p === '/v1/wordreport' && req.method === 'POST') {
+    const words = (Array.isArray(b.words) ? b.words : [b.word]).map((w) => String(w || '').toLowerCase()).filter((w) => /^[a-z]{2,15}$/.test(w)).slice(0, 3);
+    const mode = ['solo', 'daily', 'party', 'local', 'board'].includes(b.mode) ? b.mode : 'other';
+    if (!words.length) return reply(400, { error: 'badWord' });
+    const now2 = Date.now();
+    const W = state.wordReports || (state.wordReports = {});
+    const mine = state.wordReportDay || (state.wordReportDay = {});
+    const day = Math.floor(now2 / 86400000);
+    const md = mine[gid] && mine[gid].day === day ? mine[gid] : (mine[gid] = { day, n: 0 });
+    let counted = 0;
+    for (const w of words) {
+      const inDict = mode === 'board' ? BOARD.isWord(w) : isWord(w);
+      if (inDict || md.n >= 20) continue;
+      const e = W[w] || (W[w] = { n: 0, by: [], modes: {}, first: now2, last: now2 });
+      if (e.by.includes(gid)) continue;
+      e.n++; e.by.push(gid); if (e.by.length > 200) e.by = e.by.slice(-200);
+      e.modes[mode] = (e.modes[mode] || 0) + 1; e.last = now2;
+      md.n++; counted++;
+    }
+    // 1日たった数え札は消す。報告は 90 日たったら消す
+    for (const k of Object.keys(mine)) if (mine[k].day !== day) delete mine[k];
+    for (const k of Object.keys(W)) if (now2 - W[k].last > 90 * 86400000) delete W[k];
+    if (counted) { markState(); aCount('wordreport', counted); }
+    return reply(200, { ok: true });
+  }
 
   // 表示名の報告（ランキング・部屋の参加者）。同じ人が3人以上から報告されたら、確認までその人の名前を「Player」にする
   if (p === '/v1/report' && req.method === 'POST') {
