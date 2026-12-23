@@ -147,6 +147,7 @@ async function crawlOne() {
   if (!rec.ok && prev.feat) rec.feat = prev.feat; // 取れなかったときは前回の形を残す
   pages[u] = rec;
   crawlState.last = new Date().toISOString();
+  if (rec.ok && crawlState.fetched % 500 === 0) setTimeout(() => { try { train(); } catch { /* 次の回に */ } }, 1000); // 500件ごとに学習し直す
   if (++dirty >= 25) { writeJSON(PAGES_FILE, pages); dirty = 0; }
   return true;
 }
@@ -330,6 +331,10 @@ http.createServer((req, res) => {
   if (u.pathname === '/status') {
     const done = Object.values(pages).filter((p) => p.feat).length;
     return res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify({ queries: seed.length, urls: allUrls().length, done, crawl: crawlState, trained_at: report && report.trained_at }));
+  }
+  if (u.pathname === '/sample.json') {
+    const last = Object.entries(pages).filter(([, p]) => p.feat).sort((a, c) => c[1].at - a[1].at).slice(0, Math.min(50, Number(u.searchParams.get('n')) || 10));
+    return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify(last.map(([url, p]) => ({ url, at: new Date(p.at).toISOString(), ...p.feat }))));
   }
   if (u.pathname === '/report.json') return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify(report || { note: 'まだ学習していません' }));
   if (u.pathname === '/robots.txt') return res.writeHead(200, { 'Content-Type': 'text/plain' }).end('User-agent: *\nDisallow: /\n');
