@@ -81,8 +81,11 @@ function features(url, html) {
   const links = main.match(/<a\s[^>]*href=["']([^"']+)/gi) || [];
   const out = links.filter((a) => /https?:\/\//.test(a) && !a.includes(host)).length;
   const dates = [...html.matchAll(/(?:article:(?:published|modified)_time|datePublished|dateModified)["']?\s*(?:content=|:)\s*["']([0-9]{4}-[0-9]{2}-[0-9]{2})/gi)].map((m) => m[1]).sort();
+  const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  const heads = (main.match(/<h[23][^>]*>[\s\S]*?<\/h[23]>/gi) || []).map(strip).join(' / ').slice(0, 1500);
+  const desc = ((html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)/i) || [])[1] || '').slice(0, 300);
   return {
-    title, title_len: title.length,
+    title, title_len: title.length, heads, lead: text.slice(0, 400), desc, desc_len: desc.length,
     title_num: /\d/.test(title) ? 1 : 0, title_year: /20\d\d/.test(title) ? 1 : 0,
     title_q: /[？?]|とは|どっち|いつ|違い|何回|何分|方法|やり方/.test(title) ? 1 : 0,
     title_list: /\d+選|ランキング|おすすめ/.test(title) ? 1 : 0,
@@ -160,163 +163,227 @@ async function crawlLoop() {
   }
 }
 
-// ---------- 学習（分野ごとのロジスティック回帰） ----------
-const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title'];
+// ---------- 学習 ----------
+// いろいろな方式を同じ答え合わせで比べ、いちばん当たるものと、全部を合わせた多数決を出す
+//  ロジスティック回帰 / 勾配ブースティング木 / LambdaMART（並び順を学ぶ） / ランダムフォレスト / k近傍法 / アンサンブル
+const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'desc_len', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title', 'q_in_heads', 'q_in_lead', 'q_in_desc'];
 const JP = /[ぁ-んァ-ン]/;
-function vec(f, collected, strength = 0, q = '') {
+const norm = (t) => (t || '').normalize('NFKC').toLowerCase();
+const words = (q) => norm(q).split(/\s+/).filter(Boolean);
+const share = (w, t) => (w.length ? w.filter((x) => t.includes(x)).length / w.length : 0);
+function vec(f, collected, strength, q) {
   const ref = Date.parse(collected || '2026-12-23');
   const mod = Date.parse(f.modified || '') || NaN;
   const age = Number.isFinite(mod) ? Math.max(0, (ref - mod) / 86400e3) : 730;
+  const w = words(q), t = norm(f.title);
   return {
     log_chars: Math.log10(1 + f.chars), h2: Math.min(f.h2, 40), h3: Math.min(f.h3, 60), table: Math.min(f.table, 10),
     img: Math.min(f.img, 100), svg: Math.min(f.svg, 50), li: Math.min(f.li, 300), video: Math.min(f.video, 10),
     links_out: Math.min(f.links_out, 100), title_len: Math.min(f.title_len, 100), title_num: f.title_num, title_year: f.title_year,
-    title_q: f.title_q, title_list: f.title_list, faq: f.faq, howto: f.howto,
-    fresh_90d: age <= 90 ? 1 : 0, age_days: Math.min(age, 1500) / 365,
-    site_strength: strength,
-    ...qmatch(q, f.title),
+    title_q: f.title_q, title_list: f.title_list, desc_len: Math.min(f.desc_len || 0, 300), faq: f.faq, howto: f.howto,
+    fresh_90d: age <= 90 ? 1 : 0, age_days: Math.min(age, 1500) / 365, site_strength: strength,
+    q_in_title: share(w, t), q_all_in_title: w.length && share(w, t) === 1 ? 1 : 0,
+    q_in_heads: share(w, norm(f.heads)), q_in_lead: share(w, norm(f.lead)), q_in_desc: share(w, norm(f.desc)),
   };
 }
-// 検索語の言葉がタイトルに入っているか（全角半角・大小文字をそろえて比べる）
-const norm = (t) => (t || '').normalize('NFKC').toLowerCase();
-function qmatch(q, title) {
-  const w = norm(q).split(/\s+/).filter(Boolean), t = norm(title);
-  const hit = w.filter((x) => t.includes(x)).length;
-  return { q_in_title: w.length ? hit / w.length : 0, q_all_in_title: w.length && hit === w.length ? 1 : 0 };
-}
-// サイトの強さの目安：そのサイトが「ほかの検索語」で上位10件に出た回数（自分の検索語は数えない）
+// サイトの強さの目安：そのサイトが上位10件に出た検索語の数（自分の検索語の分は引く）
 function hostCounts() {
   const c = new Map();
   for (const it of seed) for (const h of new Set(it.r.map((r) => { try { return new URL(r[1]).host; } catch { return ''; } }))) c.set(h, (c.get(h) || 0) + 1);
   return c;
 }
+const grade = (rank) => (rank <= 3 ? 3 : rank <= 6 ? 2 : rank <= 8 ? 1 : 0);
 function rows(field) {
-  const out = [];
-  const hc = hostCounts();
+  const out = [], hc = hostCounts();
   for (const it of seed) {
     if (field && it.f !== field) continue;
     for (const [rank, u] of it.r) {
       const p = pages[u];
       if (!p || !p.feat || !JP.test(p.feat.title)) continue;
       const host = new URL(u).host;
-      out.push({ y: rank <= 3 ? 1 : 0, rank, g: it.g, q: it.q, x: vec(p.feat, it.collected, Math.log2(1 + Math.max(0, (hc.get(host) || 1) - 1)), it.q), host });
+      out.push({ y: rank <= 3 ? 1 : 0, rel: grade(rank), rank, g: it.g, q: it.q, host, x: vec(p.feat, it.collected, Math.log2(1 + Math.max(0, (hc.get(host) || 1) - 1)), it.q) });
     }
   }
   return out;
 }
-function fitLogistic(data, iters = 800, lr = 0.1, l2 = 0.01) {
-  const k = FEATS.length;
+function standardizer(data) {
   const mu = FEATS.map((f) => data.reduce((s, r) => s + r.x[f], 0) / data.length);
   const sd = FEATS.map((f, i) => Math.sqrt(data.reduce((s, r) => s + (r.x[f] - mu[i]) ** 2, 0) / data.length) || 1);
-  const X = data.map((r) => FEATS.map((f, i) => (r.x[f] - mu[i]) / sd[i]));
-  const y = data.map((r) => r.y);
-  const w = new Array(k).fill(0); let b = 0;
+  return (r) => FEATS.map((f, i) => (r.x[f] - mu[i]) / sd[i]);
+}
+let seedR = 12345;
+const rnd = () => ((seedR = (seedR * 1103515245 + 12345) % 2147483648) / 2147483648);
+
+// ロジスティック回帰（向きを読む用）
+function fitLogistic(data, iters = 600, lr = 0.1, l2 = 0.01) {
+  const z = standardizer(data), X = data.map(z), k = FEATS.length, w = new Array(k).fill(0); let b = 0;
   for (let t = 0; t < iters; t++) {
     const gw = new Array(k).fill(0); let gb = 0;
-    for (let n = 0; n < X.length; n++) {
-      const z = b + X[n].reduce((s, v, i) => s + v * w[i], 0);
-      const e = 1 / (1 + Math.exp(-z)) - y[n];
-      gb += e; for (let i = 0; i < k; i++) gw[i] += e * X[n][i];
-    }
-    b -= lr * gb / X.length;
-    for (let i = 0; i < k; i++) w[i] -= lr * (gw[i] / X.length + l2 * w[i]);
+    for (let n = 0; n < X.length; n++) { const e = 1 / (1 + Math.exp(-(b + X[n].reduce((s, v, i) => s + v * w[i], 0)))) - data[n].y; gb += e; for (let i = 0; i < k; i++) gw[i] += e * X[n][i]; }
+    b -= lr * gb / X.length; for (let i = 0; i < k; i++) w[i] -= lr * (gw[i] / X.length + l2 * w[i]);
   }
-  const predict = (r) => 1 / (1 + Math.exp(-(b + FEATS.reduce((s, f, i) => s + ((r.x[f] - mu[i]) / sd[i]) * w[i], 0))));
-  return { w, b, predict };
+  return { w, predict: (r) => b + z(r).reduce((s, v, i) => s + v * w[i], 0) };
 }
-// 勾配ブースティング木（ヒストグラム方式・深さ3・ログ損失）。特徴どうしの組み合わせや「ほどほどが良い」形も拾える
-function fitGBDT(data, { trees = 250, depth = 3, lr = 0.08, minLeaf = 25, bins = 24, sub = 0.8 } = {}) {
-  const k = FEATS.length, n = data.length;
-  const edges = FEATS.map((f) => {
-    const v = data.map((r) => r.x[f]).sort((a, c) => a - c);
-    return [...new Set(Array.from({ length: bins - 1 }, (_, i) => v[Math.floor(((i + 1) * n) / bins)]))];
-  });
+
+// 木の共通部品（ヒストグラム方式）
+function binner(data, bins = 24) {
+  const n = data.length;
+  const edges = FEATS.map((f) => { const v = data.map((r) => r.x[f]).sort((a, c) => a - c); return [...new Set(Array.from({ length: bins - 1 }, (_, i) => v[Math.floor(((i + 1) * n) / bins)]))]; });
   const binOf = (fi, v) => { const e = edges[fi]; let lo = 0, hi = e.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v <= e[m]) hi = m; else lo = m + 1; } return lo; };
-  const B = data.map((r) => FEATS.map((f, i) => binOf(i, r.x[f])));
-  const y = data.map((r) => r.y);
-  const p0 = Math.min(0.99, Math.max(0.01, y.reduce((s, v) => s + v, 0) / n));
-  const base = Math.log(p0 / (1 - p0));
-  const F = new Array(n).fill(base);
-  const gainBy = new Array(k).fill(0);
-  const forest = [];
-  let seedR = 12345; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) % 2147483648) / 2147483648);
+  return { edges, bin: (r) => FEATS.map((f, i) => binOf(i, r.x[f])) };
+}
+function buildTree(B, g, h, rows, edges, { depth, minLeaf, mtry = 0, gainBy }) {
+  const k = FEATS.length;
+  const build = (rs, d) => {
+    let G = 0, H = 0; for (const i of rs) { G += g[i]; H += h[i]; }
+    const leaf = { v: -G / (H + 1) };
+    if (d >= depth || rs.length < 2 * minLeaf) return leaf;
+    let feats = [...Array(k).keys()];
+    if (mtry) { for (let i = k - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [feats[i], feats[j]] = [feats[j], feats[i]]; } feats = feats.slice(0, mtry); }
+    let best = null;
+    for (const fi of feats) {
+      const nb = edges[fi].length + 1, hg = new Float64Array(nb), hh = new Float64Array(nb), hc = new Int32Array(nb);
+      for (const i of rs) { const b = B[i][fi]; hg[b] += g[i]; hh[b] += h[i]; hc[b]++; }
+      let gl = 0, hl = 0, cl = 0;
+      for (let b = 0; b < nb - 1; b++) {
+        gl += hg[b]; hl += hh[b]; cl += hc[b];
+        if (cl < minLeaf || rs.length - cl < minLeaf) continue;
+        const gain = (gl * gl) / (hl + 1) + ((G - gl) ** 2) / (H - hl + 1) - (G * G) / (H + 1);
+        if (!best || gain > best.gain) best = { fi, b, gain };
+      }
+    }
+    if (!best || best.gain <= 1e-9) return leaf;
+    if (gainBy) gainBy[best.fi] += best.gain;
+    const L = [], R = []; for (const i of rs) (B[i][best.fi] <= best.b ? L : R).push(i);
+    return { fi: best.fi, b: best.b, l: build(L, d + 1), r: build(R, d + 1) };
+  };
+  return build(rows, 0);
+}
+const walk = (nd, bi) => { while (nd.fi !== undefined) nd = bi[nd.fi] <= nd.b ? nd.l : nd.r; return nd.v; };
+const importance = (gainBy) => { const t = gainBy.reduce((s, v) => s + v, 0) || 1; return FEATS.map((f, i) => [f, Number((100 * gainBy[i] / t).toFixed(1))]).sort((a, c) => c[1] - a[1]); };
+
+// 勾配ブースティング木（1〜3位に入るかを当てる）
+function fitGBDT(data, { trees = 250, depth = 3, lr = 0.08, minLeaf = 25, sub = 0.8 } = {}) {
+  const bn = binner(data), B = data.map(bn.bin), n = data.length, gainBy = new Array(FEATS.length).fill(0);
+  const p0 = Math.min(0.99, Math.max(0.01, data.reduce((s, r) => s + r.y, 0) / n)), base = Math.log(p0 / (1 - p0));
+  const F = new Array(n).fill(base), forest = [];
   for (let t = 0; t < trees; t++) {
     const g = new Array(n), h = new Array(n);
-    for (let i = 0; i < n; i++) { const p = 1 / (1 + Math.exp(-F[i])); g[i] = p - y[i]; h[i] = Math.max(p * (1 - p), 1e-6); }
+    for (let i = 0; i < n; i++) { const p = 1 / (1 + Math.exp(-F[i])); g[i] = p - data[i].y; h[i] = Math.max(p * (1 - p), 1e-6); }
     const idx = []; for (let i = 0; i < n; i++) if (rnd() < sub) idx.push(i);
-    const build = (rows, d) => {
-      let G = 0, H = 0; for (const i of rows) { G += g[i]; H += h[i]; }
-      const leaf = { v: -G / (H + 1) };
-      if (d >= depth || rows.length < 2 * minLeaf) return leaf;
-      let best = null;
-      for (let fi = 0; fi < k; fi++) {
-        const nb = edges[fi].length + 1, hg = new Float64Array(nb), hh = new Float64Array(nb), hc = new Int32Array(nb);
-        for (const i of rows) { const b = B[i][fi]; hg[b] += g[i]; hh[b] += h[i]; hc[b]++; }
-        let gl = 0, hl = 0, cl = 0;
-        for (let b = 0; b < nb - 1; b++) {
-          gl += hg[b]; hl += hh[b]; cl += hc[b];
-          const cr = rows.length - cl; if (cl < minLeaf || cr < minLeaf) continue;
-          const gain = (gl * gl) / (hl + 1) + ((G - gl) ** 2) / (H - hl + 1) - (G * G) / (H + 1);
-          if (!best || gain > best.gain) best = { fi, b, gain };
-        }
-      }
-      if (!best || best.gain <= 1e-6) return leaf;
-      gainBy[best.fi] += best.gain;
-      const L = [], R = []; for (const i of rows) (B[i][best.fi] <= best.b ? L : R).push(i);
-      return { fi: best.fi, b: best.b, l: build(L, d + 1), r: build(R, d + 1) };
-    };
-    const tree = build(idx, 0);
-    const walk = (node, bi) => (node.fi === undefined ? node.v : walk(bi[node.fi] <= node.b ? node.l : node.r, bi));
-    for (let i = 0; i < n; i++) F[i] += lr * walk(tree, B[i]);
-    forest.push(tree);
+    const tr = buildTree(B, g, h, idx, bn.edges, { depth, minLeaf, gainBy });
+    for (let i = 0; i < n; i++) F[i] += lr * walk(tr, B[i]);
+    forest.push(tr);
   }
-  const predict = (r) => {
-    const bi = FEATS.map((f, i) => binOf(i, r.x[f]));
-    let z = base; for (const tr of forest) { let nd = tr; while (nd.fi !== undefined) nd = bi[nd.fi] <= nd.b ? nd.l : nd.r; z += lr * nd.v; }
-    return 1 / (1 + Math.exp(-z));
-  };
-  const tot = gainBy.reduce((s, v) => s + v, 0) || 1;
-  return { predict, importance: FEATS.map((f, i) => [f, Number((100 * gainBy[i] / tot).toFixed(1))]).sort((a, c) => c[1] - a[1]) };
+  return { importance: importance(gainBy), predict: (r) => { const bi = bn.bin(r); let z = base; for (const tr of forest) z += lr * walk(tr, bi); return z; } };
 }
+
+// LambdaMART（同じ検索語の中での並び順そのものを学ぶ。NDCG を直接よくする）
+function fitLambdaMART(data, { trees = 200, depth = 3, lr = 0.08, minLeaf = 20 } = {}) {
+  const bn = binner(data), B = data.map(bn.bin), n = data.length, gainBy = new Array(FEATS.length).fill(0);
+  const groups = new Map(); data.forEach((r, i) => { if (!groups.has(r.q)) groups.set(r.q, []); groups.get(r.q).push(i); });
+  const G = [...groups.values()].filter((ix) => ix.length >= 2);
+  const F = new Array(n).fill(0), forest = [];
+  const gain = (rel) => (2 ** rel - 1), disc = (pos) => 1 / Math.log2(pos + 2);
+  for (let t = 0; t < trees; t++) {
+    const g = new Array(n).fill(0), h = new Array(n).fill(0);
+    for (const ix of G) {
+      const order = [...ix].sort((a, c) => F[c] - F[a]); const pos = new Map(order.map((i, p) => [i, p]));
+      const ideal = [...ix].map((i) => data[i].rel).sort((a, c) => c - a).reduce((s, rel, p) => s + gain(rel) * disc(p), 0) || 1;
+      for (const i of ix) for (const j of ix) {
+        if (data[i].rel <= data[j].rel) continue;
+        const dN = Math.abs((gain(data[i].rel) - gain(data[j].rel)) * (disc(pos.get(i)) - disc(pos.get(j)))) / ideal;
+        const rho = 1 / (1 + Math.exp(F[i] - F[j]));
+        g[i] -= rho * dN; g[j] += rho * dN; const hw = Math.max(rho * (1 - rho) * dN, 1e-9); h[i] += hw; h[j] += hw;
+      }
+    }
+    const tr = buildTree(B, g, h, [...Array(n).keys()], bn.edges, { depth, minLeaf, gainBy });
+    for (let i = 0; i < n; i++) F[i] += lr * walk(tr, B[i]);
+    forest.push(tr);
+  }
+  return { importance: importance(gainBy), predict: (r) => { const bi = bn.bin(r); let z = 0; for (const tr of forest) z += lr * walk(tr, bi); return z; } };
+}
+
+// ランダムフォレスト（たくさんの深い木の多数決。特徴は毎回ランダムに一部だけ見る）
+function fitForest(data, { trees = 120, depth = 8, minLeaf = 8 } = {}) {
+  const bn = binner(data), B = data.map(bn.bin), n = data.length, gainBy = new Array(FEATS.length).fill(0);
+  const p0 = data.reduce((s, r) => s + r.y, 0) / n, g = data.map((r) => p0 - r.y), h = new Array(n).fill(1), forest = [];
+  const mtry = Math.max(2, Math.round(Math.sqrt(FEATS.length)));
+  for (let t = 0; t < trees; t++) {
+    const idx = Array.from({ length: n }, () => Math.floor(rnd() * n));
+    forest.push(buildTree(B, g, h, idx, bn.edges, { depth, minLeaf, mtry, gainBy }));
+  }
+  return { importance: importance(gainBy), predict: (r) => { const bi = bn.bin(r); return p0 + forest.reduce((s, tr) => s + walk(tr, bi), 0) / forest.length; } };
+}
+
+// k近傍法（上位のページにどれだけ似ているか）
+function fitKNN(data, k = 25) {
+  const z = standardizer(data), X = data.map(z);
+  return { predict: (r) => { const v = z(r); const d = X.map((x, i) => [x.reduce((s, a, j) => s + (a - v[j]) ** 2, 0), data[i].y]).sort((a, c) => a[0] - c[0]).slice(0, k); return d.reduce((s, e) => s + e[1], 0) / k; } };
+}
+
 function auc(data, predict) {
   const s = data.map((r) => [predict(r), r.y]).sort((a, c) => a[0] - c[0]);
-  let pos = 0, neg = 0, sum = 0;
-  s.forEach(([, y], i) => { if (y) { pos++; sum += i + 1; } else neg++; });
+  let pos = 0, neg = 0, sum = 0; s.forEach(([, y], i) => { if (y) { pos++; sum += i + 1; } else neg++; });
   return pos && neg ? (sum - pos * (pos + 1) / 2) / (pos * neg) : null;
 }
+// 検索語ごとに並べ替えて、上位3件の並びがどれだけ正しいか（NDCG@3。1.0なら完璧）
+function ndcg3(data, predict) {
+  const groups = new Map(); for (const r of data) { if (!groups.has(r.q)) groups.set(r.q, []); groups.get(r.q).push(r); }
+  let s = 0, c = 0;
+  for (const rs of groups.values()) {
+    if (rs.length < 3) continue;
+    const dcg = (list) => list.slice(0, 3).reduce((a, r, p) => a + (2 ** r.rel - 1) / Math.log2(p + 2), 0);
+    const ideal = dcg([...rs].sort((a, c2) => c2.rel - a.rel)); if (!ideal) continue;
+    s += dcg([...rs].sort((a, c2) => predict(c2) - predict(a))) / ideal; c++;
+  }
+  return c ? s / c : null;
+}
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+const r3 = (v) => (v == null ? null : Number(v.toFixed(3)));
+function rankScaler(data, predict) { const v = data.map(predict).sort((a, c) => a - c); return (r) => { const p = predict(r); let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < p) lo = m + 1; else hi = m; } return lo / v.length; }; }
+const MODELS = { logistic: fitLogistic, gbdt: fitGBDT, lambdamart: fitLambdaMART, forest: fitForest, knn: fitKNN };
+
 function train() {
   const fields = [...new Set(seed.map((it) => it.f))];
-  const out = { trained_at: new Date().toISOString(), pages_total: allUrls().length, pages_done: Object.values(pages).filter((p) => p.feat).length, fields: {} };
+  const out = { trained_at: new Date().toISOString(), pages_total: allUrls().length, pages_done: Object.values(pages).filter((p) => p.feat).length, models: Object.keys(MODELS).concat('ensemble'), fields: {} };
   for (const f of fields) {
     const data = rows(f);
-    if (data.length < 60) { out.fields[f] = { rows: data.length, note: 'データが少ないので学習していません' }; continue; }
+    if (data.length < 150) { out.fields[f] = { rows: data.length, note: 'データが少ないので学習していません（150件から）' }; continue; }
     // 検索語ごとに分けて、5分の1を答え合わせ用に取っておく
     const isTest = (q) => [...q].reduce((s, c) => s + c.charCodeAt(0), 0) % 5 === 0;
     const trainSet = data.filter((r) => !isTest(r.q)), testSet = data.filter((r) => isTest(r.q));
-    const m = fitLogistic(trainSet);
-    const full = fitLogistic(data);
-    const gb = fitGBDT(trainSet);
-    const gbFull = fitGBDT(data);
+    const scores = {}, fitted = {};
+    for (const [name, fit] of Object.entries(MODELS)) {
+      const t0 = Date.now(); const m = fit(trainSet); fitted[name] = m;
+      scores[name] = { test_auc: r3(auc(testSet, m.predict)), test_ndcg3: r3(ndcg3(testSet, m.predict)), sec: (Date.now() - t0) / 1000 };
+    }
+    // アンサンブル：木の3つ（gbdt・lambdamart・forest）の順位を平均する
+    const sc = ['gbdt', 'lambdamart', 'forest'].map((nm) => rankScaler(trainSet, fitted[nm].predict));
+    const ens = (r) => sc.reduce((s, fn) => s + fn(r), 0) / sc.length;
+    scores.ensemble = { test_auc: r3(auc(testSet, ens)), test_ndcg3: r3(ndcg3(testSet, ens)) };
+    // 比べる基準：でたらめに並べた場合（20回の平均）。これを上回らないと意味がない
+    { const rs = new Map(testSet.map((r) => [r, 0])); let a = 0, nd = 0; for (let t = 0; t < 20; t++) { for (const r of testSet) rs.set(r, rnd()); a += auc(testSet, (r) => rs.get(r)); nd += ndcg3(testSet, (r) => rs.get(r)); } scores.random_baseline = { test_auc: r3(a / 20), test_ndcg3: r3(nd / 20) }; }
+    const best = Object.entries(scores).filter(([k]) => k !== 'random_baseline').sort((a, c) => (c[1].test_ndcg3 || 0) - (a[1].test_ndcg3 || 0))[0][0];
+    // 読み取り用は全データで学習し直す
+    const lr = fitLogistic(data), gb = fitGBDT(data), lm = fitLambdaMART(data);
     const top = data.filter((r) => r.y), low = data.filter((r) => r.rank >= 7);
     const groups = {};
     for (const g of [...new Set(data.map((r) => r.g))]) {
-      const d = data.filter((r) => r.g === g); const t = d.filter((r) => r.y), l = d.filter((r) => r.rank >= 7);
-      groups[g || '-'] = { rows: d.length, top3_median_chars: median(t.map((r) => Math.round(10 ** r.x.log_chars))), low_median_chars: median(l.map((r) => Math.round(10 ** r.x.log_chars))), top3_fresh90: t.length ? Math.round(100 * t.filter((r) => r.x.fresh_90d).length / t.length) : null, low_fresh90: l.length ? Math.round(100 * l.filter((r) => r.x.fresh_90d).length / l.length) : null };
+      const d = data.filter((r) => r.g === g), t = d.filter((r) => r.y), l = d.filter((r) => r.rank >= 7);
+      const pct = (a, k) => (a.length ? Math.round(100 * a.filter((r) => r.x[k]).length / a.length) : null);
+      groups[g || '-'] = { rows: d.length, chars: [median(t.map((r) => Math.round(10 ** r.x.log_chars))), median(l.map((r) => Math.round(10 ** r.x.log_chars)))], fresh90_pct: [pct(t, 'fresh_90d'), pct(l, 'fresh_90d')], title_q_pct: [pct(t, 'title_q'), pct(l, 'title_q')], q_all_in_title_pct: [pct(t, 'q_all_in_title'), pct(l, 'q_all_in_title')] };
     }
     const hosts = {}; for (const r of top) hosts[r.host] = (hosts[r.host] || 0) + 1;
     out.fields[f] = {
-      rows: data.length, top3: top.length,
-      // 答え合わせ（学習に使っていない検索語で、1〜3位をどれだけ当てられたか。0.5=当てずっぽう、1.0=全部当たり）
-      test_auc_logistic: testSet.length ? Number((auc(testSet, m.predict) || 0).toFixed(3)) : null,
-      test_auc_gbdt: testSet.length ? Number((auc(testSet, gb.predict) || 0).toFixed(3)) : null,
-      // 勾配ブースティング木が「どの特徴で分けたか」の割合（%）
-      importance_gbdt: gbFull.importance,
+      rows: data.length, top3: top.length, queries: new Set(data.map((r) => r.q)).size,
+      // 答え合わせ：AUC（0.5=当てずっぽう、1.0=全部当たり）と NDCG@3（検索語ごとの上位3件の並びの正しさ）
+      scores, best_model: best,
+      importance_gbdt: gb.importance, importance_lambdamart: lm.importance,
       // 標準化した係数：正なら「多い・ある方が1〜3位に入りやすい」
-      weights: FEATS.map((n, i) => [n, Number(full.w[i].toFixed(3))]).sort((a, c) => Math.abs(c[1]) - Math.abs(a[1])),
-      medians: Object.fromEntries(FEATS.map((n) => [n, [median(top.map((r) => r.x[n])), median(low.map((r) => r.x[n]))]])),
-      groups,
-      top_hosts: Object.entries(hosts).sort((a, c) => c[1] - a[1]).slice(0, 15),
+      weights: FEATS.map((nm, i) => [nm, Number(lr.w[i].toFixed(3))]).sort((a, c) => Math.abs(c[1]) - Math.abs(a[1])),
+      medians: Object.fromEntries(FEATS.map((nm) => [nm, [median(top.map((r) => r.x[nm])), median(low.map((r) => r.x[nm]))]])),
+      groups, top_hosts: Object.entries(hosts).sort((a, c) => c[1] - a[1]).slice(0, 15),
     };
   }
   report = out;
