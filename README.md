@@ -26,4 +26,5 @@ ConoHa のコンソールで root にログインして、次を実行する。
 | scrap | https://scrap.160-251-171-249.sslip.io/privacy | Scraplanet（ゲーム）のプライバシーポリシーとサポートのページ |
 | ladder | https://tripfold.net/ladder/health | Word Ladder（英単語のはしご）のフレンド通信対戦。招待ページ /j/<コード> |
 | sutekura | https://tripfold.net/sutekura/health | すてくら（粗大ごみの処分リスト）の家族共有（SSE・APNs）。プライバシー /privacy・サポート /support・招待ページ /j/<コード> |
+| seolab | https://seolab.160-251-171-249.sslip.io/status | 検索上位のページの形を少しずつ集め（robots.txt を守り数秒おき）、1〜3位に入りやすい形を学習（ロジスティック回帰と勾配ブースティング木）。結果は /report.json。検索語と順位は apps/seolab/seed/ に足す |
 | skylab | https://skylab.160-251-171-249.sslip.io/status | SkyLab のデータ収集（予報・太陽風を取得時刻つきで保存。データは非公開） |
