@@ -549,8 +549,8 @@ http.createServer((req, res) => {
   res.writeHead(404).end();
 }).listen(PORT, '127.0.0.1');
 
-// 別々のサイトを5本同時に取る（8本ではメモリが足りなかった）（同じサイトは30秒以上あける決まりはそのまま）
-for (let i = 0; i < 5; i++) setTimeout(crawlLoop, 5000 + i * 900);
+// 別々のサイトを8本同時に取る（同じサイトは30秒以上あける決まりはそのまま）
+for (let i = 0; i < 8; i++) setTimeout(crawlLoop, 5000 + i * 700);
 setTimeout(() => train().catch(() => {}), 60000);
 // 止められるとき（反映・再起動）は、まだ保存していない分を書いてから終わる
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { if (dirty) savePages(); } catch { /* そのまま終わる */ } process.exit(0); });
