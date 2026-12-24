@@ -26,6 +26,15 @@ const REPORT_FILE = path.join(DATA, 'report.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJSON = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v)); fs.renameSync(f + '.tmp', f); };
 let pages = readJSON(PAGES_FILE, {}); // url -> { at, ok, err, feat, history:[{at, modified}] }
+// メモリを食わないよう、保存する文章は短くする（見出し600字・書き出し200字・説明160字）
+const trimFeat = (f) => { if (f) { if (f.heads) f.heads = f.heads.slice(0, 600); if (f.lead) f.lead = f.lead.slice(0, 200); if (f.desc) f.desc = f.desc.slice(0, 160); } return f; };
+for (const p of Object.values(pages)) trimFeat(p.feat);
+// pages は大きいので、1つの大きな文字列にせず少しずつ書く
+function savePages() {
+  const fd = fs.openSync(PAGES_FILE + '.tmp', 'w'); let buf = '{', first = true;
+  for (const k in pages) { buf += (first ? '' : ',') + JSON.stringify(k) + ':' + JSON.stringify(pages[k]); first = false; if (buf.length > 1 << 20) { fs.writeSync(fd, buf); buf = ''; } }
+  fs.writeSync(fd, buf + '}'); fs.closeSync(fd); fs.renameSync(PAGES_FILE + '.tmp', PAGES_FILE);
+}
 let report = readJSON(REPORT_FILE, null);
 
 // ---------- 検索語と順位（seed/*.json.gz をすべて読む。同じ検索語は新しいファイルを優先） ----------
@@ -38,7 +47,8 @@ function loadSeed() {
   return [...byQ.values()];
 }
 let seed = loadSeed();
-const allUrls = () => [...new Set(seed.flatMap((it) => it.r.map((r) => r[1])))];
+let urlCache = null, urlSeed = null; // 毎回作り直すと重いので、seed が変わるまで使い回す
+const allUrls = () => (urlSeed === seed && urlCache) || ((urlSeed = seed), (urlCache = [...new Set(seed.flatMap((it) => it.r.map((r) => r[1])))]));
 
 // ---------- robots.txt ----------
 const robots = new Map(); // host -> { at, rules:[{allow, path}] }
@@ -165,7 +175,7 @@ async function crawlOne() {
       else if (Number(res.headers.get('content-length') || 0) > MAX_BYTES) rec.err = 'big';
       else {
         const buf = Buffer.from(await res.arrayBuffer()).subarray(0, MAX_BYTES);
-        rec.feat = features(u, decode(buf, ct));
+        rec.feat = trimFeat(features(u, decode(buf, ct)));
         rec.ok = 1;
         const h = rec.history;
         if (!h.length || h[h.length - 1].modified !== rec.feat.modified) h.push({ at: new Date().toISOString().slice(0, 10), modified: rec.feat.modified, chars: rec.feat.chars });
@@ -177,8 +187,8 @@ async function crawlOne() {
   if (!rec.ok && prev.feat) rec.feat = prev.feat; // 取れなかったときは前回の形を残す
   pages[u] = rec;
   crawlState.last = new Date().toISOString();
-  if (rec.ok && crawlState.fetched % 500 === 0) setTimeout(() => { try { train(); } catch { /* 次の回に */ } }, 1000); // 500件ごとに学習し直す
-  if (++dirty >= 25) { writeJSON(PAGES_FILE, pages); dirty = 0; }
+  if (rec.ok && crawlState.fetched % 500 === 0) setTimeout(() => train().catch(() => {}), 1000); // 500件ごとに学習し直す
+  if (++dirty >= 400) { savePages(); dirty = 0; }
   return true;
 }
 async function crawlLoop() {
@@ -360,7 +370,9 @@ function fitForest(data, { trees = 120, depth = 8, minLeaf = 8 } = {}) {
 }
 
 // k近傍法（上位のページにどれだけ似ているか）
-function fitKNN(data, k = 25) {
+function fitKNN(all, k = 25) {
+  // 重いので、学習用は最大2,500件に間引く
+  const data = all.length > 2500 ? all.filter((_, i) => i % Math.ceil(all.length / 2500) === 0) : all;
   const z = standardizer(data), X = data.map(z);
   return { predict: (r) => { const v = z(r); const d = X.map((x, i) => [x.reduce((s, a, j) => s + (a - v[j]) ** 2, 0), data[i].y]).sort((a, c) => a[0] - c[0]).slice(0, k); return d.reduce((s, e) => s + e[1], 0) / k; } };
 }
@@ -387,10 +399,17 @@ const r3 = (v) => (v == null ? null : Number(v.toFixed(3)));
 function rankScaler(data, predict) { const v = data.map(predict).sort((a, c) => a - c); return (r) => { const p = predict(r); let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < p) lo = m + 1; else hi = m; } return lo / v.length; }; }
 const MODELS = { logistic: fitLogistic, gbdt: fitGBDT, lambdamart: fitLambdaMART, forest: fitForest, knn: fitKNN };
 
-function train() {
+const tick = () => new Promise((r) => setImmediate(r)); // 学習の合間に、ほかの応答（/health など）を通す
+let training = false;
+async function train() {
+  if (training) return; training = true;
+  try { await trainInner(); } finally { training = false; }
+}
+async function trainInner() {
   const fields = [...new Set(seed.map((it) => it.f))];
   const out = { trained_at: new Date().toISOString(), pages_total: allUrls().length, pages_done: Object.values(pages).filter((p) => p.feat).length, models: Object.keys(MODELS).concat('ensemble'), fields: {} };
   for (const f of fields) {
+    await tick();
     const data = rows(f);
     if (data.length < 150) { out.fields[f] = { rows: data.length, note: 'データが少ないので学習していません（150件から）' }; continue; }
     // 検索語ごとに分けて、5分の1を答え合わせ用に取っておく
@@ -398,6 +417,7 @@ function train() {
     const trainSet = data.filter((r) => !isTest(r.q)), testSet = data.filter((r) => isTest(r.q));
     const scores = {}, fitted = {};
     for (const [name, fit] of Object.entries(MODELS)) {
+      await tick();
       const t0 = Date.now(); const m = fit(trainSet); fitted[name] = m;
       scores[name] = { test_auc: r3(auc(testSet, m.predict)), test_ndcg3: r3(ndcg3(testSet, m.predict)), sec: (Date.now() - t0) / 1000 };
     }
@@ -524,8 +544,11 @@ http.createServer((req, res) => {
 
 // 別々のサイトを8本同時に取る（同じサイトは30秒以上あける決まりはそのまま）
 for (let i = 0; i < 8; i++) setTimeout(crawlLoop, 5000 + i * 700);
-setTimeout(() => { try { train(); } catch { /* 次の回に */ } }, 60000);
-setInterval(() => { try { if (dirty) { writeJSON(PAGES_FILE, pages); dirty = 0; } train(); } catch { /* 次の回に */ } }, 6 * 3600e3).unref();
+setTimeout(() => train().catch(() => {}), 60000);
+// 止められるとき（反映・再起動）は、まだ保存していない分を書いてから終わる
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { if (dirty) savePages(); } catch { /* そのまま終わる */ } process.exit(0); });
+setInterval(() => { try { if (dirty) { savePages(); dirty = 0; } } catch { /* 次の回に */ } }, 10 * 60e3).unref(); // 10分ごとに保存
+setInterval(() => train().catch(() => {}), 6 * 3600e3).unref();
 }
 if (require.main === module) start();
 module.exports = { features, train, setPages: (p) => { pages = p; }, getReport: () => report };
