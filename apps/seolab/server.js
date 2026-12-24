@@ -27,7 +27,14 @@ const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
 const writeJSON = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v)); fs.renameSync(f + '.tmp', f); };
 let pages = readJSON(PAGES_FILE, {}); // url -> { at, ok, err, feat, history:[{at, modified}] }
 // メモリを食わないよう、保存する文章は短くする（見出し400字・書き出し150字・説明120字）
-const trimFeat = (f) => { if (f) { if (f.heads) f.heads = f.heads.slice(0, 400); if (f.lead) f.lead = f.lead.slice(0, 150); if (f.desc) f.desc = f.desc.slice(0, 120); } return f; };
+// 切り出した文字列は元のページ全体をメモリに残してしまうので、複製して切り離す（これが無いと1件ごとに約0.5MB増えていた）
+const own = (t) => Buffer.from(t, 'utf8').toString('utf8');
+const trimFeat = (f) => {
+  if (!f) return f;
+  if (f.heads) f.heads = f.heads.slice(0, 400); if (f.lead) f.lead = f.lead.slice(0, 150); if (f.desc) f.desc = f.desc.slice(0, 120);
+  for (const k of Object.keys(f)) if (typeof f[k] === 'string') f[k] = own(f[k]);
+  return f;
+};
 for (const p of Object.values(pages)) trimFeat(p.feat);
 // pages は大きいので、1つの大きな文字列にせず少しずつ書く
 function savePages() {
