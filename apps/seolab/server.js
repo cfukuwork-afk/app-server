@@ -408,8 +408,8 @@ http.createServer((req, res) => {
   res.writeHead(404).end();
 }).listen(PORT, '127.0.0.1');
 
-// 別々のサイトを3本同時に取る（同じサイトは30秒以上あける決まりはそのまま）
-for (let i = 0; i < 3; i++) setTimeout(crawlLoop, 5000 + i * 1500);
+// 別々のサイトを8本同時に取る（同じサイトは30秒以上あける決まりはそのまま）
+for (let i = 0; i < 8; i++) setTimeout(crawlLoop, 5000 + i * 700);
 setTimeout(() => { try { train(); } catch { /* 次の回に */ } }, 60000);
 setInterval(() => { try { if (dirty) { writeJSON(PAGES_FILE, pages); dirty = 0; } train(); } catch { /* 次の回に */ } }, 6 * 3600e3).unref();
 }
