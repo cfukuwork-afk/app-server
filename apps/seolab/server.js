@@ -531,7 +531,7 @@ http.createServer((req, res) => {
   if (u.pathname === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true }));
   if (u.pathname === '/status') {
     const done = Object.values(pages).filter((p) => p.feat).length;
-    return res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify({ queries: seed.length, urls: allUrls().length, done, crawl: crawlState, trained_at: report && report.trained_at }));
+    return res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify({ queries: seed.length, urls: allUrls().length, done, crawl: crawlState, trained_at: report && report.trained_at, mem_mb: Object.fromEntries(Object.entries(process.memoryUsage()).map(([k, v]) => [k, Math.round(v / 1048576)])), up_min: Math.round(process.uptime() / 60) }));
   }
   if (u.pathname === '/sample.json') {
     const last = Object.entries(pages).filter(([, p]) => p.feat).sort((a, c) => c[1].at - a[1].at).slice(0, Math.min(50, Number(u.searchParams.get('n')) || 10));
