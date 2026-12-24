@@ -208,7 +208,7 @@ async function crawlOne() {
   if (!rec.ok && prev.feat) rec.feat = prev.feat; // 取れなかったときは前回の形を残す
   pages[u] = rec;
   crawlState.last = new Date().toISOString();
-  if (rec.ok && crawlState.fetched % 500 === 0) setTimeout(() => train().catch(() => {}), 1000); // 500件ごとに学習し直す
+  if (rec.ok && crawlState.fetched % 3000 === 0) setTimeout(() => train().catch(() => {}), 1000); // 3000件ごとに学習し直す
   if (++dirty >= 100) { savePages(); dirty = 0; }
   return true;
 }
