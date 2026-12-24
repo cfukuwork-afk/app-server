@@ -569,7 +569,8 @@ setTimeout(() => train().catch(() => {}), 60000);
 // 止められるとき（反映・再起動）は、まだ保存していない分を書いてから終わる
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { if (dirty) savePages(); } catch { /* そのまま終わる */ } process.exit(0); });
 setInterval(() => { try { if (dirty) { savePages(); dirty = 0; } } catch { /* 次の回に */ } }, 10 * 60e3).unref(); // 10分ごとに保存
-setInterval(() => train().catch(() => {}), 6 * 3600e3).unref();
+let trainedFetched = 0; // 30分ごとに、前回から新しく取れたページがあれば学習し直す
+setInterval(() => { if (crawlState.fetched !== trainedFetched) { trainedFetched = crawlState.fetched; train().catch(() => {}); } }, 30 * 60e3).unref();
 }
 if (require.main === module) start();
 module.exports = { features, train, setPages: (p) => { pages = p; }, getReport: () => report };
