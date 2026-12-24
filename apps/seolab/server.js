@@ -406,6 +406,65 @@ function train() {
 
 // ---------- 画面 ----------
 function start() {
+
+// ---------- 進み具合のページ ----------
+const GOAL = 2000; // 研究として必要な検索語の数（1分野あたり）
+const NAMES = { movie: '映画', game: 'ゲーム', beauty: '美容', kdrama: '韓国ドラマ', vtuber: 'VTuber', anime: 'アニメ' };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function progressHtml() {
+  const fields = [...new Set(seed.map((it) => it.f))];
+  const pct = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
+  const bar = (v, label) => `<div class="bar"><i style="width:${v}%"></i></div><small>${label}</small>`;
+  let tq = 0, tu = 0;
+  const rowsHtml = fields.map((f) => {
+    const its = seed.filter((it) => it.f === f), urls = new Set(its.flatMap((it) => it.r.map((r) => r[1])));
+    let done = 0; for (const x of urls) if (pages[x]) done++;
+    const rep = (report && report.fields && report.fields[f]) || {}, q = rep.quality || {}, used = q.used || 0;
+    tq += its.length; tu += used;
+    const sc = rep.scores || {}, best = rep.best_model, b = best && sc[best], base = sc.random_baseline;
+    const lift = b && base && b.test_ndcg3 != null ? `${best}：${b.test_ndcg3}（でたらめ ${base.test_ndcg3}）` : 'まだ学習していません';
+    return `<tr><th>${esc(NAMES[f] || f)}</th>
+      <td><b>${pct(used, GOAL)}%</b>${bar(pct(used, GOAL), `学習に使えた検索語 ${used} / ${GOAL}`)}</td>
+      <td>${bar(pct(its.length, GOAL), `集めた検索語 ${its.length} / ${GOAL}`)}</td>
+      <td>${bar(pct(done, urls.size), `取ったページ ${done} / ${urls.size}`)}</td>
+      <td>${esc(lift)}<br><small>外した検索語：意味違い ${q.offtopic || 0}・ページ不足 ${q.too_few_pages || 0}</small></td></tr>`;
+  }).join('');
+  const all = pct(tu, GOAL * Math.max(1, fields.length));
+  const doneAll = Object.values(pages).filter((p) => p.feat).length, total = allUrls().length;
+  const R = 70, C = 2 * Math.PI * R;
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="60"><title>seolab 進み具合</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>:root{color-scheme:dark;--bg:#05070d;--ink:#dff6ff;--mute:#7f9bb0;--line:#14324a;--cy:#22e6ff;--mg:#ff3df2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;
+background:radial-gradient(1200px 600px at 80% -10%,#0f2b4a 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a0b3d 0,transparent 60%),
+repeating-linear-gradient(0deg,transparent 0 39px,#0c1d2c 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#0c1d2c 39px 40px),var(--bg)}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px;margin-bottom:26px}
+h1{font:800 clamp(22px,3.4vw,36px)/1.1 Orbitron,"Noto Sans JP",sans-serif;margin:0 0 6px;color:var(--cy);text-shadow:0 0 14px #22e6ff88}
+.sub{color:var(--mute);max-width:62ch;margin:0}
+.ring{position:relative;width:180px;height:180px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 40px Orbitron,sans-serif;color:#fff;text-shadow:0 0 18px var(--cy)}
+.ring span{position:absolute;bottom:30px;width:100%;text-align:center;font-size:11px;letter-spacing:.2em;color:var(--mute)}
+.wrap{overflow-x:auto;border:1px solid var(--line);background:#07101acc;box-shadow:0 0 0 1px #22e6ff22 inset,0 0 40px #22e6ff14}
+table{border-collapse:collapse;width:100%;min-width:860px}th,td{text-align:left;vertical-align:top;padding:14px 12px;border-top:1px solid var(--line)}
+thead th{font:500 12px Orbitron,"Noto Sans JP",sans-serif;letter-spacing:.12em;color:var(--mute);border-top:0}
+tbody th{font-size:17px;white-space:nowrap;color:#fff}td b{font:800 26px Orbitron,sans-serif;display:block;color:var(--cy);text-shadow:0 0 10px #22e6ff99}
+small{color:var(--mute);font-size:12.5px}
+.bar{height:8px;background:#0d2233;overflow:hidden;margin:5px 0;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 12px var(--cy)}
+.foot{margin-top:14px;font-size:12px;color:var(--mute);font-family:Orbitron,"Noto Sans JP",sans-serif;letter-spacing:.06em}
+@media (prefers-reduced-motion:no-preference){.bar i{animation:g 2.4s ease-in-out infinite alternate}@keyframes g{to{filter:brightness(1.35)}}}</style></head>
+<body><main><div class="top">
+<div class="ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="${R}" fill="none" stroke="#0d2233" stroke-width="12"/>
+<circle cx="90" cy="90" r="${R}" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * all / 100).toFixed(1)} ${C.toFixed(1)}" style="filter:drop-shadow(0 0 6px #22e6ff)"/>
+<defs><linearGradient id="g"><stop offset="0" stop-color="#22e6ff"/><stop offset="1" stop-color="#ff3df2"/></linearGradient></defs></svg><b>${all}%</b><span>完成度</span></div>
+<div><h1>SEOLAB 進み具合</h1><p class="sub">完成度＝学習に使えた検索語 ÷ 目標（1分野 ${GOAL}個 × ${fields.length}分野）。ページ ${doneAll.toLocaleString()} / ${total.toLocaleString()} 件の特徴を取得済み。</p></div></div>
+<div class="wrap"><table><thead><tr><th>分野</th><th>完成度</th><th>検索語集め</th><th>ページ集め</th><th>いちばん当たる方式（並びの正しさ）</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+<p class="foot">最終学習 ${report && report.trained_at ? esc(new Date(report.trained_at).toISOString().slice(0, 16).replace('T', ' ')) + ' UTC（イギリス時間）' : '—'} ／ 60秒ごとに自動更新</p>
+</main></body></html>`;
+}
+
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   // バックアップ：合言葉（X-Key ヘッダー）が合うときだけ pages.json を gzip で渡す。リポジトリには照合用のハッシュだけ置く
@@ -415,6 +474,10 @@ http.createServer((req, res) => {
     if (!ok || !fs.existsSync(PAGES_FILE)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': 'application/gzip', 'Cache-Control': 'no-store' });
     return fs.createReadStream(PAGES_FILE).pipe(zlib.createGzip()).pipe(res);
+  }
+  if (u.pathname === '/progress' || u.pathname === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(progressHtml());
   }
   if (u.pathname === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true }));
   if (u.pathname === '/status') {
