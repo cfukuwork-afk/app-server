@@ -85,8 +85,34 @@ function features(url, html) {
   const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
   const heads = (main.match(/<h[23][^>]*>[\s\S]*?<\/h[23]>/gi) || []).map(strip).join(' / ').slice(0, 1500);
   const desc = ((html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)/i) || [])[1] || '').slice(0, 300);
+  // v2：Google の公式ガイドライン由来と、読み手の心理（クリック・読みやすさ）由来の特徴
+  const imgs = main.match(/<img\s[^>]*>/gi) || [];
+  const outA = links.filter((a) => /https?:\/\//.test(a) && !a.includes(host));
+  const outTags = main.match(/<a\s[^>]*>/gi) || [];
+  const extTags = outTags.filter((a) => /href=["']https?:\/\//i.test(a) && !a.includes(host));
+  const h1 = strip((main.match(/<h1[^>]*>[\s\S]*?<\/h1>/i) || body.match(/<h1[^>]*>[\s\S]*?<\/h1>/i) || [''])[0]);
+  const bg = (t) => { t = (t || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); const b = new Set(); for (let i = 0; i < t.length - 1; i++) b.add(t.slice(i, i + 2)); return b; };
+  const tb = bg(title), hb = bg(h1);
+  const paras = (main.match(/<p[\s>][\s\S]*?<\/p>/gi) || []).map((x) => strip(x).replace(/\s+/g, '').length).filter((n) => n > 0);
+  const g2 = {
+    v: 2,
+    author: /rel=["']author|class=["'][^"']*(author|byline|writer|profile)|著者|執筆者|監修|ライター|"author"\s*:/i.test(html) ? 1 : 0,
+    time_tag: /<time[\s>]/i.test(main) ? 1 : 0,
+    article_ld: /"@type"\s*:\s*"(Article|NewsArticle|BlogPosting)"/.test(ld) ? 1 : 0,
+    review_ld: /"@type"\s*:\s*"(Review|Product|AggregateRating)"/.test(ld) ? 1 : 0,
+    img_alt: imgs.length ? imgs.filter((t) => /alt=["'][^"']+["']/i.test(t)).length / imgs.length : -1,
+    h1_title: tb.size && hb.size ? [...hb].filter((x) => tb.has(x)).length / hb.size : 0,
+    sponsored: extTags.length ? extTags.filter((t) => /rel=["'][^"']*(nofollow|sponsored)/i.test(t)).length / extTags.length : 0,
+    ads: Math.min(30, count(html, /adsbygoogle|googletag\.|amazon-adsystem|a8\.net|af\.moshimo|valuecommerce|rentracks|afi-b\.com/gi)),
+    cite_official: outA.some((a) => /\.go\.jp|\.gov|\.ac\.jp|\.lg\.jp|\.or\.jp/i.test(a)) ? 1 : 0,
+    title_bracket: /[【】「」『』\[\]]/.test(title) ? 1 : 0,
+    title_power: /最強|最新|完全|徹底|必見|決定版|保存版|完全版|わかりやすく|初心者/.test(title) ? 1 : 0,
+    title_neg: /注意|危険|失敗|後悔|ダメ|NG|やめ|損|しないで|知らないと/.test(title) ? 1 : 0,
+    para_avg: paras.length ? paras.reduce((a, c) => a + c, 0) / paras.length : 0,
+    lead_num: /\d/.test(text.slice(0, 150)) ? 1 : 0,
+  };
   return {
-    title, title_len: title.length, heads, lead: text.slice(0, 400), desc, desc_len: desc.length,
+    ...g2, title, title_len: title.length, heads, lead: text.slice(0, 400), desc, desc_len: desc.length,
     title_num: /\d/.test(title) ? 1 : 0, title_year: /20\d\d/.test(title) ? 1 : 0,
     title_q: /[？?]|とは|どっち|いつ|違い|何回|何分|方法|やり方/.test(title) ? 1 : 0,
     title_list: /\d+選|ランキング|おすすめ/.test(title) ? 1 : 0,
@@ -114,7 +140,7 @@ function nextUrl() {
   let pick = null;
   for (const u of allUrls()) {
     const p = pages[u];
-    if (p && now - p.at < REFETCH_MS) continue;
+    if (p && now - p.at < REFETCH_MS && !(p.feat && p.feat.v !== 2)) continue; // 古い形の特徴は取り直す
     let host; try { host = new URL(u).host; } catch { continue; }
     if (now - (lastHost.get(host) || 0) < SAME_HOST_MS) continue;
     if (!p) return u;               // まだ取っていないものを先に
@@ -167,7 +193,8 @@ async function crawlLoop() {
 // ---------- 学習 ----------
 // いろいろな方式を同じ答え合わせで比べ、いちばん当たるものと、全部を合わせた多数決を出す
 //  ロジスティック回帰 / 勾配ブースティング木 / LambdaMART（並び順を学ぶ） / ランダムフォレスト / k近傍法 / アンサンブル
-const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'desc_len', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title', 'q_in_heads', 'q_in_lead', 'q_in_desc'];
+const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'desc_len', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title', 'q_in_heads', 'q_in_lead', 'q_in_desc', 'author', 'time_tag', 'article_ld', 'review_ld', 'img_alt', 'h1_title', 'sponsored', 'ads', 'cite_official', 'title_bracket', 'title_power', 'title_neg', 'para_avg', 'lead_num'];
+const V2 = ['author', 'time_tag', 'article_ld', 'review_ld', 'img_alt', 'h1_title', 'sponsored', 'ads', 'cite_official', 'title_bracket', 'title_power', 'title_neg', 'para_avg', 'lead_num'];
 const JP = /[ぁ-んァ-ン]/;
 const norm = (t) => (t || '').normalize('NFKC').toLowerCase();
 const words = (q) => norm(q).split(/\s+/).filter(Boolean);
@@ -185,6 +212,8 @@ function vec(f, collected, strength, q) {
     fresh_90d: age <= 90 ? 1 : 0, age_days: Math.min(age, 1500) / 365, site_strength: strength,
     q_in_title: share(w, t), q_all_in_title: w.length && share(w, t) === 1 ? 1 : 0,
     q_in_heads: share(w, norm(f.heads)), q_in_lead: share(w, norm(f.lead)), q_in_desc: share(w, norm(f.desc)),
+    // v2 の特徴は、まだ取り直していないページでは -1（わからない）にする
+    ...Object.fromEntries(V2.map((k) => [k, f.v === 2 ? (k === 'para_avg' ? Math.min(f[k], 600) / 100 : k === 'ads' ? f[k] : f[k]) : -1])),
   };
 }
 // サイトの強さの目安：そのサイトが上位10件に出た検索語の数（自分の検索語の分は引く）
