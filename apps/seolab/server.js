@@ -45,15 +45,29 @@ function savePages() {
 let report = readJSON(REPORT_FILE, null);
 
 // ---------- 検索語と順位（seed/*.json.gz をすべて読む。同じ検索語は新しいファイルを優先） ----------
+// 新しい検索データはリポジトリ直下の seeds/seolab/ に置く。apps/seolab の外なので、追加してもサーバーは再起動せず、5分ごとの見回りで読み込む
+const SEED2 = path.join(__dirname, '..', '..', 'seeds', 'seolab');
+const seedFiles = () => [SEED, SEED2].flatMap((d) => { try { return fs.readdirSync(d).filter((x) => x.endsWith('.json.gz')).map((x) => ({ n: x, p: path.join(d, x) })); } catch { return []; } }).sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+const seedSig = () => seedFiles().map((f) => { try { return f.n + ':' + fs.statSync(f.p).size; } catch { return f.n; } }).join('|');
 function loadSeed() {
   const byQ = new Map();
-  for (const f of fs.readdirSync(SEED).filter((x) => x.endsWith('.json.gz')).sort()) {
-    const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(SEED, f))).toString('utf8'));
-    for (const it of d.items) byQ.set(it.f + '\t' + it.q, { ...it, collected: d.collected });
+  for (const f of seedFiles()) {
+    try {
+      const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(f.p)).toString('utf8'));
+      for (const it of d.items) byQ.set(it.f + '\t' + it.q, { ...it, collected: d.collected });
+    } catch (e) { console.error('seed 読み込み失敗', f.n, e.message); }
   }
   return [...byQ.values()];
 }
-let seed = loadSeed();
+let seed = loadSeed(), seedMark = seedSig();
+setInterval(() => {
+  try {
+    const m = seedSig();
+    if (m === seedMark) return;
+    seed = loadSeed(); seedMark = m;
+    console.log('seed 再読み込み', seed.length);
+  } catch { /* 次の回に */ }
+}, 5 * 60e3).unref();
 let urlCache = null, urlSeed = null; // 毎回作り直すと重いので、seed が変わるまで使い回す
 const allUrls = () => (urlSeed === seed && urlCache) || ((urlSeed = seed), (urlCache = [...new Set(seed.flatMap((it) => it.r.map((r) => r[1])))]));
 
