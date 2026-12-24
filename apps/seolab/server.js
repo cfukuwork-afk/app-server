@@ -21,6 +21,7 @@ fs.mkdirSync(DATA, { recursive: true });
 
 // ---------- 保存 ----------
 const PAGES_FILE = path.join(DATA, 'pages.json');
+const BACKUP_KEY_SHA256 = '592971e21a901292939a6c71b1a33bc160398b7c2801ce8ffe293ad5fb42eca4';
 const REPORT_FILE = path.join(DATA, 'report.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJSON = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v)); fs.renameSync(f + '.tmp', f); };
@@ -407,6 +408,14 @@ function train() {
 function start() {
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
+  // バックアップ：合言葉（X-Key ヘッダー）が合うときだけ pages.json を gzip で渡す。リポジトリには照合用のハッシュだけ置く
+  if (u.pathname === '/backup/pages.json.gz') {
+    const key = String(req.headers['x-key'] || '');
+    const ok = key && require('crypto').createHash('sha256').update(key).digest('hex') === BACKUP_KEY_SHA256;
+    if (!ok || !fs.existsSync(PAGES_FILE)) return res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': 'application/gzip', 'Cache-Control': 'no-store' });
+    return fs.createReadStream(PAGES_FILE).pipe(zlib.createGzip()).pipe(res);
+  }
   if (u.pathname === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true }));
   if (u.pathname === '/status') {
     const done = Object.values(pages).filter((p) => p.feat).length;
