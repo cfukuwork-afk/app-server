@@ -16,7 +16,7 @@ const UA = 'Mozilla/5.0 (compatible; seolab-research/1.0; page-structure-study)'
 const GAP_MS = 4000;            // 1件ごとの間隔
 const SAME_HOST_MS = 30000;     // 同じサイトへの間隔
 const REFETCH_MS = 7 * 86400e3; // 取り直しの間隔
-const MAX_BYTES = 3_000_000;
+const MAX_BYTES = 1.5 * 1024 * 1024; // 大きすぎるページは途中まで（同時に取るので、メモリを食わないように）
 fs.mkdirSync(DATA, { recursive: true });
 
 // ---------- 保存 ----------
@@ -26,8 +26,8 @@ const REPORT_FILE = path.join(DATA, 'report.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJSON = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v)); fs.renameSync(f + '.tmp', f); };
 let pages = readJSON(PAGES_FILE, {}); // url -> { at, ok, err, feat, history:[{at, modified}] }
-// メモリを食わないよう、保存する文章は短くする（見出し600字・書き出し200字・説明160字）
-const trimFeat = (f) => { if (f) { if (f.heads) f.heads = f.heads.slice(0, 600); if (f.lead) f.lead = f.lead.slice(0, 200); if (f.desc) f.desc = f.desc.slice(0, 160); } return f; };
+// メモリを食わないよう、保存する文章は短くする（見出し400字・書き出し150字・説明120字）
+const trimFeat = (f) => { if (f) { if (f.heads) f.heads = f.heads.slice(0, 400); if (f.lead) f.lead = f.lead.slice(0, 150); if (f.desc) f.desc = f.desc.slice(0, 120); } return f; };
 for (const p of Object.values(pages)) trimFeat(p.feat);
 // pages は大きいので、1つの大きな文字列にせず少しずつ書く
 function savePages() {
@@ -542,8 +542,8 @@ http.createServer((req, res) => {
   res.writeHead(404).end();
 }).listen(PORT, '127.0.0.1');
 
-// 別々のサイトを8本同時に取る（同じサイトは30秒以上あける決まりはそのまま）
-for (let i = 0; i < 8; i++) setTimeout(crawlLoop, 5000 + i * 700);
+// 別々のサイトを5本同時に取る（8本ではメモリが足りなかった）（同じサイトは30秒以上あける決まりはそのまま）
+for (let i = 0; i < 5; i++) setTimeout(crawlLoop, 5000 + i * 900);
 setTimeout(() => train().catch(() => {}), 60000);
 // 止められるとき（反映・再起動）は、まだ保存していない分を書いてから終わる
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { if (dirty) savePages(); } catch { /* そのまま終わる */ } process.exit(0); });
