@@ -1,49 +1,39 @@
-loaded arctic_na 196836 stations ['CYZF', 'PAFA', 'PANC'] split 2025-09-01 start 2024-03-01 end 2026-12-01
-loaded japan 516318 stations ['RJAA', 'RJCC', 'RJCK', 'RJFF', 'RJOO', 'RJSS', 'RJTT', 'ROAH'] split 2025-09-01 start 2024-03-01 end 2026-12-01
-loaded nordic_arctic 327039 stations ['EFIV', 'EFKT', 'EFRO', 'ENTC', 'ESNQ'] split 2025-09-01 start 2024-03-01 end 2026-12-01
-loaded uk 725004 stations ['EGAA', 'EGBB', 'EGCC', 'EGGD', 'EGHH', 'EGLL', 'EGNT', 'EGPB', 'EGPD', 'EGPH', 'EGPK', 'EGSC'] split 2025-09-01 start 2024-03-01 end 2026-12-01
-station arctic_na CYZF eval rows 19719
-station arctic_na PAFA eval rows 19692
-station arctic_na PANC eval rows 19593
-station japan RJAA eval rows 19728
-station japan RJCC eval rows 19728
-station japan RJCK eval rows 19689
-station japan RJFF eval rows 19728
-station japan RJOO eval rows 19686
-station japan RJSS eval rows 19668
-station japan RJTT eval rows 19728
-station japan ROAH eval rows 19728
-station nordic_arctic EFIV eval rows 19722
-station nordic_arctic EFKT eval rows 19719
-station nordic_arctic EFRO eval rows 19722
-station nordic_arctic ENTC eval rows 19446
-station nordic_arctic ESNQ eval rows 19335
-station uk EGAA eval rows 19572
-station uk EGBB eval rows 19512
-station uk EGCC eval rows 19725
-station uk EGGD eval rows 19710
-station uk EGHH eval rows 15162
-station uk EGLL eval rows 19716
-station uk EGNT eval rows 19620
-station uk EGPB eval rows 19623
-station uk EGPD eval rows 19725
-station uk EGPH eval rows 19614
-station uk EGPK eval rows 19596
-station uk EGSC eval rows 6141
-rows 532347
-arctic_na 1 {"mean3": 1.7774, "R5_loso": 1.8554, "FULL": 1.7556, "FULL_ON": 1.7041, "ON": 1.7057, "EXP_90": 1.6978, "EXP_180": 1.6826, "EXP_365": 1.6891, "WIN_90": 1.7272, "WIN_180": 1.7414}
-arctic_na 2 {"mean3": 1.8886, "R5_loso": 1.967, "FULL": 1.8667, "FULL_ON": 1.8173, "ON": 1.8207, "EXP_90": 1.8118, "EXP_180": 1.7966, "EXP_365": 1.8027, "WIN_90": 1.8378, "WIN_180": 1.8539}
-arctic_na 3 {"mean3": 2.0267, "R5_loso": 2.1157, "FULL": 2.0157, "FULL_ON": 1.9658, "ON": 1.9598, "EXP_90": 1.9496, "EXP_180": 1.9371, "EXP_365": 1.9467, "WIN_90": 1.9725, "WIN_180": 1.9908}
-japan 1 {"mean3": 1.2918, "R5_loso": 1.2502, "FULL": 1.1778, "FULL_ON": 1.1662, "ON": 1.1726, "EXP_90": 1.1721, "EXP_180": 1.1657, "EXP_365": 1.1647, "WIN_90": 1.1821, "WIN_180": 1.1804}
-japan 2 {"mean3": 1.3935, "R5_loso": 1.3445, "FULL": 1.2793, "FULL_ON": 1.2702, "ON": 1.2778, "EXP_90": 1.2769, "EXP_180": 1.2708, "EXP_365": 1.2693, "WIN_90": 1.2857, "WIN_180": 1.2838}
-japan 3 {"mean3": 1.5073, "R5_loso": 1.4693, "FULL": 1.4067, "FULL_ON": 1.3995, "ON": 1.4099, "EXP_90": 1.4087, "EXP_180": 1.4019, "EXP_365": 1.3995, "WIN_90": 1.4177, "WIN_180": 1.4155}
-nordic_arctic 1 {"mean3": 1.6279, "R5_loso": 1.5067, "FULL": 1.4384, "FULL_ON": 1.4405, "ON": 1.4844, "EXP_90": 1.4758, "EXP_180": 1.4558, "EXP_365": 1.4463, "WIN_90": 1.4939, "WIN_180": 1.4931}
-nordic_arctic 2 {"mean3": 1.7364, "R5_loso": 1.6397, "FULL": 1.5749, "FULL_ON": 1.5771, "ON": 1.6234, "EXP_90": 1.6144, "EXP_180": 1.5933, "EXP_365": 1.5836, "WIN_90": 1.6341, "WIN_180": 1.6319}
-nordic_arctic 3 {"mean3": 1.8516, "R5_loso": 1.771, "FULL": 1.7171, "FULL_ON": 1.7191, "ON": 1.7659, "EXP_90": 1.755, "EXP_180": 1.7335, "EXP_365": 1.724, "WIN_90": 1.7757, "WIN_180": 1.7722}
-uk 1 {"mean3": 1.2287, "R5_loso": 1.179, "FULL": 1.147, "FULL_ON": 1.129, "ON": 1.1321, "EXP_90": 1.132, "EXP_180": 1.1278, "EXP_365": 1.1272, "WIN_90": 1.136, "WIN_180": 1.134}
-uk 2 {"mean3": 1.3318, "R5_loso": 1.2931, "FULL": 1.258, "FULL_ON": 1.2419, "ON": 1.2504, "EXP_90": 1.2496, "EXP_180": 1.2435, "EXP_365": 1.2412, "WIN_90": 1.255, "WIN_180": 1.2524}
-uk 3 {"mean3": 1.4687, "R5_loso": 1.4408, "FULL": 1.4098, "FULL_ON": 1.3947, "ON": 1.4033, "EXP_90": 1.4025, "EXP_180": 1.3958, "EXP_365": 1.3934, "WIN_90": 1.4095, "WIN_180": 1.4057}
-all 1 {"mean3": 1.3962, "R5_loso": 1.353, "FULL": 1.2928, "FULL_ON": 1.2759, "ON": 1.2881, "EXP_90": 1.285, "EXP_180": 1.2753, "EXP_365": 1.2738, "WIN_90": 1.2973, "WIN_180": 1.298}
-all 2 {"mean3": 1.5002, "R5_loso": 1.4638, "FULL": 1.4052, "FULL_ON": 1.3901, "ON": 1.4055, "EXP_90": 1.4018, "EXP_180": 1.3913, "EXP_365": 1.3888, "WIN_90": 1.414, "WIN_180": 1.4144}
-all 3 {"mean3": 1.6252, "R5_loso": 1.6005, "FULL": 1.5465, "FULL_ON": 1.5323, "ON": 1.5471, "EXP_90": 1.5428, "EXP_180": 1.5322, "EXP_365": 1.53, "WIN_90": 1.5554, "WIN_180": 1.5553}
-verdict {"per_region_lead1": {"arctic_na": [-0.0215, -0.0493, 0.0042], "japan": [-0.0005, -0.0041, 0.0029], "nordic_arctic": [0.0153, 0.0064, 0.023], "uk": [-0.0012, -0.0041, 0.0016]}, "all_lead2": [0.0012, -0.0036, 0.0058], "all_lead3": [-0.0001, -0.0051, 0.0048], "a": false, "b": false, "c": true, "supported": false}
+loaded europe 953139 stations ['EDDB', 'EDDF', 'EDDH', 'EDDM', 'EHAM', 'EPWA', 'LEBL', 'LEMD', 'LFBO', 'LFLL', 'LFML', 'LFPG', 'LIMC', 'LIRF'] split 2025-09-01 start 2024-03-01 end 2026-12-18
+loaded us 816606 stations ['ATL', 'BOS', 'DEN', 'DFW', 'JFK', 'LAX', 'MIA', 'MSP', 'ORD', 'PHX', 'SEA', 'SFO'] split 2025-09-01 start 2024-03-01 end 2026-12-18
+station europe EDDB eval rows 20949
+station europe EDDF eval rows 20949
+station europe EDDH eval rows 20952
+station europe EDDM eval rows 20952
+station europe EHAM eval rows 20886
+station europe EPWA eval rows 20949
+station europe LEBL eval rows 20823
+station europe LEMD eval rows 20952
+station europe LFBO eval rows 20937
+station europe LFLL eval rows 20679
+station europe LFML eval rows 20916
+station europe LFPG eval rows 20901
+station europe LIMC eval rows 20766
+station europe LIRF eval rows 20832
+station us ATL eval rows 20922
+station us BOS eval rows 20721
+station us DEN eval rows 20886
+station us DFW eval rows 20862
+station us JFK eval rows 20880
+station us LAX eval rows 20895
+station us MIA eval rows 20904
+station us MSP eval rows 20949
+station us ORD eval rows 20865
+station us PHX eval rows 20919
+station us SEA eval rows 20916
+station us SFO eval rows 20922
+rows 543084
+europe 1 {"mean3": 1.442, "R5_loso": 1.3586, "FULL": 1.2859, "FULL_ON": 1.27, "ON": 1.275, "EXP_90": 1.2783, "EXP_180": 1.272, "EXP_365": 1.2703, "WIN_90": 1.2844, "WIN_180": 1.2832}
+europe 2 {"mean3": 1.5606, "R5_loso": 1.497, "FULL": 1.4191, "FULL_ON": 1.405, "ON": 1.4124, "EXP_90": 1.4142, "EXP_180": 1.4077, "EXP_365": 1.4055, "WIN_90": 1.4205, "WIN_180": 1.4195}
+europe 3 {"mean3": 1.6817, "R5_loso": 1.6326, "FULL": 1.5578, "FULL_ON": 1.5439, "ON": 1.5518, "EXP_90": 1.5523, "EXP_180": 1.5458, "EXP_365": 1.5438, "WIN_90": 1.5591, "WIN_180": 1.5579}
+us 1 {"mean3": 1.6454, "R5_loso": 1.5271, "FULL": 1.4422, "FULL_ON": 1.4089, "ON": 1.4052, "EXP_90": 1.401, "EXP_180": 1.3971, "EXP_365": 1.4004, "WIN_90": 1.4067, "WIN_180": 1.4101}
+us 2 {"mean3": 1.7127, "R5_loso": 1.7138, "FULL": 1.6086, "FULL_ON": 1.5729, "ON": 1.5643, "EXP_90": 1.5565, "EXP_180": 1.5564, "EXP_365": 1.5618, "WIN_90": 1.5625, "WIN_180": 1.5627}
+us 3 {"mean3": 1.8627, "R5_loso": 1.8611, "FULL": 1.7721, "FULL_ON": 1.7364, "ON": 1.7296, "EXP_90": 1.7237, "EXP_180": 1.7218, "EXP_365": 1.7259, "WIN_90": 1.7319, "WIN_180": 1.7312}
+all 1 {"mean3": 1.5392, "R5_loso": 1.4388, "FULL": 1.3603, "FULL_ON": 1.3359, "ON": 1.3367, "EXP_90": 1.3363, "EXP_180": 1.3312, "EXP_365": 1.3319, "WIN_90": 1.3422, "WIN_180": 1.3432}
+all 2 {"mean3": 1.6326, "R5_loso": 1.6007, "FULL": 1.5095, "FULL_ON": 1.4849, "ON": 1.4844, "EXP_90": 1.4816, "EXP_180": 1.4782, "EXP_365": 1.4797, "WIN_90": 1.4877, "WIN_180": 1.4873}
+all 3 {"mean3": 1.7676, "R5_loso": 1.7418, "FULL": 1.6601, "FULL_ON": 1.6356, "ON": 1.6363, "EXP_90": 1.6336, "EXP_180": 1.6294, "EXP_365": 1.6304, "WIN_90": 1.6411, "WIN_180": 1.6402}
+verdict {"per_region_lead1": {"europe": [0.002, -0.0008, 0.0048], "us": [-0.0118, -0.0168, -0.007]}, "all_lead2": [-0.0067, -0.0095, -0.004], "all_lead3": [-0.0062, -0.0089, -0.0035], "a": true, "b": true, "c": true, "supported": true}
