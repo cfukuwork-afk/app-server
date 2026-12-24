@@ -193,10 +193,23 @@ function hostCounts() {
   return c;
 }
 const grade = (rank) => (rank <= 3 ? 3 : rank <= 6 ? 2 : rank <= 8 ? 1 : 0);
+let rowsQC = null;
 function rows(field) {
   const out = [], hc = hostCounts();
+  const big = (t) => { t = norm(t).replace(/\s+/g, ''); const b = new Set(); for (let i = 0; i < t.length - 1; i++) b.add(t.slice(i, i + 2)); return b; };
+  rowsQC = rowsQC || {};
+  const qc = (rowsQC[field] = { queries: 0, used: 0, offtopic: 0, too_few_pages: 0 });
   for (const it of seed) {
     if (field && it.f !== field) continue;
+    qc.queries++;
+    // 品質チェック：日本語のページが4件未満の検索語は使わない。
+    // 意味違い対策：取れた上位5件のタイトルに検索語の文字（2文字の並び）が1つも入っていなければ使わない
+    const got = it.r.filter(([, u]) => pages[u] && pages[u].feat && JP.test(pages[u].feat.title));
+    if (got.length < 4) { qc.too_few_pages++; continue; }
+    const qb = big(it.q);
+    const hit = got.slice(0, 5).filter(([, u]) => [...big(pages[u].feat.title)].some((b) => qb.has(b))).length;
+    if (hit === 0) { qc.offtopic++; continue; }
+    qc.used++;
     for (const [rank, u] of it.r) {
       const p = pages[u];
       if (!p || !p.feat || !JP.test(p.feat.title)) continue;
@@ -376,7 +389,7 @@ function train() {
     }
     const hosts = {}; for (const r of top) hosts[r.host] = (hosts[r.host] || 0) + 1;
     out.fields[f] = {
-      rows: data.length, top3: top.length, queries: new Set(data.map((r) => r.q)).size,
+      quality: rowsQC && rowsQC[f], rows: data.length, top3: top.length, queries: new Set(data.map((r) => r.q)).size,
       // 答え合わせ：AUC（0.5=当てずっぽう、1.0=全部当たり）と NDCG@3（検索語ごとの上位3件の並びの正しさ）
       scores, best_model: best,
       importance_gbdt: gb.importance, importance_lambdamart: lm.importance,
