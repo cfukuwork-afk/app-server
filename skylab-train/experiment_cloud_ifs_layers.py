@@ -320,6 +320,9 @@ for g in REG:
         rr['rule_hc13_better'] = all(str(L) in rr and rr[str(L)]['ci_B4M_loso_vs_B4L_loso'][1] < 0 for L in LEADS)
         rr['rule_hc13_not_worse'] = all(str(L) in rr and rr[str(L)]['ci_B4M_loso_vs_B4L_loso'][1] <= 0.002 for L in LEADS)
         print('RULE_HC13', g, rr['rule_hc13_better'], rr['rule_hc13_not_worse'], flush=True)
+        # H-C18（2026-12-25 事前登録）：B4M_loso − DEP の区間の上限が 1・2・3 日先のすべてで 0 未満
+        rr['rule_pass_b4m'] = all(str(L) in rr and rr[str(L)]['ci_vs_DEP']['B4M_loso'][1] < 0 for L in LEADS)
+        print('RULE_B4M', g, rr['rule_pass_b4m'], flush=True)
     print('RULE', g, res['regions'][g]['rule_pass'], flush=True)
 
 os.makedirs(OUT, exist_ok=True)

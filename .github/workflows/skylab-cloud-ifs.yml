@@ -12,6 +12,7 @@ on:
       from_run: {description: 'IFS を取得済みの実行 ID（指定すると取得を飛ばす）', default: ''}
       tag: {description: '結果の保存先 results/cloud_ifs<tag>', default: ''}
       variant: {description: '追加の比較（hc13：IFS の中層を別の区分にした表）', default: ''}
+      dump_prefix: {description: '雲の行の artifact の接頭辞（ctr：skylab-cloud-pool、cex：skylab-cloud-expand）', default: 'ctr'}
 permissions:
   contents: write
   actions: read
@@ -31,18 +32,18 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        name: [uk, europe, nordic_arctic, japan, arctic_na, us]
+        name: [uk, europe, nordic_arctic, japan, arctic_na, us, east_asia, canada_s, mexico_ca, mideast, europe_ext]
     steps:
       - uses: actions/checkout@v4
-        if: contains(inputs.regions, matrix.name)
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
       - uses: actions/download-artifact@v4
-        if: contains(inputs.regions, matrix.name)
-        with: {path: skylab-train/dumps, name: 'ctr-${{ matrix.name }}', run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        with: {path: skylab-train/dumps, name: '${{ inputs.dump_prefix }}-${{ matrix.name }}', run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
       - name: fetch
-        if: contains(inputs.regions, matrix.name)
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
         run: cd skylab-train && MODE=fetch REGION=${{ matrix.name }} IFS_MODEL=${{ inputs.ifs_model }} STEP=${{ inputs.step }} DUMPS=dumps OUT=out python3 experiment_cloud_ifs_layers.py
       - uses: actions/upload-artifact@v4
-        if: contains(inputs.regions, matrix.name)
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
         with: {name: 'ifs-${{ matrix.name }}', path: 'skylab-train/out/ifs_${{ matrix.name }}.json.gz', retention-days: 30}
   eval:
     needs: fetch
@@ -55,7 +56,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install scikit-learn numpy
       - uses: actions/download-artifact@v4
-        with: {path: skylab-train/dumps, pattern: 'ctr-*', run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+        with: {path: skylab-train/dumps, pattern: '${{ inputs.dump_prefix }}-*', run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
       - uses: actions/download-artifact@v4
         if: inputs.from_run == ''
         with: {path: skylab-train/ifs, pattern: 'ifs-*'}
