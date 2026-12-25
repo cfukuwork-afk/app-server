@@ -25,7 +25,6 @@ const BACKUP_KEY_SHA256 = '592971e21a901292939a6c71b1a33bc160398b7c2801ce8ffe293
 const REPORT_FILE = path.join(DATA, 'report.json');
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJSON = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v)); fs.renameSync(f + '.tmp', f); };
-let pages = readJSON(PAGES_FILE, {}); // url -> { at, ok, err, feat, history:[{at, modified}] }
 // メモリを食わないよう、保存する文章は短くする（見出し400字・書き出し150字・説明120字）
 // 切り出した文字列は元のページ全体をメモリに残してしまうので、複製して切り離す（これが無いと1件ごとに約0.5MB増えていた）
 const own = (t) => Buffer.from(t, 'utf8').toString('utf8');
@@ -35,12 +34,74 @@ const trimFeat = (f) => {
   for (const k of Object.keys(f)) if (typeof f[k] === 'string') f[k] = own(f[k]);
   return f;
 };
-for (const p of Object.values(pages)) trimFeat(p.feat);
-// pages は大きいので、1つの大きな文字列にせず少しずつ書く
+// ページの記録 { at, ok, err, feat, history:[{at, modified}] } は pages.json（{"url":記録,…}）に置いたままにして、
+// メモリには「いつ取ったか・特徴があるか・ファイルのどこにあるか」だけを持つ（全部をメモリに載せると、9万ページほどで起動できなくなる）
+// pages: url -> { at, has, v, o:位置, n:長さ, rec:まだ保存していない記録 }
+const entry = (rec, o = 0, n = 0) => ({ at: rec.at, has: !!rec.feat, v: rec.feat ? rec.feat.v : 0, o, n, rec: null });
+const fresh = (rec) => { const e = entry(rec); e.rec = rec; return e; };
+let pagesFd = null, recBuf = Buffer.allocUnsafe(1 << 16);
+function readRec(p) {
+  if (p.rec) return p.rec;
+  if (recBuf.length < p.n) recBuf = Buffer.allocUnsafe(p.n * 2);
+  if (fs.readSync(pagesFd, recBuf, 0, p.n, p.o) !== p.n) throw new Error('pages.json が短い');
+  return JSON.parse(recBuf.toString('utf8', 0, p.n));
+}
+// 起動時：ファイルを1MBずつ読み、1件ごとの位置を調べる
+function loadPages() {
+  const out = {};
+  try { pagesFd = fs.openSync(PAGES_FILE, 'r'); } catch { return out; }
+  try {
+    const chunk = Buffer.allocUnsafe(1 << 20);
+    let buf = Buffer.alloc(0), base = 0, i = 0, depth = 0, str = false, esc = false, from = -1, key = null;
+    for (;;) {
+      const got = fs.readSync(pagesFd, chunk, 0, chunk.length, base + buf.length);
+      if (!got) break;
+      buf = Buffer.concat([buf, chunk.subarray(0, got)]);
+      for (; i < buf.length; i++) {
+        const c = buf[i];
+        if (str) {
+          if (esc) esc = false; else if (c === 92) esc = true;
+          else if (c === 34) { str = false; if (depth === 1) { key = JSON.parse(buf.toString('utf8', from, i + 1)); from = -1; } }
+        } else if (c === 34) { str = true; if (depth === 1) from = i; }
+        else if (c === 123 || c === 91) { if (++depth === 2) from = i; }
+        else if (c === 125 || c === 93) { if (--depth === 1) { out[key] = entry(JSON.parse(buf.toString('utf8', from, i + 1)), base + from, i + 1 - from); from = -1; } }
+      }
+      const keep = from >= 0 ? from : i; // 読み終えたところまで捨てる
+      buf = Buffer.from(buf.subarray(keep)); base += keep; i -= keep; if (from >= 0) from = 0;
+    }
+  } catch (e) { console.error('pages.json の読み込みが途中で止まった', e.message); }
+  return out;
+}
+let pages = loadPages();
+// 保存済みの記録は古いファイルからそのまま写し、新しい記録だけ書き足す。書き終えてから入れ替える
 function savePages() {
-  const fd = fs.openSync(PAGES_FILE + '.tmp', 'w'); let buf = '{', first = true;
-  for (const k in pages) { buf += (first ? '' : ',') + JSON.stringify(k) + ':' + JSON.stringify(pages[k]); first = false; if (buf.length > 1 << 20) { fs.writeSync(fd, buf); buf = ''; } }
-  fs.writeSync(fd, buf + '}'); fs.closeSync(fd); fs.renameSync(PAGES_FILE + '.tmp', PAGES_FILE);
+  const tmp = PAGES_FILE + '.tmp', fd = fs.openSync(tmp, 'w'), pos = [];
+  const buf = Buffer.allocUnsafe(1 << 20); let len = 0, at = 0;
+  const put = (b) => {
+    if (len + b.length > buf.length) { fs.writeSync(fd, buf, 0, len); len = 0; }
+    if (b.length > buf.length) fs.writeSync(fd, b); else { b.copy(buf, len); len += b.length; }
+    at += b.length;
+  };
+  const win = Buffer.allocUnsafe(1 << 20); let wo = 0, wn = 0;
+  const old = (p) => {
+    if (p.n > win.length) return Buffer.from(JSON.stringify(readRec(p)));
+    if (p.o < wo || p.o + p.n > wo + wn) { wo = p.o; wn = fs.readSync(pagesFd, win, 0, win.length, wo); if (wn < p.n) throw new Error('pages.json が短い'); }
+    return win.subarray(p.o - wo, p.o - wo + p.n);
+  };
+  try {
+    let sep = '{';
+    for (const k in pages) {
+      const p = pages[k];
+      put(Buffer.from(sep + JSON.stringify(k) + ':')); sep = ',';
+      const b = p.rec ? Buffer.from(JSON.stringify(p.rec)) : old(p);
+      pos.push(at, b.length); put(b);
+    }
+    put(Buffer.from(sep === '{' ? '{}' : '}'));
+    if (len) fs.writeSync(fd, buf, 0, len);
+  } finally { fs.closeSync(fd); }
+  if (pagesFd !== null) { fs.closeSync(pagesFd); pagesFd = null; }
+  try { fs.renameSync(tmp, PAGES_FILE); } finally { pagesFd = fs.openSync(PAGES_FILE, 'r'); }
+  let j = 0; for (const k in pages) { const p = pages[k]; p.o = pos[j++]; p.n = pos[j++]; p.rec = null; }
 }
 let report = readJSON(REPORT_FILE, null);
 
@@ -179,7 +240,7 @@ function nextUrl() {
   let pick = null;
   for (const u of allUrls()) {
     const p = pages[u];
-    if (p && now - p.at < REFETCH_MS && !(p.feat && p.feat.v !== 2)) continue; // 古い形の特徴は取り直す
+    if (p && now - p.at < REFETCH_MS && !(p.has && p.v !== 2)) continue; // 古い形の特徴は取り直す
     let host; try { host = new URL(u).host; } catch { continue; }
     if (now - (lastHost.get(host) || 0) < SAME_HOST_MS) continue;
     if (!p) return u;               // まだ取っていないものを先に
@@ -192,7 +253,7 @@ async function crawlOne() {
   if (!u) return false;
   const host = new URL(u).host;
   lastHost.set(host, Date.now());
-  const prev = pages[u] || { history: [] };
+  const prev = pages[u] ? readRec(pages[u]) : { history: [] };
   const rec = { at: Date.now(), ok: 0, history: prev.history || [] };
   try {
     if (!(await allowed(u))) { rec.err = 'robots'; crawlState.skipped++; }
@@ -214,7 +275,7 @@ async function crawlOne() {
     }
   } catch (e) { rec.err = e.name || 'error'; crawlState.errors++; }
   if (!rec.ok && prev.feat) rec.feat = prev.feat; // 取れなかったときは前回の形を残す
-  pages[u] = rec;
+  pages[u] = fresh(rec);
   crawlState.last = new Date().toISOString();
   if (rec.ok && crawlState.fetched % 3000 === 0) setTimeout(() => train().catch(() => {}), 1000); // 3000件ごとに学習し直す
   if (++dirty >= 100) { savePages(); dirty = 0; }
@@ -268,7 +329,7 @@ function hostCounts() {
 }
 const grade = (rank) => (rank <= 3 ? 3 : rank <= 6 ? 2 : rank <= 8 ? 1 : 0);
 let rowsQC = null;
-function rows(field) {
+async function rows(field) {
   const out = [], hc = hostCounts();
   const big = (t) => { t = norm(t).replace(/\s+/g, ''); const b = new Set(); for (let i = 0; i < t.length - 1; i++) b.add(t.slice(i, i + 2)); return b; };
   rowsQC = rowsQC || {};
@@ -278,17 +339,17 @@ function rows(field) {
     qc.queries++;
     // 品質チェック：日本語のページが4件未満の検索語は使わない。
     // 意味違い対策：取れた上位5件のタイトルに検索語の文字（2文字の並び）が1つも入っていなければ使わない
-    const got = it.r.filter(([, u]) => pages[u] && pages[u].feat && JP.test(pages[u].feat.title));
+    if (due()) await tick();
+    const got = [];
+    for (const [rank, u] of it.r) { const p = pages[u], feat = p && p.has && readRec(p).feat; if (feat && JP.test(feat.title)) got.push([rank, u, feat]); }
     if (got.length < 4) { qc.too_few_pages++; continue; }
     const qb = big(it.q);
-    const hit = got.slice(0, 5).filter(([, u]) => [...big(pages[u].feat.title)].some((b) => qb.has(b))).length;
+    const hit = got.slice(0, 5).filter(([, , feat]) => [...big(feat.title)].some((b) => qb.has(b))).length;
     if (hit === 0) { qc.offtopic++; continue; }
     qc.used++;
-    for (const [rank, u] of it.r) {
-      const p = pages[u];
-      if (!p || !p.feat || !JP.test(p.feat.title)) continue;
+    for (const [rank, u, feat] of got) {
       const host = new URL(u).host;
-      out.push({ y: rank <= 3 ? 1 : 0, rel: grade(rank), rank, g: it.g, q: it.q, host, x: vec(p.feat, it.collected, Math.log2(1 + Math.max(0, (hc.get(host) || 1) - 1)), it.q) });
+      out.push({ y: rank <= 3 ? 1 : 0, rel: grade(rank), rank, g: it.g, q: it.q, host, x: vec(feat, it.collected, Math.log2(1 + Math.max(0, (hc.get(host) || 1) - 1)), it.q) });
     }
   }
   return out;
@@ -449,10 +510,10 @@ async function train() {
 }
 async function trainInner() {
   const fields = [...new Set(seed.map((it) => it.f))];
-  const out = { trained_at: new Date().toISOString(), pages_total: allUrls().length, pages_done: Object.values(pages).filter((p) => p.feat).length, models: Object.keys(MODELS).concat('ensemble'), fields: {} };
+  const out = { trained_at: new Date().toISOString(), pages_total: allUrls().length, pages_done: Object.values(pages).filter((p) => p.has).length, models: Object.keys(MODELS).concat('ensemble'), fields: {} };
   for (const f of fields) {
     await tick();
-    const data = rows(f);
+    const data = await rows(f);
     if (data.length < 150) { out.fields[f] = { rows: data.length, note: 'データが少ないので学習していません（150件から）' }; continue; }
     // 検索語ごとに分けて、5分の1を答え合わせ用に取っておく
     const isTest = (q) => [...q].reduce((s, c) => s + c.charCodeAt(0), 0) % 5 === 0;
@@ -527,7 +588,7 @@ function progressHtml() {
       <td>${esc(lift)}<br><small>外した検索語：意味違い ${q.offtopic || 0}・ページ不足 ${q.too_few_pages || 0}</small></td></tr>`;
   }).join('');
   const all = pct(tu, GOAL * Math.max(1, fields.length));
-  const doneAll = Object.values(pages).filter((p) => p.feat).length, total = allUrls().length;
+  const doneAll = Object.values(pages).filter((p) => p.has).length, total = allUrls().length;
   const R = 70, C = 2 * Math.PI * R;
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="60"><title>seolab 進み具合</title><meta name="robots" content="noindex">
@@ -578,12 +639,12 @@ http.createServer((req, res) => {
   }
   if (u.pathname === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true }));
   if (u.pathname === '/status') {
-    const done = Object.values(pages).filter((p) => p.feat).length;
+    const done = Object.values(pages).filter((p) => p.has).length;
     return res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify({ queries: seed.length, urls: allUrls().length, done, crawl: crawlState, trained_at: report && report.trained_at, mem_mb: Object.fromEntries(Object.entries(process.memoryUsage()).map(([k, v]) => [k, Math.round(v / 1048576)])), up_min: Math.round(process.uptime() / 60), host_mb: hostMem() }));
   }
   if (u.pathname === '/sample.json') {
-    const last = Object.entries(pages).filter(([, p]) => p.feat).sort((a, c) => c[1].at - a[1].at).slice(0, Math.min(50, Number(u.searchParams.get('n')) || 10));
-    return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify(last.map(([url, p]) => ({ url, at: new Date(p.at).toISOString(), ...p.feat }))));
+    const last = Object.entries(pages).filter(([, p]) => p.has).sort((a, c) => c[1].at - a[1].at).slice(0, Math.min(50, Number(u.searchParams.get('n')) || 10));
+    return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify(last.map(([url, p]) => ({ url, at: new Date(p.at).toISOString(), ...readRec(p).feat }))));
   }
   if (u.pathname === '/report.json') return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify(report || { note: 'まだ学習していません' }));
   if (u.pathname === '/robots.txt') return res.writeHead(200, { 'Content-Type': 'text/plain' }).end('User-agent: *\nDisallow: /\n');
@@ -600,4 +661,4 @@ let trainedFetched = 0; // 30分ごとに、前回から新しく取れたペー
 setInterval(() => { if (crawlState.fetched !== trainedFetched) { trainedFetched = crawlState.fetched; train().catch(() => {}); } }, 30 * 60e3).unref();
 }
 if (require.main === module) start();
-module.exports = { features, train, setPages: (p) => { pages = p; }, getReport: () => report };
+module.exports = { features, train, setPages: (p) => { pages = Object.fromEntries(Object.entries(p).map(([u, rec]) => [u, fresh(rec)])); }, savePages, getReport: () => report };
