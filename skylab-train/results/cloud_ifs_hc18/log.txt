@@ -1,0 +1,32 @@
+regions ['canada_s', 'east_asia', 'europe_ext', 'mexico_ca', 'mideast']
+canada_s 1 {"DEP": 0.1317, "I_tot": 0.1533, "I_2d": 0.1485, "B4L": 0.128, "B4L_loso": 0.1283, "I_3d": 0.1527, "B4M": 0.129, "B4M_loso": 0.1293, "climatology": 0.2324} n 27795 ci [-0.0047, -0.0023] hc13 [0.0006, 0.0014]
+canada_s 2 {"DEP": 0.144, "I_tot": 0.1656, "I_2d": 0.1616, "B4L": 0.1406, "B4L_loso": 0.1407, "I_3d": 0.1634, "B4M": 0.1409, "B4M_loso": 0.141, "climatology": 0.2316} n 28055 ci [-0.0046, -0.0021] hc13 [-0.0001, 0.0008]
+canada_s 3 {"DEP": 0.1609, "I_tot": 0.18, "I_2d": 0.1768, "B4L": 0.1559, "B4L_loso": 0.1561, "I_3d": 0.1786, "B4M": 0.1562, "B4M_loso": 0.1563, "climatology": 0.2342} n 27706 ci [-0.0064, -0.0031] hc13 [-0.0001, 0.0007]
+RULE_HC13 canada_s False True
+RULE_B4M canada_s True
+RULE canada_s True
+east_asia 1 {"DEP": 0.1836, "I_tot": 0.1828, "I_2d": 0.1693, "B4L": 0.1688, "B4L_loso": 0.1775, "I_3d": 0.153, "B4M": 0.1555, "B4M_loso": 0.163, "climatology": 0.1882} n 33351 ci [-0.0094, -0.0028] hc13 [-0.0176, -0.0119]
+east_asia 2 {"DEP": 0.1897, "I_tot": 0.19, "I_2d": 0.178, "B4L": 0.1762, "B4L_loso": 0.1846, "I_3d": 0.1661, "B4M": 0.1649, "B4M_loso": 0.1719, "climatology": 0.197} n 33633 ci [-0.0086, -0.0014] hc13 [-0.0155, -0.0098]
+east_asia 3 {"DEP": 0.1926, "I_tot": 0.1931, "I_2d": 0.1813, "B4L": 0.1774, "B4L_loso": 0.1842, "I_3d": 0.1731, "B4M": 0.1686, "B4M_loso": 0.175, "climatology": 0.2027} n 33260 ci [-0.0116, -0.0051] hc13 [-0.0117, -0.0066]
+RULE_HC13 east_asia True True
+RULE_B4M east_asia True
+RULE east_asia True
+europe_ext 1 {"DEP": 0.1601, "I_tot": 0.1719, "I_2d": 0.1445, "B4L": 0.1419, "B4L_loso": 0.1448, "I_3d": 0.1321, "B4M": 0.1322, "B4M_loso": 0.1347, "climatology": 0.1957} n 27753 ci [-0.0181, -0.0126] hc13 [-0.012, -0.0084]
+europe_ext 2 {"DEP": 0.171, "I_tot": 0.1814, "I_2d": 0.1572, "B4L": 0.1551, "B4L_loso": 0.1578, "I_3d": 0.1456, "B4M": 0.1465, "B4M_loso": 0.1486, "climatology": 0.1899} n 28040 ci [-0.016, -0.0104] hc13 [-0.0108, -0.0074]
+europe_ext 3 {"DEP": 0.1742, "I_tot": 0.1858, "I_2d": 0.1687, "B4L": 0.161, "B4L_loso": 0.1636, "I_3d": 0.1598, "B4M": 0.1542, "B4M_loso": 0.1567, "climatology": 0.1961} n 27629 ci [-0.0135, -0.0081] hc13 [-0.0086, -0.0054]
+RULE_HC13 europe_ext True True
+RULE_B4M europe_ext True
+RULE europe_ext True
+mexico_ca 1 {"DEP": 0.201, "I_tot": 0.2062, "I_2d": 0.2035, "B4L": 0.1953, "B4L_loso": 0.2195, "I_3d": 0.2042, "B4M": 0.1944, "B4M_loso": 0.2195, "climatology": 0.2161} n 15576 ci [0.0159, 0.0213] hc13 [-0.0007, 0.0006]
+mexico_ca 2 {"DEP": 0.2052, "I_tot": 0.2102, "I_2d": 0.2088, "B4L": 0.2008, "B4L_loso": 0.2261, "I_3d": 0.2082, "B4M": 0.2001, "B4M_loso": 0.2261, "climatology": 0.215} n 16239 ci [0.018, 0.0237] hc13 [-0.0006, 0.0008]
+mexico_ca 3 {"DEP": 0.2174, "I_tot": 0.2184, "I_2d": 0.2164, "B4L": 0.2117, "B4L_loso": 0.239, "I_3d": 0.2151, "B4M": 0.2101, "B4M_loso": 0.2377, "climatology": 0.2173} n 15565 ci [0.0184, 0.0246] hc13 [-0.0021, -0.0004]
+RULE_HC13 mexico_ca False True
+RULE_B4M mexico_ca False
+RULE mexico_ca False
+mideast 1 {"DEP": 0.0846, "I_tot": 0.0969, "I_2d": 0.0803, "B4L": 0.0731, "B4L_loso": 0.0775, "I_3d": 0.0798, "B4M": 0.0725, "B4M_loso": 0.0771, "climatology": 0.1078} n 24846 ci [-0.0104, -0.0043] hc13 [-0.0015, 0.0008]
+mideast 2 {"DEP": 0.0803, "I_tot": 0.0942, "I_2d": 0.0785, "B4L": 0.0711, "B4L_loso": 0.0749, "I_3d": 0.0782, "B4M": 0.0702, "B4M_loso": 0.0741, "climatology": 0.0972} n 25066 ci [-0.0078, -0.0031] hc13 [-0.002, 0.0005]
+mideast 3 {"DEP": 0.0923, "I_tot": 0.1022, "I_2d": 0.0854, "B4L": 0.0827, "B4L_loso": 0.087, "I_3d": 0.0839, "B4M": 0.0817, "B4M_loso": 0.0863, "climatology": 0.1029} n 24790 ci [-0.0079, -0.0027] hc13 [-0.0017, 0.0003]
+RULE_HC13 mideast False True
+RULE_B4M mideast True
+RULE mideast True
+done
