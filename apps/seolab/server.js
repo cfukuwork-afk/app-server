@@ -162,6 +162,14 @@ function decode(buf, ctype) {
   try { return new TextDecoder(cs).decode(buf); } catch { return buf.toString('utf8'); }
 }
 
+// サーバー全体のメモリ（MB）。上限を決めるときの目安
+function hostMem() {
+  try {
+    const m = Object.fromEntries(fs.readFileSync('/proc/meminfo', 'utf8').split('\n').map((l) => l.split(/:\s+/)).filter((x) => x.length === 2).map(([k, v]) => [k, Math.round(parseInt(v, 10) / 1024)]));
+    return { total: m.MemTotal, available: m.MemAvailable, swap_total: m.SwapTotal, swap_free: m.SwapFree };
+  } catch { return null; }
+}
+
 // ---------- 取りに行く係（ずっと少しずつ動く） ----------
 const lastHost = new Map();
 let crawlState = { running: false, last: null, fetched: 0, skipped: 0, errors: 0 };
@@ -552,7 +560,7 @@ http.createServer((req, res) => {
   if (u.pathname === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true }));
   if (u.pathname === '/status') {
     const done = Object.values(pages).filter((p) => p.feat).length;
-    return res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify({ queries: seed.length, urls: allUrls().length, done, crawl: crawlState, trained_at: report && report.trained_at, mem_mb: Object.fromEntries(Object.entries(process.memoryUsage()).map(([k, v]) => [k, Math.round(v / 1048576)])), up_min: Math.round(process.uptime() / 60) }));
+    return res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }).end(JSON.stringify({ queries: seed.length, urls: allUrls().length, done, crawl: crawlState, trained_at: report && report.trained_at, mem_mb: Object.fromEntries(Object.entries(process.memoryUsage()).map(([k, v]) => [k, Math.round(v / 1048576)])), up_min: Math.round(process.uptime() / 60), host_mb: hostMem() }));
   }
   if (u.pathname === '/sample.json') {
     const last = Object.entries(pages).filter(([, p]) => p.feat).sort((a, c) => c[1].at - a[1].at).slice(0, Math.min(50, Number(u.searchParams.get('n')) || 10));
