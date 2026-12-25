@@ -19,7 +19,7 @@ jobs:
         run: cd skylab-aurora && OUT=out python probe_aurora.py 2>&1 | tail -150
       - name: kp27
         if: inputs.mode == 'kp27'
-        run: pip install numpy scikit-learn && cd skylab-aurora && OUT=out python experiment_kp27.py 2>&1 | tail -60
+        run: pip install numpy scikit-learn && cd skylab-aurora && mkdir -p out && (OUT=out python experiment_kp27.py > out/log.txt 2>&1; tail -60 out/log.txt)
       - name: save
         if: always()
         run: |

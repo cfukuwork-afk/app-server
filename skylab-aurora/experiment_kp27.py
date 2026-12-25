@@ -13,7 +13,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 
 OUT = os.environ.get('OUT', 'out'); os.makedirs(OUT, exist_ok=True)
 URL = 'https://kp.gfz-potsdam.de/app/files/Kp_ap_since_1932.txt'
-txt = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'SkyLab research (non-commercial)'}), timeout=120).read().decode()
+txt = open(os.environ['KP_FILE']).read() if os.environ.get('KP_FILE') else urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'SkyLab research (non-commercial)'}), timeout=120).read().decode()
 day = {}
 for line in txt.splitlines():
     if not line.strip() or line.startswith('#'):
