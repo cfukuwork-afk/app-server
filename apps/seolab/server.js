@@ -223,6 +223,7 @@ async function crawlOne() {
 async function crawlLoop() {
   crawlState.running = true;
   for (;;) {
+    if (training) { await new Promise((r) => setTimeout(r, 1000)); continue; } // 学習中は取りに行かない（メモリを増やさない）
     let did = false;
     try { did = await crawlOne(); } catch { /* 次へ */ }
     await new Promise((r) => setTimeout(r, did ? GAP_MS : 60000));
@@ -230,6 +231,10 @@ async function crawlLoop() {
 }
 
 // ---------- 学習 ----------
+// 学習の合間に、ほかの応答（/health など）を通す。長く止まると見張り（watchdog.sh）に再起動されてしまう
+let training = false, lastTick = 0;
+const tick = () => new Promise((r) => setImmediate(() => { lastTick = Date.now(); r(); }));
+const due = () => Date.now() - lastTick > 200;
 // いろいろな方式を同じ答え合わせで比べ、いちばん当たるものと、全部を合わせた多数決を出す
 //  ロジスティック回帰 / 勾配ブースティング木 / LambdaMART（並び順を学ぶ） / ランダムフォレスト / k近傍法 / アンサンブル
 const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'desc_len', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title', 'q_in_heads', 'q_in_lead', 'q_in_desc', 'author', 'time_tag', 'article_ld', 'review_ld', 'img_alt', 'h1_title', 'sponsored', 'ads', 'cite_official', 'title_bracket', 'title_power', 'title_neg', 'para_avg', 'lead_num'];
@@ -297,9 +302,10 @@ let seedR = 12345;
 const rnd = () => ((seedR = (seedR * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 // ロジスティック回帰（向きを読む用）
-function fitLogistic(data, iters = 600, lr = 0.1, l2 = 0.01) {
+async function fitLogistic(data, iters = 600, lr = 0.1, l2 = 0.01) {
   const z = standardizer(data), X = data.map(z), k = FEATS.length, w = new Array(k).fill(0); let b = 0;
   for (let t = 0; t < iters; t++) {
+    if (due()) await tick();
     const gw = new Array(k).fill(0); let gb = 0;
     for (let n = 0; n < X.length; n++) { const e = 1 / (1 + Math.exp(-(b + X[n].reduce((s, v, i) => s + v * w[i], 0)))) - data[n].y; gb += e; for (let i = 0; i < k; i++) gw[i] += e * X[n][i]; }
     b -= lr * gb / X.length; for (let i = 0; i < k; i++) w[i] -= lr * (gw[i] / X.length + l2 * w[i]);
@@ -345,11 +351,12 @@ const walk = (nd, bi) => { while (nd.fi !== undefined) nd = bi[nd.fi] <= nd.b ? 
 const importance = (gainBy) => { const t = gainBy.reduce((s, v) => s + v, 0) || 1; return FEATS.map((f, i) => [f, Number((100 * gainBy[i] / t).toFixed(1))]).sort((a, c) => c[1] - a[1]); };
 
 // 勾配ブースティング木（1〜3位に入るかを当てる）
-function fitGBDT(data, { trees = 250, depth = 3, lr = 0.08, minLeaf = 25, sub = 0.8 } = {}) {
+async function fitGBDT(data, { trees = 250, depth = 3, lr = 0.08, minLeaf = 25, sub = 0.8 } = {}) {
   const bn = binner(data), B = data.map(bn.bin), n = data.length, gainBy = new Array(FEATS.length).fill(0);
   const p0 = Math.min(0.99, Math.max(0.01, data.reduce((s, r) => s + r.y, 0) / n)), base = Math.log(p0 / (1 - p0));
   const F = new Array(n).fill(base), forest = [];
   for (let t = 0; t < trees; t++) {
+    if (due()) await tick();
     const g = new Array(n), h = new Array(n);
     for (let i = 0; i < n; i++) { const p = 1 / (1 + Math.exp(-F[i])); g[i] = p - data[i].y; h[i] = Math.max(p * (1 - p), 1e-6); }
     const idx = []; for (let i = 0; i < n; i++) if (rnd() < sub) idx.push(i);
@@ -361,13 +368,14 @@ function fitGBDT(data, { trees = 250, depth = 3, lr = 0.08, minLeaf = 25, sub = 
 }
 
 // LambdaMART（同じ検索語の中での並び順そのものを学ぶ。NDCG を直接よくする）
-function fitLambdaMART(data, { trees = 200, depth = 3, lr = 0.08, minLeaf = 20 } = {}) {
+async function fitLambdaMART(data, { trees = 200, depth = 3, lr = 0.08, minLeaf = 20 } = {}) {
   const bn = binner(data), B = data.map(bn.bin), n = data.length, gainBy = new Array(FEATS.length).fill(0);
   const groups = new Map(); data.forEach((r, i) => { if (!groups.has(r.q)) groups.set(r.q, []); groups.get(r.q).push(i); });
   const G = [...groups.values()].filter((ix) => ix.length >= 2);
   const F = new Array(n).fill(0), forest = [];
   const gain = (rel) => (2 ** rel - 1), disc = (pos) => 1 / Math.log2(pos + 2);
   for (let t = 0; t < trees; t++) {
+    if (due()) await tick();
     const g = new Array(n).fill(0), h = new Array(n).fill(0);
     for (const ix of G) {
       const order = [...ix].sort((a, c) => F[c] - F[a]); const pos = new Map(order.map((i, p) => [i, p]));
@@ -387,11 +395,12 @@ function fitLambdaMART(data, { trees = 200, depth = 3, lr = 0.08, minLeaf = 20 }
 }
 
 // ランダムフォレスト（たくさんの深い木の多数決。特徴は毎回ランダムに一部だけ見る）
-function fitForest(data, { trees = 120, depth = 8, minLeaf = 8 } = {}) {
+async function fitForest(data, { trees = 120, depth = 8, minLeaf = 8 } = {}) {
   const bn = binner(data), B = data.map(bn.bin), n = data.length, gainBy = new Array(FEATS.length).fill(0);
   const p0 = data.reduce((s, r) => s + r.y, 0) / n, g = data.map((r) => p0 - r.y), h = new Array(n).fill(1), forest = [];
   const mtry = Math.max(2, Math.round(Math.sqrt(FEATS.length)));
   for (let t = 0; t < trees; t++) {
+    if (due()) await tick();
     const idx = Array.from({ length: n }, () => Math.floor(rnd() * n));
     forest.push(buildTree(B, g, h, idx, bn.edges, { depth, minLeaf, mtry, gainBy }));
   }
@@ -425,11 +434,15 @@ function ndcg3(data, predict) {
 }
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const r3 = (v) => (v == null ? null : Number(v.toFixed(3)));
-function rankScaler(data, predict) { const v = data.map(predict).sort((a, c) => a - c); return (r) => { const p = predict(r); let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < p) lo = m + 1; else hi = m; } return lo / v.length; }; }
+function rankScaler(data, predict) { const v = data.map(predict).sort((a, c) => a - c); return (r, p = predict(r)) => { let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < p) lo = m + 1; else hi = m; } return lo / v.length; }; }
 const MODELS = { logistic: fitLogistic, gbdt: fitGBDT, lambdamart: fitLambdaMART, forest: fitForest, knn: fitKNN };
 
-const tick = () => new Promise((r) => setImmediate(r)); // 学習の合間に、ほかの応答（/health など）を通す
-let training = false;
+// 採点の前に、予測を1ページ1回だけ計算しておく（並べ替えのたびに計算し直すと、knn などで何分も応答できなくなる）
+async function scored(data, predict) {
+  const m = new Map();
+  for (const r of data) { m.set(r, predict(r)); if (due()) await tick(); }
+  return (r) => m.get(r);
+}
 async function train() {
   if (training) return; training = true;
   try { await trainInner(); } finally { training = false; }
@@ -447,18 +460,24 @@ async function trainInner() {
     const scores = {}, fitted = {};
     for (const [name, fit] of Object.entries(MODELS)) {
       await tick();
-      const t0 = Date.now(); const m = fit(trainSet); fitted[name] = m;
-      scores[name] = { test_auc: r3(auc(testSet, m.predict)), test_ndcg3: r3(ndcg3(testSet, m.predict)), sec: (Date.now() - t0) / 1000 };
+      const t0 = Date.now(); const m = await fit(trainSet); fitted[name] = m;
+      const pr = await scored(testSet, m.predict);
+      scores[name] = { test_auc: r3(auc(testSet, pr)), test_ndcg3: r3(ndcg3(testSet, pr)), sec: (Date.now() - t0) / 1000 };
     }
     // アンサンブル：木の3つ（gbdt・lambdamart・forest）の順位を平均する
-    const sc = ['gbdt', 'lambdamart', 'forest'].map((nm) => rankScaler(trainSet, fitted[nm].predict));
+    const sc = [];
+    for (const nm of ['gbdt', 'lambdamart', 'forest']) {
+      const scale = rankScaler(trainSet, await scored(trainSet, fitted[nm].predict)), pr = await scored(testSet, fitted[nm].predict);
+      sc.push(await scored(testSet, (r) => scale(r, pr(r))));
+    }
     const ens = (r) => sc.reduce((s, fn) => s + fn(r), 0) / sc.length;
     scores.ensemble = { test_auc: r3(auc(testSet, ens)), test_ndcg3: r3(ndcg3(testSet, ens)) };
     // 比べる基準：でたらめに並べた場合（20回の平均）。これを上回らないと意味がない
-    { const rs = new Map(testSet.map((r) => [r, 0])); let a = 0, nd = 0; for (let t = 0; t < 20; t++) { for (const r of testSet) rs.set(r, rnd()); a += auc(testSet, (r) => rs.get(r)); nd += ndcg3(testSet, (r) => rs.get(r)); } scores.random_baseline = { test_auc: r3(a / 20), test_ndcg3: r3(nd / 20) }; }
+    { const rs = new Map(testSet.map((r) => [r, 0])); let a = 0, nd = 0; for (let t = 0; t < 20; t++) { if (due()) await tick(); for (const r of testSet) rs.set(r, rnd()); a += auc(testSet, (r) => rs.get(r)); nd += ndcg3(testSet, (r) => rs.get(r)); } scores.random_baseline = { test_auc: r3(a / 20), test_ndcg3: r3(nd / 20) }; }
     const best = Object.entries(scores).filter(([k]) => k !== 'random_baseline').sort((a, c) => (c[1].test_ndcg3 || 0) - (a[1].test_ndcg3 || 0))[0][0];
     // 読み取り用は全データで学習し直す
-    const lr = fitLogistic(data), gb = fitGBDT(data), lm = fitLambdaMART(data);
+    const lr = await fitLogistic(data), gb = await fitGBDT(data), lm = await fitLambdaMART(data);
+    await tick();
     const top = data.filter((r) => r.y), low = data.filter((r) => r.rank >= 7);
     const groups = {};
     for (const g of [...new Set(data.map((r) => r.g))]) {
