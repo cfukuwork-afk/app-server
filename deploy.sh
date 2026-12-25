@@ -10,7 +10,7 @@ echo "# このファイルは deploy.sh が自動で作ります。直接は編�
 for conf in "$ROOT"/apps/*/app.conf; do
   [ -f "$conf" ] || continue
   dir=$(dirname "$conf")
-  NAME=""; PORT=""; HOSTS=""; MAIL_PORT=""; NODE_HEAP=""
+  NAME=""; PORT=""; HOSTS=""; MAIL_PORT=""; NODE_HEAP=""; MEMORY_MAX=""
   # shellcheck disable=SC1090
   source "$conf"
   [ -n "$NAME" ] && [ -n "$PORT" ] || continue
@@ -37,7 +37,7 @@ CapabilityBoundingSet=CAP_NET_BIND_SERVICE}
 ExecStart=/usr/bin/node ${NODE_HEAP:+--max-old-space-size=$NODE_HEAP }$dir/server.js
 Restart=always
 RestartSec=3
-MemoryMax=300M
+MemoryMax=${MEMORY_MAX:-300M}
 NoNewPrivileges=true
 ProtectSystem=full
 ReadWritePaths=/srv/data/$NAME
