@@ -1,80 +1,101 @@
 # 2026-12-08：雲量の後処理・観測の性質・確率の較正・地点のまとめ方・冷え込み
-Vannitsem 2021 Statistical postprocessing for weather forecasts review challenges and avenues in a big data world
-Rasp Lerch 2018 Neural networks for postprocessing ensemble weather forecasts
-Gneiting Raftery Westveld Goldman 2005 Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation
-Raftery Gneiting Balabdaoui Polakowski 2005 Using Bayesian model averaging to calibrate forecast ensembles
-Glahn Lowry 1972 The use of model output statistics (MOS) in objective weather forecasting
-Hamill Juras 2006 Measuring forecast skill: is it real skill or is it the varying climatology
-Dai Hemri 2021 Spatially coherent postprocessing of cloud cover ensemble forecasts
-Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
-Wilks 2009 Extending logistic regression to provide full-probability-distribution MOS forecasts
-Messner Mayr Wilks Zeileis 2014 Extending extended logistic regression
-Murphy 1973 A new vector partition of the probability score
-Broecker 2012 Estimating reliability and resolution of probability forecasts through decomposition of the empirical score
-Niculescu-Mizil Caruana 2005 Predicting good probabilities with supervised learning
-Zadrozny Elkan 2002 Transforming classifier scores into accurate multiclass probability estimates
-Kunsch 1989 The jackknife and the bootstrap for general stationary observations
-Hogan Jakob Illingworth 2001 Comparison of ECMWF winter-season cloud fraction with radar-derived values
-Illingworth 2007 Cloudnet continuous evaluation of cloud profiles in seven operational models using ground-based observations
-Ahlgrimm Forbes 2014 Improving the representation of low clouds and drizzle in the ECMWF model based on ARM observations from the Azores
-Hogan Illingworth 2000 Deriving cloud overlap statistics from radar
-Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
-Gustavsson Karlsson Bogren Lindqvist 1998 Development of temperature patterns during clear nights
-Hamill Whitaker 2006 Probabilistic quantitative precipitation forecasts based on reforecast analogs theory and application
-Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
-Lerch Baran 2017 Similarity-based semilocal estimation of post-processing models
-Dabernig Mayr Messner Zeileis 2017 Spatial ensemble post-processing with standardized anomalies
-Hamill Engle Myrick Peroutka Finan Scheuerer 2017 The US National Blend of Models for statistical postprocessing of probability of precipitation
-Forbes Ahlgrimm 2014 On the representation of high-latitude boundary layer mixed-phase cloud in the ECMWF global model
-Crocker Mittermaier 2013 Exploratory use of a satellite cloud mask to verify NWP models
-Karlsson 2017 CLARA-A2 the second edition of the CM SAF cloud and radiation data record from 34 years of global AVHRR data
-Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts
-Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts
-Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction
-Comstock Jakob 2004 Evaluation of tropical cirrus cloud properties derived from ECMWF model output and ground based measurements over Nauru Island
+# Vannitsem 2021 Statistical postprocessing for weather forecasts review challenges and avenues in a big data world
+# Rasp Lerch 2018 Neural networks for postprocessing ensemble weather forecasts
+# Gneiting Raftery Westveld Goldman 2005 Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation
+# Raftery Gneiting Balabdaoui Polakowski 2005 Using Bayesian model averaging to calibrate forecast ensembles
+# Glahn Lowry 1972 The use of model output statistics (MOS) in objective weather forecasting
+# Hamill Juras 2006 Measuring forecast skill: is it real skill or is it the varying climatology
+# Dai Hemri 2021 Spatially coherent postprocessing of cloud cover ensemble forecasts
+# Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
+# Wilks 2009 Extending logistic regression to provide full-probability-distribution MOS forecasts
+# Messner Mayr Wilks Zeileis 2014 Extending extended logistic regression
+# Murphy 1973 A new vector partition of the probability score
+# Broecker 2012 Estimating reliability and resolution of probability forecasts through decomposition of the empirical score
+# Niculescu-Mizil Caruana 2005 Predicting good probabilities with supervised learning
+# Zadrozny Elkan 2002 Transforming classifier scores into accurate multiclass probability estimates
+# Kunsch 1989 The jackknife and the bootstrap for general stationary observations
+# Hogan Jakob Illingworth 2001 Comparison of ECMWF winter-season cloud fraction with radar-derived values
+# Illingworth 2007 Cloudnet continuous evaluation of cloud profiles in seven operational models using ground-based observations
+# Ahlgrimm Forbes 2014 Improving the representation of low clouds and drizzle in the ECMWF model based on ARM observations from the Azores
+# Hogan Illingworth 2000 Deriving cloud overlap statistics from radar
+# Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
+# Gustavsson Karlsson Bogren Lindqvist 1998 Development of temperature patterns during clear nights
+# Hamill Whitaker 2006 Probabilistic quantitative precipitation forecasts based on reforecast analogs theory and application
+# Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
+# Lerch Baran 2017 Similarity-based semilocal estimation of post-processing models
+# Dabernig Mayr Messner Zeileis 2017 Spatial ensemble post-processing with standardized anomalies
+# Hamill Engle Myrick Peroutka Finan Scheuerer 2017 The US National Blend of Models for statistical postprocessing of probability of precipitation
+# Forbes Ahlgrimm 2014 On the representation of high-latitude boundary layer mixed-phase cloud in the ECMWF global model
+# Crocker Mittermaier 2013 Exploratory use of a satellite cloud mask to verify NWP models
+# Karlsson 2017 CLARA-A2 the second edition of the CM SAF cloud and radiation data record from 34 years of global AVHRR data
+# Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts
+# Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts
+# Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction
+# Comstock Jakob 2004 Evaluation of tropical cirrus cloud properties derived from ECMWF model output and ground based measurements over Nauru Island
 # 2026-12-16：オーロラの見え方の較正（H-A1・H-A2）、正解ラベル（全天カメラ）、磁気座標、Kp
-Newell Sotirelis Liou Meng Rich 2007 A nearly universal solar wind-magnetosphere coupling function inferred from 10 magnetospheric state variables
-Newell Sotirelis Wing 2009 Diffuse monoenergetic and broadband aurora the global precipitation budget
-Newell Liou Zhang Sotirelis Strickland Meng 2014 OVATION Prime-2013 extension of auroral precipitation model to higher disturbance levels
-Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae
-Newell Sotirelis Ruohoniemi 2010 Predictive ability of four auroral precipitation models as evaluated using Polar UVI global images
-Mooney Forsyth Rae 2021 Evaluating auroral forecasts against satellite observations
-Mooney Forsyth Rae 2024 Evaluating auroral forecasts against satellite observations under different levels of geomagnetic activity
-Clausen Nickisch 2018 Automatic classification of auroral images from the Oslo Auroral THEMIS (OATH) data set using machine learning
-Johnson Ozturk Connor Hampton Blandin Keesee classification of auroral phenomena THEMIS all-sky images self-supervised learning
-Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation
-Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks
-Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway
-Mende Harris Frey 2008 The THEMIS array of ground-based observatories for the study of auroral substorms
-Donovan Mende Jackel 2006 The THEMIS all-sky imaging array system design and initial results from the prototype imager
-Matzka Stolle Yamazaki Bronkalla Morschhauser 2021 The geomagnetic Kp index and derived indices of geomagnetic activity
-Thomsen 2004 Why Kp is such a good measure of magnetospheric convection
-Zhang Paxton 2008 An empirical Kp-dependent global auroral model based on TIMED/GUVI FUV data
-Shepherd 2014 Altitude-adjusted corrected geomagnetic coordinates definition and functional approximations
-Laundal Richmond 2017 Magnetic coordinate systems
-MacDonald Case Clayton 2015 Aurorasaurus a citizen science platform for viewing and reporting the aurora
-Case MacDonald Viereck 2016 Using citizen science reports to define the equatorial extent of auroral visibility
-Wing Johnson Jen 2005 Kp forecast models
-Starkov 1994 Mathematical model of the auroral boundaries
-Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases
+# Newell Sotirelis Liou Meng Rich 2007 A nearly universal solar wind-magnetosphere coupling function inferred from 10 magnetospheric state variables
+# Newell Sotirelis Wing 2009 Diffuse monoenergetic and broadband aurora the global precipitation budget
+# Newell Liou Zhang Sotirelis Strickland Meng 2014 OVATION Prime-2013 extension of auroral precipitation model to higher disturbance levels
+# Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae
+# Newell Sotirelis Ruohoniemi 2010 Predictive ability of four auroral precipitation models as evaluated using Polar UVI global images
+# Mooney Forsyth Rae 2021 Evaluating auroral forecasts against satellite observations
+# Mooney Forsyth Rae 2024 Evaluating auroral forecasts against satellite observations under different levels of geomagnetic activity
+# Clausen Nickisch 2018 Automatic classification of auroral images from the Oslo Auroral THEMIS (OATH) data set using machine learning
+# Johnson Ozturk Connor Hampton Blandin Keesee classification of auroral phenomena THEMIS all-sky images self-supervised learning
+# Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation
+# Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks
+# Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway
+# Mende Harris Frey 2008 The THEMIS array of ground-based observatories for the study of auroral substorms
+# Donovan Mende Jackel 2006 The THEMIS all-sky imaging array system design and initial results from the prototype imager
+# Matzka Stolle Yamazaki Bronkalla Morschhauser 2021 The geomagnetic Kp index and derived indices of geomagnetic activity
+# Thomsen 2004 Why Kp is such a good measure of magnetospheric convection
+# Zhang Paxton 2008 An empirical Kp-dependent global auroral model based on TIMED/GUVI FUV data
+# Shepherd 2014 Altitude-adjusted corrected geomagnetic coordinates definition and functional approximations
+# Laundal Richmond 2017 Magnetic coordinate systems
+# MacDonald Case Clayton 2015 Aurorasaurus a citizen science platform for viewing and reporting the aurora
+# Case MacDonald Viereck 2016 Using citizen science reports to define the equatorial extent of auroral visibility
+# Wing Johnson Jen 2005 Kp forecast models
+# Starkov 1994 Mathematical model of the auroral boundaries
+# Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases
 # 2026-12-20：晴れて風の弱い夜の気温（安定境界層・冷気湖・標高補正）、地点の気温の後処理、市民観測
-Dutra Munoz-Sabater Boussetta Komori Hirahara Balsamo 2020 Environmental lapse rate for high-resolution land surface downscaling: an application to ERA5
-Sheridan Smith Brown Vosper 2010 A simple height-based correction for temperature downscaling in complex terrain
-Holtslag Svensson Baas 2013 Stable atmospheric boundary layers and diurnal cycles: challenges for weather and climate models
-Sandu Beljaars Bechtold Mauritsen Balsamo 2013 Why is it so difficult to represent stably stratified conditions in numerical weather prediction (NWP) models
-Vosper Brown 2008 Numerical simulations of sheltering in valleys: the formation of nighttime cold-air pools
-Price Vosper Brown 2011 COLPEX: field and numerical studies over a region of small hills
-Mahrt 2014 Stably stratified atmospheric boundary layers Annual Review of Fluid Mechanics
-Steeneveld 2014 Current challenges in understanding and forecasting stable boundary layers over land and ice
-Minder Mote Lundquist 2010 Surface temperature lapse rates over complex terrain: lessons from the Cascade Mountains
-Rolland 2003 Spatial and seasonal variations of air temperature lapse rates in Alpine regions
-Stahl Moore Floyer Asplin McKendry 2006 Comparison of approaches for spatial interpolation of daily air temperature in a large region with complex topography
-Hewson Pillosu 2021 A low-cost post-processing technique improves weather forecasts around the world
-Demaeyer 2023 The EUPPBench postprocessing benchmark dataset v1.0
-Nipen Seierstad Lussana Kristiansen Hov 2020 Adopting citizen observations in operational weather prediction
-Lussana Seierstad Nipen Cantarello 2019 Spatial interpolation of two-metre temperature over Norway based on the combination of numerical weather prediction ensembles and in situ observations
-Kann Haiden Wittmann 2011 Combining 2-m temperature nowcasting and short range ensemble forecasting
-Whiteman Zhong Shaw Hubbe Bian Mittelstadt 2001 Cold pools in the Columbia Basin
-Daly Conklin Unsworth 2010 Local atmospheric decoupling in complex topography alters climate change impacts
-Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
+# Dutra Munoz-Sabater Boussetta Komori Hirahara Balsamo 2020 Environmental lapse rate for high-resolution land surface downscaling: an application to ERA5
+# Sheridan Smith Brown Vosper 2010 A simple height-based correction for temperature downscaling in complex terrain
+# Holtslag Svensson Baas 2013 Stable atmospheric boundary layers and diurnal cycles: challenges for weather and climate models
+# Sandu Beljaars Bechtold Mauritsen Balsamo 2013 Why is it so difficult to represent stably stratified conditions in numerical weather prediction (NWP) models
+# Vosper Brown 2008 Numerical simulations of sheltering in valleys: the formation of nighttime cold-air pools
+# Price Vosper Brown 2011 COLPEX: field and numerical studies over a region of small hills
+# Mahrt 2014 Stably stratified atmospheric boundary layers Annual Review of Fluid Mechanics
+# Steeneveld 2014 Current challenges in understanding and forecasting stable boundary layers over land and ice
+# Minder Mote Lundquist 2010 Surface temperature lapse rates over complex terrain: lessons from the Cascade Mountains
+# Rolland 2003 Spatial and seasonal variations of air temperature lapse rates in Alpine regions
+# Stahl Moore Floyer Asplin McKendry 2006 Comparison of approaches for spatial interpolation of daily air temperature in a large region with complex topography
+# Hewson Pillosu 2021 A low-cost post-processing technique improves weather forecasts around the world
+# Demaeyer 2023 The EUPPBench postprocessing benchmark dataset v1.0
+# Nipen Seierstad Lussana Kristiansen Hov 2020 Adopting citizen observations in operational weather prediction
+# Lussana Seierstad Nipen Cantarello 2019 Spatial interpolation of two-metre temperature over Norway based on the combination of numerical weather prediction ensembles and in situ observations
+# Kann Haiden Wittmann 2011 Combining 2-m temperature nowcasting and short range ensemble forecasting
+# Whiteman Zhong Shaw Hubbe Bian Mittelstadt 2001 Cold pools in the Columbia Basin
+# Daly Conklin Unsworth 2010 Local atmospheric decoupling in complex topography alters climate change impacts
+# Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
+# Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
+# 2026-12-26：Kp の予報と27日の繰り返し・宇宙天気予報の検証（H-A7・H-A9）、学習期間の取り方（H-T15・H-T16）、北米の地域モデル（H-T14）
+Owens Challen Riley 2013 A 27 day persistence model of near-Earth solar wind conditions long lead-time forecast benchmark for dynamical models Space Weather
+Wintoft Wik Matzka Shprits 2017 Forecasting Kp from solar wind data input parameter study using 3-hour averages and 3-hour range values
+Sexton Nykyri Ma 2019 Kp forecasting with a recurrent neural network Journal of Space Weather and Space Climate
+Sharpe Murray 2017 Verification of space weather forecasts issued by the Met Office Space Weather Operations Centre
+Murray 2018 The importance of ensemble techniques for operational space weather forecasting
+Devos Verbeeck Robbrecht 2014 Verification of space weather forecasting at the Regional Warning Center in Belgium
+Liemohn McCollough Jordanova 2018 Model evaluation guidelines for geomagnetic index predictions Space Weather
+Bartels 1934 Twenty-seven day recurrences in terrestrial-magnetic and solar activity
+Camporeale 2019 The challenge of machine learning in space weather nowcasting and forecasting
+Owens Riley Horbury 2017 Probabilistic solar wind and geomagnetic forecasting using an analogue ensemble or similar day approach
+Zhelavskaya Vasile Shprits 2019 Systematic analysis of machine learning and feature selection techniques for prediction of the Kp index
+Shprits Vasile Zhelavskaya 2019 Nowcasting and predicting the Kp index using historical values and real-time observations
+Lang Lerch Mayr Simon Stauffer Zeileis 2020 Remember the past a comparison of time-adaptive training schemes for non-homogeneous regression
+Cui Toth Zhu Hou 2012 Bias correction for global ensemble forecast Weather and Forecasting
+Hamill Whitaker Wei 2004 Ensemble reforecasting improving medium-range forecast skill using retrospective forecasts
+Dowell Alexander James 2022 The High-Resolution Rapid Refresh HRRR an hourly updating convection-allowing forecast model Part I
+Hagedorn Hamill Whitaker 2008 Probabilistic forecast calibration using ECMWF and GFS ensemble reforecasts Part I two-meter temperatures
+Wilson Vallee 2002 The Canadian Updateable Model Output Statistics UMOS system design and development tests
 Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
+Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
