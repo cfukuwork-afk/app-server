@@ -7,7 +7,7 @@ name: skylab-ht10
 on:
   workflow_dispatch:
     inputs:
-      regions: {description: 'europe,us から選ぶ', default: 'europe,us'}
+      regions: {description: 'europe,us,canada_s,inland から選ぶ', default: 'europe,us'}
       from_run: {description: '空なら dump から。入れるとその実行の trow-* を使う', default: ''}
       script: {description: '比較に使うスクリプト（experiment_ht10.py か diag_leads.py）', default: 'experiment_ht10.py'}
 permissions:
@@ -24,6 +24,9 @@ jobs:
         include:
           - {name: europe, ck: skylab-cache-europe-t, nets: 'FR__ASOS,DE__ASOS,ES__ASOS,IT__ASOS,NL__ASOS,PL__ASOS', st: 'LFPG,LFLL,LFML,LFBO,EDDF,EDDM,EDDH,EDDB,LEMD,LEBL,LIMC,LIRF,EHAM,EPWA'}
           - {name: us,     ck: skylab-cache-us-t,     nets: 'WA_ASOS,CA_ASOS,AZ_ASOS,CO_ASOS,TX_ASOS,IL_ASOS,GA_ASOS,FL_ASOS,NY_ASOS,MA_ASOS,MN_ASOS', st: 'SEA,SFO,LAX,PHX,DEN,DFW,ORD,ATL,MIA,JFK,BOS,MSP'}
+          # H-T16（2026-12-26 事前登録）：H-T15 で使っていない北米の空港。名前に us を含めない（contains の部分一致で us の書き出しが走るため）
+          - {name: canada_s, ck: skylab-cache-canadas-t, nets: 'CA_ON_ASOS,CA_QC_ASOS,CA_BC_ASOS,CA_AB_ASOS,CA_MB_ASOS,CA_SK_ASOS,CA_NS_ASOS,CA_NL_ASOS', st: 'CYYZ,CYOW,CYUL,CYQB,CYVR,CYYC,CYEG,CYWG,CYQR,CYHZ,CYYT'}
+          - {name: inland,   ck: skylab-cache-inland-t,  nets: 'MO_ASOS,MI_ASOS,NC_ASOS,TN_ASOS,IN_ASOS,OK_ASOS,NE_ASOS,PA_ASOS,OH_ASOS,ID_ASOS', st: 'STL,MCI,DTW,CLT,BNA,IND,OKC,OMA,MEM,PIT,CLE,BOI'}
     steps:
       - uses: actions/checkout@v4
         if: contains(inputs.regions, matrix.name)
