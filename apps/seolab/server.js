@@ -298,17 +298,21 @@ const tick = () => new Promise((r) => setImmediate(() => { lastTick = Date.now()
 const due = () => Date.now() - lastTick > 200;
 // いろいろな方式を同じ答え合わせで比べ、いちばん当たるものと、全部を合わせた多数決を出す
 //  ロジスティック回帰 / 勾配ブースティング木 / LambdaMART（並び順を学ぶ） / ランダムフォレスト / k近傍法 / アンサンブル
-const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'desc_len', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title', 'q_in_heads', 'q_in_lead', 'q_in_desc', 'author', 'time_tag', 'article_ld', 'review_ld', 'img_alt', 'h1_title', 'sponsored', 'ads', 'cite_official', 'title_bracket', 'title_power', 'title_neg', 'para_avg', 'lead_num'];
+const FEATS = ['log_chars', 'h2', 'h3', 'table', 'img', 'svg', 'li', 'video', 'links_out', 'title_len', 'title_num', 'title_year', 'title_q', 'title_list', 'desc_len', 'faq', 'howto', 'fresh_90d', 'age_days', 'site_strength', 'q_in_title', 'q_all_in_title', 'q_in_heads', 'q_in_lead', 'q_in_desc', 'author', 'time_tag', 'article_ld', 'review_ld', 'img_alt', 'h1_title', 'sponsored', 'ads', 'cite_official', 'title_bracket', 'title_power', 'title_neg', 'para_avg', 'lead_num', 'bg_title', 'bg_lead', 'bg_heads', 'bg_desc', 'jac_title'];
 const V2 = ['author', 'time_tag', 'article_ld', 'review_ld', 'img_alt', 'h1_title', 'sponsored', 'ads', 'cite_official', 'title_bracket', 'title_power', 'title_neg', 'para_avg', 'lead_num'];
 const JP = /[ぁ-んァ-ン]/;
 const norm = (t) => (t || '').normalize('NFKC').toLowerCase();
 const words = (q) => norm(q).split(/\s+/).filter(Boolean);
 const share = (w, t) => (w.length ? w.filter((x) => t.includes(x)).length / w.length : 0);
+// 言葉の近さ：検索語を2文字ずつに切り、そのうち何割が相手の文に出てくるか（語順違い・言いかえの一部も拾う）
+const bigrams = (t) => { t = norm(t).replace(/\s+/g, ''); const b = new Set(); for (let i = 0; i < t.length - 1; i++) b.add(t.slice(i, i + 2)); return b; };
+const bgShare = (qb, t) => { if (!qb.size) return 0; const tb = bigrams(t); let n = 0; for (const x of qb) if (tb.has(x)) n++; return n / qb.size; };
+const jaccard = (qb, t) => { const tb = bigrams(t); let n = 0; for (const x of qb) if (tb.has(x)) n++; const u = qb.size + tb.size - n; return u ? n / u : 0; };
 function vec(f, collected, strength, q) {
   const ref = Date.parse(collected || '2026-12-23');
   const mod = Date.parse(f.modified || '') || NaN;
   const age = Number.isFinite(mod) ? Math.max(0, (ref - mod) / 86400e3) : 730;
-  const w = words(q), t = norm(f.title);
+  const w = words(q), t = norm(f.title), qb = bigrams(q);
   return {
     log_chars: Math.log10(1 + f.chars), h2: Math.min(f.h2, 40), h3: Math.min(f.h3, 60), table: Math.min(f.table, 10),
     img: Math.min(f.img, 100), svg: Math.min(f.svg, 50), li: Math.min(f.li, 300), video: Math.min(f.video, 10),
@@ -317,6 +321,7 @@ function vec(f, collected, strength, q) {
     fresh_90d: age <= 90 ? 1 : 0, age_days: Math.min(age, 1500) / 365, site_strength: strength,
     q_in_title: share(w, t), q_all_in_title: w.length && share(w, t) === 1 ? 1 : 0,
     q_in_heads: share(w, norm(f.heads)), q_in_lead: share(w, norm(f.lead)), q_in_desc: share(w, norm(f.desc)),
+    bg_title: bgShare(qb, f.title), bg_lead: bgShare(qb, f.lead), bg_heads: bgShare(qb, f.heads), bg_desc: bgShare(qb, f.desc), jac_title: jaccard(qb, f.title),
     // v2 の特徴は、まだ取り直していないページでは -1（わからない）にする
     ...Object.fromEntries(V2.map((k) => [k, f.v === 2 ? (k === 'para_avg' ? Math.min(f[k], 600) / 100 : k === 'ads' ? f[k] : f[k]) : -1])),
   };
