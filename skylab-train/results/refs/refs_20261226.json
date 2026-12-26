@@ -1,0 +1,784 @@
+[
+ {
+  "query": "Owens Challen Riley 2013 A 27 day persistence model of near-Earth solar wind conditions long lead-time forecast benchmark for dynamical models Space Weather",
+  "hits": [
+   {
+    "doi": "10.1002/swe.20040",
+    "title": "A 27 day persistence model of near‐Earth solar wind conditions: A long lead‐time forecast and a benchmark for dynamical models",
+    "authors": [
+     "Owens M",
+     "Challen R",
+     "Methven J",
+     "Henley E",
+     "Jackson D"
+    ],
+    "venue": "Space Weather",
+    "year": 2013,
+    "volume": "11",
+    "issue": "5",
+    "page": "225-236",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2023sw003457",
+    "title": "Solar Wind Data Assimilation in an Operational Context: Use of Near‐Real‐Time Data and the Forecast Value of an L5 Monitor",
+    "authors": [
+     "Turner H",
+     "Lang M",
+     "Owens M",
+     "Smith A",
+     "Riley P",
+     "Marsh M",
+     "Gonzi S"
+    ],
+    "venue": "Space Weather",
+    "year": 2023,
+    "volume": "21",
+    "issue": "5",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Wintoft Wik Matzka Shprits 2017 Forecasting Kp from solar wind data input parameter study using 3-hour averages and 3-hour range values",
+  "hits": [
+   {
+    "doi": "10.1051/swsc/2017027",
+    "title": "Forecasting <i>Kp</i> from solar wind data: input parameter study using 3-hour averages and 3-hour range values",
+    "authors": [
+     "Wintoft P",
+     "Wik M",
+     "Matzka J",
+     "Shprits Y"
+    ],
+    "venue": "Journal of Space Weather and Space Climate",
+    "year": 2017,
+    "volume": "7",
+    "issue": null,
+    "page": "A29",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2018sw001994",
+    "title": "Evaluation of<i>Kp</i>and<i>Dst</i>Predictions Using ACE and DSCOVR Solar Wind Data",
+    "authors": [
+     "Wintoft P",
+     "Wik M"
+    ],
+    "venue": "Space Weather",
+    "year": 2018,
+    "volume": "16",
+    "issue": "12",
+    "page": "1972-1983",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Sexton Nykyri Ma 2019 Kp forecasting with a recurrent neural network Journal of Space Weather and Space Climate",
+  "hits": [
+   {
+    "doi": "10.1051/swsc/2019020",
+    "title": "Kp forecasting with a recurrent neural network",
+    "authors": [
+     "Sexton E",
+     "Nykyri K",
+     "Ma X"
+    ],
+    "venue": "Journal of Space Weather and Space Climate",
+    "year": 2019,
+    "volume": "9",
+    "issue": null,
+    "page": "A19",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1051/swsc/2019007",
+    "title": "Forecasting of SYMH and ASYH indices for geomagnetic storms of solar cycle 24 including St. Patrick’s day, 2015 storm using NARX neural network",
+    "authors": [
+     "Bhaskar A",
+     "Vichare G"
+    ],
+    "venue": "Journal of Space Weather and Space Climate",
+    "year": 2019,
+    "volume": "9",
+    "issue": null,
+    "page": "A12",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Sharpe Murray 2017 Verification of space weather forecasts issued by the Met Office Space Weather Operations Centre",
+  "hits": [
+   {
+    "doi": "10.1002/2017sw001683",
+    "title": "Verification of Space Weather Forecasts Issued by the Met Office Space Weather Operations Centre",
+    "authors": [
+     "Sharpe M",
+     "Murray S"
+    ],
+    "venue": "Space Weather",
+    "year": 2017,
+    "volume": "15",
+    "issue": "10",
+    "page": "1383-1395",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/2016sw001579",
+    "title": "Flare forecasting at the Met Office Space Weather Operations Centre",
+    "authors": [
+     "Murray S",
+     "Bingham S",
+     "Sharpe M",
+     "Jackson D"
+    ],
+    "venue": "Space Weather",
+    "year": 2017,
+    "volume": "15",
+    "issue": "4",
+    "page": "577-588",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Murray 2018 The importance of ensemble techniques for operational space weather forecasting",
+  "hits": [
+   {
+    "doi": "10.1029/2018sw001861",
+    "title": "The Importance of Ensemble Techniques for Operational Space Weather Forecasting",
+    "authors": [
+     "Murray S"
+    ],
+    "venue": "Space Weather",
+    "year": 2018,
+    "volume": "16",
+    "issue": "7",
+    "page": "777-783",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1016/b978-0-12-811788-0.00001-9",
+    "title": "Societal and Economic Importance of Space Weather",
+    "authors": [
+     "Hapgood M"
+    ],
+    "venue": "Machine Learning Techniques for Space Weather",
+    "year": 2018,
+    "volume": null,
+    "issue": null,
+    "page": "3-26",
+    "type": "book-chapter"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Devos Verbeeck Robbrecht 2014 Verification of space weather forecasting at the Regional Warning Center in Belgium",
+  "hits": [
+   {
+    "doi": "10.1051/swsc/2014025",
+    "title": "Verification of space weather forecasting at the Regional Warning Center in Belgium",
+    "authors": [
+     "Devos A",
+     "Verbeeck C",
+     "Robbrecht E"
+    ],
+    "venue": "Journal of Space Weather and Space Climate",
+    "year": 2014,
+    "volume": "4",
+    "issue": null,
+    "page": "A29",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1051/swsc/2017018",
+    "title": "Verification of operational solar flare forecast: Case of Regional Warning Center Japan",
+    "authors": [
+     "Kubo Y",
+     "Den M",
+     "Ishii M"
+    ],
+    "venue": "Journal of Space Weather and Space Climate",
+    "year": 2017,
+    "volume": "7",
+    "issue": null,
+    "page": "A20",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Liemohn McCollough Jordanova 2018 Model evaluation guidelines for geomagnetic index predictions Space Weather",
+  "hits": [
+   {
+    "doi": "10.1029/2018sw002067",
+    "title": "Model Evaluation Guidelines for Geomagnetic Index Predictions",
+    "authors": [
+     "Liemohn M",
+     "McCollough J",
+     "Jordanova V",
+     "Ngwira C",
+     "Morley S",
+     "Cid C",
+     "Tobiska W",
+     "Wintoft P",
+     "Ganushkina N",
+     "Welling D",
+     "Bingham S",
+     "Balikhin M",
+     "Opgenoorth H",
+     "Engel M",
+     "Weigel R",
+     "Singer H",
+     "Buresova D",
+     "Bruinsma S",
+     "Zhelavskaya I",
+     "Shprits Y",
+     "Vasile R"
+    ],
+    "venue": "Space Weather",
+    "year": 2018,
+    "volume": "16",
+    "issue": "12",
+    "page": "2079-2102",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/2016sw001387",
+    "title": "Community‐wide validation of geospace model local K‐index predictions to support model transition to operations",
+    "authors": [
+     "Glocer A",
+     "Rastätter L",
+     "Kuznetsova M",
+     "Pulkkinen A",
+     "Singer H",
+     "Balch C",
+     "Weimer D",
+     "Welling D",
+     "Wiltberger M",
+     "Raeder J",
+     "Weigel R",
+     "McCollough J",
+     "Wing S"
+    ],
+    "venue": "Space Weather",
+    "year": 2016,
+    "volume": "14",
+    "issue": "7",
+    "page": "469-480",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Bartels 1934 Twenty-seven day recurrences in terrestrial-magnetic and solar activity",
+  "hits": [
+   {
+    "doi": "10.1029/te039i003p00201",
+    "title": "Twenty‐seven day recurrences in terrestrial‐magnetic and solar activity, 1923–1933",
+    "authors": [
+     "Bartels J"
+    ],
+    "venue": "Terrestrial Magnetism and Atmospheric Electricity",
+    "year": 1934,
+    "volume": "39",
+    "issue": "3",
+    "page": "201",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/te039i001p00001",
+    "title": "Terrestrial‐magnetic activity in the years 1931 and 1932",
+    "authors": [
+     "Bartels J"
+    ],
+    "venue": "Terrestrial Magnetism and Atmospheric Electricity",
+    "year": 1934,
+    "volume": "39",
+    "issue": "1",
+    "page": "1-4",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Camporeale 2019 The challenge of machine learning in space weather nowcasting and forecasting",
+  "hits": [
+   {
+    "doi": "10.1029/2018sw002061",
+    "title": "The Challenge of Machine Learning in Space Weather: Nowcasting and Forecasting",
+    "authors": [
+     "Camporeale E"
+    ],
+    "venue": "Space Weather",
+    "year": 2019,
+    "volume": "17",
+    "issue": "8",
+    "page": "1166-1207",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2022sw003326",
+    "title": "Prediction Interval of Interface Regions: Machine Learning Nowcasting Approach",
+    "authors": [
+     "Alielden K",
+     "Camporeale E",
+     "Korsós M",
+     "Taroyan Y"
+    ],
+    "venue": "Space Weather",
+    "year": 2023,
+    "volume": "21",
+    "issue": "3",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Owens Riley Horbury 2017 Probabilistic solar wind and geomagnetic forecasting using an analogue ensemble or similar day approach",
+  "hits": [
+   {
+    "doi": "10.1007/s11207-017-1090-7",
+    "title": "Probabilistic Solar Wind and Geomagnetic Forecasting Using an Analogue Ensemble or “Similar Day” Approach",
+    "authors": [
+     "Owens M",
+     "Riley P",
+     "Horbury T"
+    ],
+    "venue": "Solar Physics",
+    "year": 2017,
+    "volume": "292",
+    "issue": "5",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/2016sw001589",
+    "title": "Forecasting the properties of the solar wind using simple pattern recognition",
+    "authors": [
+     "Riley P",
+     "Ben‐Nun M",
+     "Linker J",
+     "Owens M",
+     "Horbury T"
+    ],
+    "venue": "Space Weather",
+    "year": 2017,
+    "volume": "15",
+    "issue": "3",
+    "page": "526-540",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Zhelavskaya Vasile Shprits 2019 Systematic analysis of machine learning and feature selection techniques for prediction of the Kp index",
+  "hits": [
+   {
+    "doi": "10.1029/2019sw002271",
+    "title": "Systematic Analysis of Machine Learning and Feature Selection Techniques for Prediction of the Kp Index",
+    "authors": [
+     "Zhelavskaya I",
+     "Vasile R",
+     "Shprits Y",
+     "Stolle C",
+     "Matzka J"
+    ],
+    "venue": "Space Weather",
+    "year": 2019,
+    "volume": "17",
+    "issue": "10",
+    "page": "1461-1486",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu21-16167",
+    "title": "A systematic approach for modeling global VTEC using machine learning",
+    "authors": [
+     "Kume K",
+     "Zhelavskaya I",
+     "Shprits Y",
+     "Smirnov A",
+     "Vasile R",
+     "Bianco S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Shprits Vasile Zhelavskaya 2019 Nowcasting and predicting the Kp index using historical values and real-time observations",
+  "hits": [
+   {
+    "doi": "10.1029/2018sw002141",
+    "title": "Nowcasting and Predicting the\n                    <i>K</i>\n                    <i>p</i>\n                    Index Using Historical Values and Real‐Time Observations",
+    "authors": [
+     "Shprits Y",
+     "Vasile R",
+     "Zhelavskaya I"
+    ],
+    "venue": "Space Weather",
+    "year": 2019,
+    "volume": "17",
+    "issue": "8",
+    "page": "1219-1229",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2019sw002271",
+    "title": "Systematic Analysis of Machine Learning and Feature Selection Techniques for Prediction of the Kp Index",
+    "authors": [
+     "Zhelavskaya I",
+     "Vasile R",
+     "Shprits Y",
+     "Stolle C",
+     "Matzka J"
+    ],
+    "venue": "Space Weather",
+    "year": 2019,
+    "volume": "17",
+    "issue": "10",
+    "page": "1461-1486",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Lang Lerch Mayr Simon Stauffer Zeileis 2020 Remember the past a comparison of time-adaptive training schemes for non-homogeneous regression",
+  "hits": [
+   {
+    "doi": "10.5194/egusphere-egu2020-2588",
+    "title": "Remember the past: A comparison of time-adaptive training schemes for non-homogeneous regression",
+    "authors": [
+     "Lang M",
+     "Lerch S",
+     "Mayr G",
+     "Simon T",
+     "Stauffer R",
+     "Zeileis A"
+    ],
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.5194/npg-27-23-2020",
+    "title": "Remember the past: a comparison of time-adaptive training schemes for non-homogeneous regression",
+    "authors": [
+     "Lang M",
+     "Lerch S",
+     "Mayr G",
+     "Simon T",
+     "Stauffer R",
+     "Zeileis A"
+    ],
+    "venue": "Nonlinear Processes in Geophysics",
+    "year": 2020,
+    "volume": "27",
+    "issue": "1",
+    "page": "23-34",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Cui Toth Zhu Hou 2012 Bias correction for global ensemble forecast Weather and Forecasting",
+  "hits": [
+   {
+    "doi": "10.1175/waf-d-11-00011.1",
+    "title": "Bias Correction for Global Ensemble Forecast",
+    "authors": [
+     "Cui B",
+     "Toth Z",
+     "Zhu Y",
+     "Hou D"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2012,
+    "volume": "27",
+    "issue": "2",
+    "page": "396-410",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/waf-d-16-0109.1",
+    "title": "A Comparison of Perturbations from an Ensemble Transform and an Ensemble Kalman Filter for the NCEP Global Ensemble Forecast System",
+    "authors": [
+     "Zhou X",
+     "Zhu Y",
+     "Hou D",
+     "Kleist D"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2016,
+    "volume": "31",
+    "issue": "6",
+    "page": "2057-2074",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hamill Whitaker Wei 2004 Ensemble reforecasting improving medium-range forecast skill using retrospective forecasts",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0493(2004)132<1434:erimfs>2.0.co;2",
+    "title": "Ensemble Reforecasting: Improving Medium-Range Forecast Skill Using Retrospective Forecasts",
+    "authors": [
+     "Hamill T",
+     "Whitaker J",
+     "Wei X"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2004,
+    "volume": "132",
+    "issue": "6",
+    "page": "1434-1447",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.2139/ssrn.5772653",
+    "title": "Toward improving medium range ensemble streamflow forecasting - Dissective analysis of predictive skill for the Hydrologic Ensemble Forecast Service (HEFS)",
+    "authors": [
+     "Kim S",
+     "Seo D"
+    ],
+    "venue": "",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Dowell Alexander James 2022 The High-Resolution Rapid Refresh HRRR an hourly updating convection-allowing forecast model Part I",
+  "hits": [
+   {
+    "doi": "10.1175/waf-d-21-0130.1",
+    "title": "The High-Resolution Rapid Refresh (HRRR): An Hourly Updating Convection-Allowing Forecast Model. Part II: Forecast Performance",
+    "authors": [
+     "James E",
+     "Alexander C",
+     "Dowell D",
+     "Weygandt S",
+     "Benjamin S",
+     "Manikin G",
+     "Brown J",
+     "Olson J",
+     "Hu M",
+     "Smirnova T",
+     "Ladwig T",
+     "Kenyon J",
+     "Turner D"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2022,
+    "volume": "37",
+    "issue": "8",
+    "page": "1397-1417",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/waf-d-21-0151.1",
+    "title": "The High-Resolution Rapid Refresh (HRRR): An Hourly Updating Convection-Allowing Forecast Model. Part I: Motivation and System Description",
+    "authors": [
+     "Dowell D",
+     "Alexander C",
+     "James E",
+     "Weygandt S",
+     "Benjamin S",
+     "Manikin G",
+     "Blake B",
+     "Brown J",
+     "Olson J",
+     "Hu M",
+     "Smirnova T",
+     "Ladwig T",
+     "Kenyon J",
+     "Ahmadov R",
+     "Turner D",
+     "Duda J",
+     "Alcott T"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2022,
+    "volume": "37",
+    "issue": "8",
+    "page": "1371-1395",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hagedorn Hamill Whitaker 2008 Probabilistic forecast calibration using ECMWF and GFS ensemble reforecasts Part I two-meter temperatures",
+  "hits": [
+   {
+    "doi": "10.1175/2007mwr2410.1",
+    "title": "Probabilistic Forecast Calibration Using ECMWF and GFS Ensemble Reforecasts. Part I: Two-Meter Temperatures",
+    "authors": [
+     "Hagedorn R",
+     "Hamill T",
+     "Whitaker J"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2008,
+    "volume": "136",
+    "issue": "7",
+    "page": "2608-2619",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/2007mwr2411.1",
+    "title": "Probabilistic Forecast Calibration Using ECMWF and GFS Ensemble Reforecasts. Part II: Precipitation",
+    "authors": [
+     "Hamill T",
+     "Hagedorn R",
+     "Whitaker J"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2008,
+    "volume": "136",
+    "issue": "7",
+    "page": "2620-2632",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Wilson Vallee 2002 The Canadian Updateable Model Output Statistics UMOS system design and development tests",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0434(2002)017<0206:tcumos>2.0.co;2",
+    "title": "The Canadian Updateable Model Output Statistics (UMOS) System: Design and Development Tests",
+    "authors": [
+     "Wilson L",
+     "Vallée M"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2002,
+    "volume": "17",
+    "issue": "2",
+    "page": "206-222",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0434(2003)018<0288:tcumos>2.0.co;2",
+    "title": "The Canadian Updateable Model Output Statistics (UMOS) System: Validation against Perfect Prog",
+    "authors": [
+     "Wilson L",
+     "Vallée M"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2003,
+    "volume": "18",
+    "issue": "2",
+    "page": "288-302",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-15-0260.1",
+    "title": "Calibrated Ensemble Forecasts Using Quantile Regression Forests and Ensemble Model Output Statistics",
+    "authors": [
+     "Taillardat M",
+     "Mestre O",
+     "Zamo M",
+     "Naveau P"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2016,
+    "volume": "144",
+    "issue": "6",
+    "page": "2375-2393",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/npg-28-467-2021",
+    "title": "Calibrated ensemble forecasts of the height of new snow using quantile regression forests and ensemble model output statistics",
+    "authors": [
+     "Evin G",
+     "Lafaysse M",
+     "Taillardat M",
+     "Zamo M"
+    ],
+    "venue": "Nonlinear Processes in Geophysics",
+    "year": 2021,
+    "volume": "28",
+    "issue": "3",
+    "page": "467-480",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-21-0150.1",
+    "title": "Machine Learning Methods for Postprocessing Ensemble Forecasts of Wind Gusts: A Systematic Comparison",
+    "authors": [
+     "Schulz B",
+     "Lerch S"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2022,
+    "volume": "150",
+    "issue": "1",
+    "page": "235-257",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu21-1326",
+    "title": "Statistical and machine learning methods for postprocessing ensemble forecasts of wind gusts",
+    "authors": [
+     "Schulz B",
+     "Lerch S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ }
+]
