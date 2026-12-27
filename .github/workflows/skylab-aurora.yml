@@ -3,7 +3,7 @@ name: skylab-aurora
 on:
   workflow_dispatch:
     inputs:
-      mode: {description: 'probe / kp27 / kp_swpc', default: 'probe'}
+      mode: {description: 'probe / kp27 / kp_swpc / kp_swpc3h', default: 'probe'}
 permissions:
   contents: write
 jobs:
@@ -23,6 +23,9 @@ jobs:
       - name: kp_swpc
         if: inputs.mode == 'kp_swpc'
         run: pip install numpy scikit-learn && cd skylab-aurora && mkdir -p out && (OUT=out python experiment_kp_swpc.py > out/log.txt 2>&1; tail -60 out/log.txt)
+      - name: kp_swpc3h
+        if: inputs.mode == 'kp_swpc3h'
+        run: pip install numpy scikit-learn && cd skylab-aurora && mkdir -p out && (OUT=out python experiment_kp_swpc3h.py > out/log.txt 2>&1; tail -60 out/log.txt)
       - name: save
         if: always()
         run: |
