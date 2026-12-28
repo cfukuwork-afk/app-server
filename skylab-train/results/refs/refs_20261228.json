@@ -1,0 +1,792 @@
+[
+ {
+  "query": "Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts Quarterly Journal of the Royal Meteorological Society",
+  "hits": [
+   {
+    "doi": "10.1002/qj.1918",
+    "title": "A critical assessment of surface cloud observations and their use for verifying cloud forecasts",
+    "authors": [
+     "Mittermaier M"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2012,
+    "volume": "138",
+    "issue": "668",
+    "page": "1794-1807",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/qj.969",
+    "title": "Evaluation of two cloud parametrization schemes using ARM and Cloud‐Net observations",
+    "authors": [
+     "Morcrette C",
+     "O'Connor E",
+     "Petch J"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2011,
+    "volume": "138",
+    "issue": "665",
+    "page": "964-979",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts Monthly Weather Review",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-15-0426.1",
+    "title": "Discrete Postprocessing of Total Cloud Cover Ensemble Forecasts",
+    "authors": [
+     "Hemri S",
+     "Haiden T",
+     "Pappenberger F"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2016,
+    "volume": "144",
+    "issue": "7",
+    "page": "2565-2577",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-21-0046.1",
+    "title": "Spatially Coherent Postprocessing of Cloud Cover Ensemble Forecasts",
+    "authors": [],
+    "venue": "Monthly Weather Review",
+    "year": 2021,
+    "volume": "149",
+    "issue": "12",
+    "page": "3923-3937",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction Neural Computing and Applications",
+  "hits": [
+   {
+    "doi": "10.1007/s00521-020-05139-4",
+    "title": "Machine learning for total cloud cover prediction",
+    "authors": [
+     "Baran Á",
+     "Lerch S",
+     "El Ayari M",
+     "Baran S"
+    ],
+    "venue": "Neural Computing and Applications",
+    "year": 2020,
+    "volume": "33",
+    "issue": "7",
+    "page": "2605-2620",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/egusphere-egu21-2800",
+    "title": "Post-processing numerical weather prediction ensembles for probabilistic solar irradiance forecasting",
+    "authors": [
+     "Lerch S",
+     "Schulz B",
+     "El Ayari M",
+     "Baran S"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Haiden Trentmann 2016 Verification of cloudiness and radiation forecasts in the greater Alpine region Meteorologische Zeitschrift",
+  "hits": [
+   {
+    "doi": "10.1127/metz/2015/0630",
+    "title": "Verification of cloudiness and radiation forecasts in the greater Alpine region",
+    "authors": [
+     "Haiden T",
+     "Trentmann J"
+    ],
+    "venue": "Meteorologische Zeitschrift",
+    "year": 2016,
+    "volume": "25",
+    "issue": "1",
+    "page": "3-15",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1127/metz/2015/0604",
+    "title": "Future drought probabilities in the Greater Alpine Region based on COSMO-CLM experiments – spatial patterns and driving forces",
+    "authors": [
+     "Haslinger K",
+     "Schöner W",
+     "Anders I"
+    ],
+    "venue": "Meteorologische Zeitschrift",
+    "year": 2016,
+    "volume": "25",
+    "issue": "2",
+    "page": "137-148",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Wacker Groebner Zysset 2015 Cloud observations in Switzerland using hemispherical sky cameras Journal of Geophysical Research Atmospheres",
+  "hits": [
+   {
+    "doi": "10.1002/2014jd022643",
+    "title": "Cloud observations in Switzerland using hemispherical sky cameras",
+    "authors": [
+     "Wacker S",
+     "Gröbner J",
+     "Zysset C",
+     "Diener L",
+     "Tzoumanikas P",
+     "Kazantzidis A",
+     "Vuilleumier L",
+     "Stöckli R",
+     "Nyeki S",
+     "Kämpfer N"
+    ],
+    "venue": "Journal of Geophysical Research: Atmospheres",
+    "year": 2015,
+    "volume": "120",
+    "issue": "2",
+    "page": "695-707",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/amt-2017-184-rc2",
+    "title": "Long-term study of cloud radiative effect, cloud fraction and cloud type at two stations in Switzerland using hemispherical sky cameras",
+    "authors": [],
+    "venue": "",
+    "year": 2017,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "peer-review"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Morcrette O'Connor Petch 2012 Evaluation of two cloud parametrization schemes using ARM and Cloud-Net observations",
+  "hits": [
+   {
+    "doi": "10.1002/qj.969",
+    "title": "Evaluation of two cloud parametrization schemes using ARM and Cloud‐Net observations",
+    "authors": [
+     "Morcrette C",
+     "O'Connor E",
+     "Petch J"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2011,
+    "volume": "138",
+    "issue": "665",
+    "page": "964-979",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.2172/1037617",
+    "title": "Using Atmospheric Radiation Measurement (ARM) Observations to Validate and Improve Cloud Microphysical Schemes (Final Report)",
+    "authors": [
+     "Grabowski W"
+    ],
+    "venue": "",
+    "year": 2012,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "report"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hess 2020 Statistical postprocessing of ensemble forecasts for severe weather at Deutscher Wetterdienst Nonlinear Processes in Geophysics",
+  "hits": [
+   {
+    "doi": "10.5194/npg-27-473-2020",
+    "title": "Statistical postprocessing of ensemble forecasts for severe weather at Deutscher Wetterdienst",
+    "authors": [
+     "Hess R"
+    ],
+    "venue": "Nonlinear Processes in Geophysics",
+    "year": 2020,
+    "volume": "27",
+    "issue": "4",
+    "page": "473-487",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/npg-2019-64-rc2",
+    "title": "Comments to 'Statistical Postprocessing of Ensemble Forecasts for Severe Weather at Deutscher Wetterdienst' by Reinhold Hess",
+    "authors": [],
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "peer-review"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Roberts Ayliffe Evans 2023 IMPROVER the new probabilistic postprocessing system at the Met Office Bulletin of the American Meteorological Society",
+  "hits": [
+   {
+    "doi": "10.1175/bams-d-21-0273.1",
+    "title": "IMPROVER: The New Probabilistic Postprocessing System at the Met Office",
+    "authors": [
+     "Roberts N",
+     "Ayliffe B",
+     "Evans G",
+     "Moseley S",
+     "Rust F",
+     "Sandford C",
+     "Trzeciak T",
+     "Abernethy P",
+     "Beard L",
+     "Crosswaite N",
+     "Fitzpatrick B",
+     "Flowerdew J",
+     "Gale T",
+     "Holly L",
+     "Hopkinson A",
+     "Hurst K",
+     "Jackson S",
+     "Jones C",
+     "Mylne K",
+     "Sampson C",
+     "Sharpe M",
+     "Wright B",
+     "Backhouse S",
+     "Baker M",
+     "Brierley D",
+     "Booton A",
+     "Bysouth C",
+     "Coulson R",
+     "Coultas S",
+     "Crocker R",
+     "Harbord R",
+     "Howard K",
+     "Hughes T",
+     "Mittermaier M",
+     "Petch J",
+     "Pillinger T",
+     "Smart V",
+     "Smith E",
+     "Worsfold M"
+    ],
+    "venue": "Bulletin of the American Meteorological Society",
+    "year": 2023,
+    "volume": "104",
+    "issue": "3",
+    "page": "E680-E697",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/ems2025-60",
+    "title": "Recent updates to the Met Office IMPROVER post-processing system",
+    "authors": [
+     "Moseley S",
+     "Ayliffe B",
+     "Evans G",
+     "Hooper B",
+     "Hurst K",
+     "White M"
+    ],
+    "venue": "",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Schmeits Kok 2010 A comparison between raw ensemble output modified Bayesian model averaging and extended logistic regression using ECMWF ensemble precipitation reforecasts",
+  "hits": [
+   {
+    "doi": "10.1175/2010mwr3285.1",
+    "title": "A Comparison between Raw Ensemble Output, (Modified) Bayesian Model Averaging, and Extended Logistic Regression Using ECMWF Ensemble Precipitation Reforecasts",
+    "authors": [
+     "Schmeits M",
+     "Kok K"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2010,
+    "volume": "138",
+    "issue": "11",
+    "page": "4199-4211",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/waf-d-20-0124.1",
+    "title": "Calibration of ECMWF Seasonal Ensemble Precipitation Reforecasts in Java (Indonesia) Using Bias-Corrected Precipitation and Climate Indices",
+    "authors": [
+     "Ratri D",
+     "Whan K",
+     "Schmeits M"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2021,
+    "volume": "36",
+    "issue": "4",
+    "page": "1375-1386",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Kann Wittmann Wang Ma 2009 Calibrating 2-m temperature of limited-area ensemble forecasts using high-resolution analysis Monthly Weather Review",
+  "hits": [
+   {
+    "doi": "10.1175/2009mwr2793.1",
+    "title": "Calibrating 2-m Temperature of Limited-Area Ensemble Forecasts Using High-Resolution Analysis",
+    "authors": [
+     "Kann A",
+     "Wittmann C",
+     "Wang Y",
+     "Ma X"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2009,
+    "volume": "137",
+    "issue": "10",
+    "page": "3373-3387",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-14-00259.1",
+    "title": "Sensitivity of Limited-Area Hybrid Variational-Ensemble Analyses and Forecasts to Ensemble Perturbation Resolution",
+    "authors": [
+     "Schwartz C",
+     "Liu Z",
+     "Huang X"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2015,
+    "volume": "143",
+    "issue": "9",
+    "page": "3454-3477",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway Scientific Reports",
+  "hits": [
+   {
+    "doi": "10.1038/s41598-022-11686-8",
+    "title": "An automated auroral detection system using deep learning: real-time operation in Tromsø, Norway",
+    "authors": [
+     "Nanjo S",
+     "Nozawa S",
+     "Yamamoto M",
+     "Kawabata T",
+     "Johnsen M",
+     "Tsuda T",
+     "Hosokawa K"
+    ],
+    "venue": "Scientific Reports",
+    "year": 2022,
+    "volume": "12",
+    "issue": "1",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.21203/rs.3.rs-1090985/v1",
+    "title": "An Automated Auroral Detection System Using Deep Learning: Real-time Operation in Tromsø, Norway",
+    "authors": [
+     "Nanjo S",
+     "Nozawa S",
+     "Yamamoto M",
+     "Kawabata T",
+     "Johnsen M",
+     "Tsuda T",
+     "Hosokawa K"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks Journal of Geophysical Research Space Physics",
+  "hits": [
+   {
+    "doi": "10.1029/2020ja027808",
+    "title": "Auroral Image Classification With Deep Neural Networks",
+    "authors": [
+     "Kvammen A",
+     "Wickstrøm K",
+     "McKay D",
+     "Partamies N"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2020,
+    "volume": "125",
+    "issue": "10",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/essoar.10501968.1",
+    "title": "Auroral Image Classification with Deep Neural Networks",
+    "authors": [
+     "Kvammen A",
+     "Wickstrøm K",
+     "McKay D",
+     "Partamies N"
+    ],
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation Journal of Geophysical Research Space Physics",
+  "hits": [
+   {
+    "doi": "10.1029/2021ja029683",
+    "title": "Transfer Learning Aurora Image Classification and Magnetic Disturbance Evaluation",
+    "authors": [
+     "Sado P",
+     "Clausen L",
+     "Miloch W",
+     "Nickisch H"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2022,
+    "volume": "127",
+    "issue": "1",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/essoar.10507386.1",
+    "title": "Transfer Learning Aurora Image Classification and Magnetic Disturbance Evaluation",
+    "authors": [
+     "Sado P",
+     "Clausen L",
+     "Miloch W",
+     "Nickisch H"
+    ],
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae Space Weather",
+  "hits": [
+   {
+    "doi": "10.1029/2011sw000746",
+    "title": "Evaluation of OVATION Prime as a forecast model for visible aurorae",
+    "authors": [
+     "Machol J",
+     "Green J",
+     "Redmon R",
+     "Viereck R",
+     "Newell P"
+    ],
+    "venue": "Space Weather",
+    "year": 2012,
+    "volume": "10",
+    "issue": "3",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/2014sw001056",
+    "title": "OVATION Prime‐2013: Extension of auroral precipitation model to higher disturbance levels",
+    "authors": [
+     "Newell P",
+     "Liou K",
+     "Zhang Y",
+     "Sotirelis T",
+     "Paxton L",
+     "Mitchell E"
+    ],
+    "venue": "Space Weather",
+    "year": 2014,
+    "volume": "12",
+    "issue": "6",
+    "page": "368-379",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Kosar MacDonald Case Zhang Mitchell Viereck 2018 The Aurorasaurus database of real-time crowd-sourced aurora data for space weather research Space Weather",
+  "hits": [
+   {
+    "doi": "10.1029/2018ea000454",
+    "title": "Aurorasaurus Database of Real‐Time, Crowd‐Sourced Aurora Data for Space Weather Research",
+    "authors": [
+     "Kosar B",
+     "MacDonald E",
+     "Case N",
+     "Heavner M"
+    ],
+    "venue": "Earth and Space Science",
+    "year": 2018,
+    "volume": "5",
+    "issue": "12",
+    "page": "970-980",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/2015sw001214",
+    "title": "Aurorasaurus: A citizen science platform for viewing and reporting the aurora",
+    "authors": [
+     "MacDonald E",
+     "Case N",
+     "Clayton J",
+     "Hall M",
+     "Heavner M",
+     "Lalone N",
+     "Patel K",
+     "Tapia A"
+    ],
+    "venue": "Space Weather",
+    "year": 2015,
+    "volume": "13",
+    "issue": "9",
+    "page": "548-559",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "MacDonald Donovan Nishimura 2018 New science in plain sight citizen scientists lead to the discovery of optical structure in the upper atmosphere Science Advances",
+  "hits": [
+   {
+    "doi": "10.1126/sciadv.aaq0030",
+    "title": "New science in plain sight: Citizen scientists lead to the discovery of optical structure in the upper atmosphere",
+    "authors": [
+     "MacDonald E",
+     "Donovan E",
+     "Nishimura Y",
+     "Case N",
+     "Gillies D",
+     "Gallardo-Lacourt B",
+     "Archer W",
+     "Spanswick E",
+     "Bourassa N",
+     "Connors M",
+     "Heavner M",
+     "Jackel B",
+     "Kosar B",
+     "Knudsen D",
+     "Ratzlaff C",
+     "Schofield I"
+    ],
+    "venue": "Science Advances",
+    "year": 2018,
+    "volume": "4",
+    "issue": "3",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.31988/scitrends.13025",
+    "title": "Citizen Scientists Have Found A New Kind Of Aurora, Named \"Steve\"",
+    "authors": [
+     "Shiwnarain M"
+    ],
+    "venue": "Science Trends",
+    "year": 2018,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Johnson Ozturk Connor Hampton Blandin Keesee 2024 Self-supervised classification of auroral phenomena in THEMIS all-sky images JGR Machine Learning and Computation",
+  "hits": [
+   {
+    "doi": "10.5194/egusphere-egu23-2897",
+    "title": "Automatic Classification of THEMIS All-Sky Images via Self-Supervised Semi-Supervised Learning",
+    "authors": [
+     "Johnson J",
+     "Ozturk D",
+     "Connor H",
+     "Hampton D",
+     "Blandin M",
+     "Keesee A"
+    ],
+    "venue": "",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.22541/essoar.173457195.57947448/v1",
+    "title": "Similarity Search for Auroral Phenomena in THEMIS All-Sky Images via Self-Supervised Learning",
+    "authors": [
+     "Johnson J",
+     "Öztürk D",
+     "Connor H",
+     "Hampton D",
+     "Keesee A"
+    ],
+    "venue": "",
+    "year": 2024,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases Annales Geophysicae",
+  "hits": [
+   {
+    "doi": "10.5194/angeo-31-349-2013",
+    "title": "Statistical properties of substorms during different storm and solar cycle phases",
+    "authors": [
+     "Partamies N",
+     "Juusola L",
+     "Tanskanen E",
+     "Kauristie K"
+    ],
+    "venue": "Annales Geophysicae",
+    "year": 2013,
+    "volume": "31",
+    "issue": "2",
+    "page": "349-358",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.5194/angeo-29-2031-2011",
+    "title": "Substorms during different storm phases",
+    "authors": [
+     "Partamies N",
+     "Juusola L",
+     "Tanskanen E",
+     "Kauristie K",
+     "Weygand J",
+     "Ogawa Y"
+    ],
+    "venue": "Annales Geophysicae",
+    "year": 2011,
+    "volume": "29",
+    "issue": "11",
+    "page": "2031-2043",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Gjerloev 2012 The SuperMAG data processing technique Journal of Geophysical Research",
+  "hits": [
+   {
+    "doi": "10.1029/2012ja017683",
+    "title": "The SuperMAG data processing technique",
+    "authors": [
+     "Gjerloev J"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2012,
+    "volume": "117",
+    "issue": "A9",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1029/2012ja017586",
+    "title": "SuperMAG‐based partial ring current indices",
+    "authors": [
+     "Newell P",
+     "Gjerloev J"
+    ],
+    "venue": "Journal of Geophysical Research: Space Physics",
+    "year": 2012,
+    "volume": "117",
+    "issue": "A5",
+    "page": null,
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Dimitriadis Gneiting Jordan 2021 Stable reliability diagrams for probabilistic classifiers PNAS",
+  "hits": [
+   {
+    "doi": "10.1073/pnas.2016191118",
+    "title": "Stable reliability diagrams for probabilistic classifiers",
+    "authors": [
+     "Dimitriadis T",
+     "Gneiting T",
+     "Jordan A"
+    ],
+    "venue": "Proceedings of the National Academy of Sciences",
+    "year": 2021,
+    "volume": "118",
+    "issue": "8",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1016/j.ijforecast.2023.09.007",
+    "title": "Evaluating probabilistic classifiers: The triptych",
+    "authors": [
+     "Dimitriadis T",
+     "Gneiting T",
+     "Jordan A",
+     "Vogel P"
+    ],
+    "venue": "International Journal of Forecasting",
+    "year": 2024,
+    "volume": "40",
+    "issue": "3",
+    "page": "1101-1122",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ }
+]
