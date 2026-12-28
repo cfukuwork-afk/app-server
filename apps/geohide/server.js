@@ -3,6 +3,8 @@
 //  - 友達と対戦：6桁のコードで部屋を作る。遊び方は2つ
 //      race：コンピューターが隠れた場所を2人で探す（ランダム対戦と同じ）
 //      duel：2人がそれぞれ隠れて、相手の場所を同時に探す
+//  - ヒント：最初から200kmの航空写真。ほかは3回まで好きなものを選ぶ（20km・2km・500mの写真、国の形、10km・3kmの景色）
+//    同じ場所を探す対戦では、ヒントは試合ごとに1回だけ作って2人に同じものを渡す
 //  - 勝ち負け：先に見つけた（ピンが50m以内）人の勝ち。どちらも見つけられなければ、ピンが近い人の勝ち
 //    ピンは1人1回。時間切れでピンがない人は負け。どちらもピンがなければ引き分け
 //  - 隠れ場所はサーバーだけが知っている。質問の答え・ヒント・ピンの距離はサーバーが計算して返す（端末から覗けない）
@@ -26,7 +28,7 @@ const QUEUE_MS = 45000; // ランダム対戦の待ち行列：これより長�
 const ROOM_MS = 30 * 60 * 1000; // 部屋は30分で消す
 const GAME_KEEP_MS = 60 * 60 * 1000; // 終わった試合は1時間で消す
 const RATE = Number(process.env.GEOHIDE_RATE || 300); // 1分あたりの上限（1つのIPから）
-const STREET_KM = { 2: 10, 3: 3 }; // ヒントの段 → 道からの景色の範囲
+const PIN_GRACE_MS = 2500; // 時間切れの直前に置いたピンが届くまで待つ
 
 // 地図のデータ（アプリと同じもの）
 const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'static', f), 'utf8'));
@@ -75,8 +77,8 @@ const guestOf = (req) => { const m = /^Bearer ([A-Za-z0-9_-]{20,64})$/.exec(Stri
 function seatOf(g, gid) { return g.players.findIndex((p) => p.gid === gid); }
 function newGame(mode, gids) {
   const id = newId(), now = Date.now();
-  const players = gids.map((gid) => ({ gid, checks: 0, hints: 0, pin: null, pinM: null, found: false, foundAt: 0, hidden: null, left: false, answers: [] }));
-  const g = { id, mode, players, rev: 1, created: now, phase: mode === 'duel' ? 'hide' : 'count', hideUntil: mode === 'duel' ? now + HIDE_MS : 0, startAt: 0, endAt: 0, target: null, result: null };
+  const players = gids.map((gid) => ({ gid, checks: 0, used: [], pin: null, pinM: null, found: false, foundAt: 0, hidden: null, left: false, hints: {} }));
+  const g = { id, mode, players, rev: 1, created: now, phase: mode === 'duel' ? 'hide' : 'count', hideUntil: mode === 'duel' ? now + HIDE_MS : 0, startAt: 0, endAt: 0, target: null, result: null, shared: {} };
   if (mode !== 'duel') { g.target = G.aiHide(); g.startAt = now + COUNT_MS; g.endAt = g.startAt + LIMIT_MS; }
   state.games[id] = g; dirty = true; count('game_' + mode);
   return g;
@@ -84,13 +86,19 @@ function newGame(mode, gids) {
 const bump = (g) => { g.rev++; dirty = true; wake('g:' + g.id); };
 /** その人が探す場所（race は共通、duel は相手が隠れた場所） */
 const targetFor = (g, i) => (g.mode === 'duel' ? g.players[1 - i].hidden : g.target);
+/** ヒントは1回だけ作って取っておく（race は2人で同じもの。duel は探す場所ごと） */
+function hintFor(g, i, key) {
+  const store = g.mode === 'duel' ? g.players[i].hints : g.shared;
+  if (!store[key]) { store[key] = G.makeHint(targetFor(g, i), key); dirty = true; }
+  return store[key];
+}
 
 /** 時間で進むこと（カウントダウン明け・隠れる時間切れ・制限時間切れ）を今の時刻で片付ける */
 function settle(g) {
   const now = Date.now();
   if (g.phase === 'hide' && now >= g.hideUntil) { for (const p of g.players) if (!p.hidden) p.hidden = G.aiHide(); startPlay(g); }
   if (g.phase === 'count' && now >= g.startAt) { g.phase = 'play'; bump(g); }
-  if (g.phase === 'play' && now >= g.endAt) finish(g, 'time');
+  if (g.phase === 'play' && now >= g.endAt + PIN_GRACE_MS) finish(g, 'time');
 }
 function startPlay(g) { g.phase = 'count'; g.startAt = Date.now() + COUNT_MS; g.endAt = g.startAt + LIMIT_MS; bump(g); }
 
@@ -117,11 +125,11 @@ function view(g, i) {
   const v = {
     id: g.id, mode: g.mode, rev: g.rev, phase: g.phase, now: Date.now(), hideUntil: g.hideUntil, startAt: g.startAt, endAt: g.endAt,
     limits: { checks: CHECKS, hints: HINTS },
-    me: { checks: me.checks, hints: me.hints, pinned: !!me.pin, pinM: me.pinM, found: me.found, hidden: me.hidden },
-    opp: { checks: op.checks, hints: op.hints, pinned: !!op.pin, found: op.found, left: op.left, hidden: !!op.hidden },
+    me: { checks: me.checks, hints: me.used.length, used: me.used, pinned: !!me.pin, pinM: me.pinM, found: me.found, hidden: me.hidden },
+    opp: { checks: op.checks, hints: op.used.length, pinned: !!op.pin, found: op.found, left: op.left, hidden: !!op.hidden },
   };
   // 最初から見える航空写真（隠れ場所からずらした中心の200km）
-  if (t && g.phase !== 'hide') v.photo0 = G.hintRegions(t)[0];
+  if (t && g.phase !== 'hide') v.photo0 = hintFor(g, i, 'start').photo;
   if (g.phase === 'done') {
     v.result = { ...g.result, youWin: g.result.winner === i, draw: g.result.winner == null, oppPinM: op.pinM, oppFound: op.found, target: t, oppPin: op.pin, oppTarget: targetFor(g, 1 - i) };
   }
@@ -144,20 +152,12 @@ setInterval(() => {
   for (const g of Object.values(state.games)) {
     const before = g.phase; settle(g);
     if (before !== g.phase) wake('g:' + g.id);
-    else if (g.phase === 'play' && now >= g.endAt) wake('g:' + g.id);
+    else if (g.phase === 'play' && now >= g.endAt + PIN_GRACE_MS) wake('g:' + g.id);
   }
 }, 500).unref();
 
 // ── ランダム対戦の待ち行列 ──
 const queue = new Map(); // gid → { seen, game }
-
-// ── 道からの景色のヒント：探す中心と半径（隠れ場所そのものは出さない） ──
-function streetHint(t, km) {
-  // 隠れ場所から km/2 以内のどこかを中心にして、半径 km/2 で探してもらう → 見つかる景色は必ず km 以内
-  const r = (km / 2) * Math.sqrt(Math.random()), a = Math.random() * 2 * Math.PI;
-  const lat = t[1] + (r * Math.cos(a)) / 111.2, lon = t[0] + (r * Math.sin(a)) / (111.2 * Math.max(0.1, Math.cos((t[1] * Math.PI) / 180)));
-  return { center: [((lon + 540) % 360) - 180, lat], radiusM: (km / 2) * 1000 };
-}
 
 // ── 受け付け ──
 async function handle(req, res) {
@@ -252,25 +252,25 @@ async function handle(req, res) {
   }
   if (g.phase !== 'play') return send(res, 409, { error: g.phase === 'done' ? 'over' : 'notStarted', game: view(g, i) });
   const t = targetFor(g, i);
+  const late = Date.now() >= g.endAt; // 時間切れのあとはピンだけ少し受け付ける
 
   if (gm[2] === 'ask') {
+    if (late) return send(res, 409, { error: 'over' });
     if (me.checks >= CHECKS) return send(res, 409, { error: 'noChecks' });
     const q = b.q && typeof b.q === 'object' ? b.q : null;
     if (!q || typeof q.kind !== 'string') return send(res, 400, { error: 'badQuestion' });
-    const r = G.askParsed(t, q, Date.now());
+    const r = G.askParsed(t, q, g.startAt); // 昼か夜かは試合が始まった時刻で決める（2人とも同じ答え）
     if (r === null) return send(res, 200, { status: 'cantAnswer' });
     if (r === 'unsure') return send(res, 200, { status: 'unsure' });
     me.checks++; bump(g);
     return send(res, 200, { status: 'ok', answer: r.answer, shown: r.shown, checks: me.checks });
   }
   if (gm[2] === 'hint') {
-    const lv = Number(b.lv);
-    if (lv !== me.hints + 1 || lv > HINTS) return send(res, 409, { error: 'badHint' });
-    me.hints = lv; bump(g);
-    const out = { lv, photo: G.hintRegions(t)[lv] };
-    if (lv === G.SHAPE_LV) out.shape = G.countryShape(t, 300);
-    if (STREET_KM[lv]) out.street = streetHint(t, STREET_KM[lv]);
-    return send(res, 200, out);
+    const key = String(b.key || '');
+    if (late) return send(res, 409, { error: 'over' });
+    if (!G.HINT_KEYS.includes(key) || me.used.includes(key) || me.used.length >= HINTS) return send(res, 409, { error: 'badHint' });
+    me.used.push(key); bump(g);
+    return send(res, 200, hintFor(g, i, key));
   }
   if (gm[2] === 'pin') {
     if (me.pin) return send(res, 409, { error: 'pinned' });

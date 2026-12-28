@@ -42,15 +42,20 @@ test('ランダム対戦：2人がそろうと同じ試合に入り、先に見�
   const q = await call(A, 'POST', `/v1/g/${id}/ask`, { q: { kind: 'latAbove', lat: 0 } });
   assert.equal(q.status, 'ok'); assert.equal(q.checks, 1);
   assert.equal((await call(A, 'POST', `/v1/g/${id}/ask`, { q: { kind: 'nope' } })).status, 'cantAnswer');
-  // ヒントは順番どおり
-  assert.equal((await call(A, 'POST', `/v1/g/${id}/hint`, { lv: 2 })).status, 409);
-  const h1 = await call(A, 'POST', `/v1/g/${id}/hint`, { lv: 1 });
-  assert.equal(typeof h1.shape, 'string');
-  const h2 = await call(A, 'POST', `/v1/g/${id}/hint`, { lv: 2 });
-  assert.ok(h2.street && h2.street.radiusM === 5000);
+  // ヒントは好きなものを選ぶ。同じものは1回。2人に同じものが出る
+  assert.equal((await call(A, 'POST', `/v1/g/${id}/hint`, { key: 'nope' })).status, 409);
+  const h1 = await call(A, 'POST', `/v1/g/${id}/hint`, { key: 'street3' });
+  assert.ok(h1.street && h1.street.radiusM === 1500 && h1.photo);
+  assert.equal((await call(A, 'POST', `/v1/g/${id}/hint`, { key: 'street3' })).status, 409);
+  const hb = await call(B, 'POST', `/v1/g/${id}/hint`, { key: 'street3' });
+  assert.deepEqual(hb.street, h1.street);
+  const h2 = await call(A, 'POST', `/v1/g/${id}/hint`, { key: 'shape' });
+  assert.equal(typeof h2.shape, 'string');
+  await call(A, 'POST', `/v1/g/${id}/hint`, { key: 'photo05' });
+  assert.equal((await call(A, 'POST', `/v1/g/${id}/hint`, { key: 'photo2' })).status, 409); // 3回まで
   // 相手からは数だけ見える
   v = await call(B, 'GET', `/v1/g/${id}?since=0`);
-  assert.equal(v.opp.checks, 1); assert.equal(v.opp.hints, 2);
+  assert.equal(v.opp.checks, 1); assert.equal(v.opp.hints, 3);
   // B が隠れ場所ちょうどに刺せば勝ち（テストなのでサーバーの中を見る）
   const t = state.games[id].target;
   const pb = await call(B, 'POST', `/v1/g/${id}/pin`, { p: t });

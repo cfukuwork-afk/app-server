@@ -495,10 +495,11 @@ __export(geo_exports, {
   BORDER_ERR_KM: () => BORDER_ERR_KM,
   COAST_ERR_KM: () => COAST_ERR_KM,
   FOUND_M: () => FOUND_M,
-  HINT_KM: () => HINT_KM,
+  HINT_INFO: () => HINT_INFO,
+  HINT_KEYS: () => HINT_KEYS,
   QUESTIONS: () => QUESTIONS,
   RADAR_KM: () => RADAR_KM,
-  SHAPE_LV: () => SHAPE_LV,
+  START_KM: () => START_KM,
   STREET_CC: () => STREET_CC,
   aiHide: () => aiHide,
   askParsed: () => askParsed,
@@ -510,12 +511,13 @@ __export(geo_exports, {
   dist: () => dist,
   excludedRects: () => excludedRects,
   factOf: () => factOf,
-  hintRegions: () => hintRegions,
   inBox: () => inBox,
   infoOf: () => infoOf,
   init: () => init,
   islandAt: () => islandAt,
+  makeHint: () => makeHint,
   nearestCity: () => nearestCity,
+  photoRegion: () => photoRegion,
   score: () => score,
   score2: () => score2,
   sunUp: () => sunUp,
@@ -2936,15 +2938,30 @@ function score2(m, found, checksLeft, checksMax, hintsLeft, hintsMax) {
   const d = m <= 10 ? 700 : Math.round(700 - 350 * (m - 10) / (FOUND_M - 10));
   return d + Math.round(200 * checksLeft / checksMax) + Math.round(100 * hintsLeft / hintsMax);
 }
-var HINT_KM = [200, 200, 10, 3];
-var SHAPE_LV = 1;
-function hintRegions(hider, rand = Math.random) {
-  return HINT_KM.map((km) => {
-    const dy = (rand() - 0.5) * 0.6 * km, dx = (rand() - 0.5) * 0.6 * km;
-    const lat = hider[1] + dy / 111, lon = hider[0] + dx / (111 * Math.max(0.1, Math.cos(hider[1] * RAD)));
-    const latD = km / 111, lonD = km / (111 * Math.max(0.1, Math.cos(lat * RAD)));
-    return { km, latitude: lat, longitude: (lon + 540) % 360 - 180, latitudeDelta: latD, longitudeDelta: Math.min(360, lonD) };
-  });
+var HINT_KEYS = ["photo20", "photo2", "photo05", "shape", "street10", "street3"];
+var HINT_INFO = {
+  photo20: { kind: "photo", km: 20 },
+  photo2: { kind: "photo", km: 2 },
+  photo05: { kind: "photo", km: 0.5 },
+  shape: { kind: "shape", km: 0 },
+  street10: { kind: "street", km: 10 },
+  street3: { kind: "street", km: 3 }
+};
+var START_KM = 200;
+function photoRegion(hider, km, rand = Math.random) {
+  const dy = (rand() - 0.5) * 0.6 * km, dx = (rand() - 0.5) * 0.6 * km;
+  const lat = hider[1] + dy / 111, lon = hider[0] + dx / (111 * Math.max(0.1, Math.cos(hider[1] * RAD)));
+  const latD = km / 111, lonD = km / (111 * Math.max(0.1, Math.cos(lat * RAD)));
+  return { km, latitude: lat, longitude: (lon + 540) % 360 - 180, latitudeDelta: latD, longitudeDelta: Math.min(360, lonD) };
+}
+function makeHint(hider, key, rand = Math.random) {
+  if (key === "start") return { key, photo: photoRegion(hider, START_KM, rand) };
+  const info2 = HINT_INFO[key];
+  if (info2.kind === "shape") return { key, shape: countryShape(hider, 300) };
+  if (info2.kind === "photo") return { key, photo: photoRegion(hider, info2.km, rand) };
+  const r = info2.km / 2 * Math.sqrt(rand()), a = rand() * 2 * Math.PI;
+  const lat = hider[1] + r * Math.cos(a) / 111.2, lon = hider[0] + r * Math.sin(a) / (111.2 * Math.max(0.1, Math.cos(hider[1] * RAD)));
+  return { key, street: { center: [(lon + 540) % 360 - 180, lat], radiusM: info2.km / 2 * 1e3 }, photo: photoRegion(hider, info2.km, rand) };
 }
 function visibleLabels(v, labels, max = 40) {
   const s = Math.max(-80, Math.min(80, v.latitude - v.latitudeDelta / 2)), n = Math.min(85, Math.max(-85, v.latitude + v.latitudeDelta / 2));
@@ -3024,10 +3041,11 @@ function askParsed(p, q, t) {
   BORDER_ERR_KM,
   COAST_ERR_KM,
   FOUND_M,
-  HINT_KM,
+  HINT_INFO,
+  HINT_KEYS,
   QUESTIONS,
   RADAR_KM,
-  SHAPE_LV,
+  START_KM,
   STREET_CC,
   aiHide,
   askParsed,
@@ -3039,12 +3057,13 @@ function askParsed(p, q, t) {
   dist,
   excludedRects,
   factOf,
-  hintRegions,
   inBox,
   infoOf,
   init,
   islandAt,
+  makeHint,
   nearestCity,
+  photoRegion,
   score,
   score2,
   sunUp,
