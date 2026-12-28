@@ -542,9 +542,9 @@ const mail = require('./mail')({ DATA, send, readJson, limited });
 
 const server = http.createServer(async (req, res) => {
   // 他のアプリの API も tripfold.net 経由で届くようにする（sslip.io の住所は携帯回線の DNS で引けないことがあるため）
-  // /skylab/* → 3106, /nowmoji/* → 3103, /hush/* → 3105, /ladder/* → 3108, /sutekura/* → 3109。HTML の中の "/..." のリンクと Location は前置きを付けて書き換える
-  const PROXY = { skylab: 3106, nowmoji: 3103, hush: 3105, ladder: 3108, sutekura: 3109 };
-  const pm = /^\/(skylab|nowmoji|hush|ladder|sutekura)(\/|$|\?)/.exec(req.url);
+  // /skylab/* → 3106, /nowmoji/* → 3103, /hush/* → 3105, /ladder/* → 3108, /sutekura/* → 3109, /geohide/* → 3111。HTML の中の "/..." のリンクと Location は前置きを付けて書き換える
+  const PROXY = { skylab: 3106, nowmoji: 3103, hush: 3105, ladder: 3108, sutekura: 3109, geohide: 3111 };
+  const pm = /^\/(skylab|nowmoji|hush|ladder|sutekura|geohide)(\/|$|\?)/.exec(req.url);
   if (pm) {
     const pre = '/' + pm[1];
     const rest = req.url.slice(pre.length) || '/';
