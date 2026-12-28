@@ -79,23 +79,44 @@
 # Lundquist Pepin Rochford 2008 Automated algorithm for mapping regions of cold-air pooling in complex terrain
 # Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
 # 2026-12-26：Kp の予報と27日の繰り返し・宇宙天気予報の検証（H-A7・H-A9）、学習期間の取り方（H-T15・H-T16）、北米の地域モデル（H-T14）
-Owens Challen Riley 2013 A 27 day persistence model of near-Earth solar wind conditions long lead-time forecast benchmark for dynamical models Space Weather
-Wintoft Wik Matzka Shprits 2017 Forecasting Kp from solar wind data input parameter study using 3-hour averages and 3-hour range values
-Sexton Nykyri Ma 2019 Kp forecasting with a recurrent neural network Journal of Space Weather and Space Climate
-Sharpe Murray 2017 Verification of space weather forecasts issued by the Met Office Space Weather Operations Centre
-Murray 2018 The importance of ensemble techniques for operational space weather forecasting
-Devos Verbeeck Robbrecht 2014 Verification of space weather forecasting at the Regional Warning Center in Belgium
-Liemohn McCollough Jordanova 2018 Model evaluation guidelines for geomagnetic index predictions Space Weather
-Bartels 1934 Twenty-seven day recurrences in terrestrial-magnetic and solar activity
-Camporeale 2019 The challenge of machine learning in space weather nowcasting and forecasting
-Owens Riley Horbury 2017 Probabilistic solar wind and geomagnetic forecasting using an analogue ensemble or similar day approach
-Zhelavskaya Vasile Shprits 2019 Systematic analysis of machine learning and feature selection techniques for prediction of the Kp index
-Shprits Vasile Zhelavskaya 2019 Nowcasting and predicting the Kp index using historical values and real-time observations
-Lang Lerch Mayr Simon Stauffer Zeileis 2020 Remember the past a comparison of time-adaptive training schemes for non-homogeneous regression
-Cui Toth Zhu Hou 2012 Bias correction for global ensemble forecast Weather and Forecasting
-Hamill Whitaker Wei 2004 Ensemble reforecasting improving medium-range forecast skill using retrospective forecasts
-Dowell Alexander James 2022 The High-Resolution Rapid Refresh HRRR an hourly updating convection-allowing forecast model Part I
-Hagedorn Hamill Whitaker 2008 Probabilistic forecast calibration using ECMWF and GFS ensemble reforecasts Part I two-meter temperatures
-Wilson Vallee 2002 The Canadian Updateable Model Output Statistics UMOS system design and development tests
-Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
-Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
+# Owens Challen Riley 2013 A 27 day persistence model of near-Earth solar wind conditions long lead-time forecast benchmark for dynamical models Space Weather
+# Wintoft Wik Matzka Shprits 2017 Forecasting Kp from solar wind data input parameter study using 3-hour averages and 3-hour range values
+# Sexton Nykyri Ma 2019 Kp forecasting with a recurrent neural network Journal of Space Weather and Space Climate
+# Sharpe Murray 2017 Verification of space weather forecasts issued by the Met Office Space Weather Operations Centre
+# Murray 2018 The importance of ensemble techniques for operational space weather forecasting
+# Devos Verbeeck Robbrecht 2014 Verification of space weather forecasting at the Regional Warning Center in Belgium
+# Liemohn McCollough Jordanova 2018 Model evaluation guidelines for geomagnetic index predictions Space Weather
+# Bartels 1934 Twenty-seven day recurrences in terrestrial-magnetic and solar activity
+# Camporeale 2019 The challenge of machine learning in space weather nowcasting and forecasting
+# Owens Riley Horbury 2017 Probabilistic solar wind and geomagnetic forecasting using an analogue ensemble or similar day approach
+# Zhelavskaya Vasile Shprits 2019 Systematic analysis of machine learning and feature selection techniques for prediction of the Kp index
+# Shprits Vasile Zhelavskaya 2019 Nowcasting and predicting the Kp index using historical values and real-time observations
+# Lang Lerch Mayr Simon Stauffer Zeileis 2020 Remember the past a comparison of time-adaptive training schemes for non-homogeneous regression
+# Cui Toth Zhu Hou 2012 Bias correction for global ensemble forecast Weather and Forecasting
+# Hamill Whitaker Wei 2004 Ensemble reforecasting improving medium-range forecast skill using retrospective forecasts
+# Dowell Alexander James 2022 The High-Resolution Rapid Refresh HRRR an hourly updating convection-allowing forecast model Part I
+# Hagedorn Hamill Whitaker 2008 Probabilistic forecast calibration using ECMWF and GFS ensemble reforecasts Part I two-meter temperatures
+# Wilson Vallee 2002 The Canadian Updateable Model Output Statistics UMOS system design and development tests
+# Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
+# Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
+# 2026-12-28：雲の観測の性質（METAR・ASOS・目視と機械）、雲量の後処理、オーロラの画像分類・目撃報告
+Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts Quarterly Journal of the Royal Meteorological Society
+Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts Monthly Weather Review
+Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction Neural Computing and Applications
+Haiden Trentmann 2016 Verification of cloudiness and radiation forecasts in the greater Alpine region Meteorologische Zeitschrift
+Wacker Groebner Zysset 2015 Cloud observations in Switzerland using hemispherical sky cameras Journal of Geophysical Research Atmospheres
+Morcrette O'Connor Petch 2012 Evaluation of two cloud parametrization schemes using ARM and Cloud-Net observations
+Hess 2020 Statistical postprocessing of ensemble forecasts for severe weather at Deutscher Wetterdienst Nonlinear Processes in Geophysics
+Roberts Ayliffe Evans 2023 IMPROVER the new probabilistic postprocessing system at the Met Office Bulletin of the American Meteorological Society
+Schmeits Kok 2010 A comparison between raw ensemble output modified Bayesian model averaging and extended logistic regression using ECMWF ensemble precipitation reforecasts
+Kann Wittmann Wang Ma 2009 Calibrating 2-m temperature of limited-area ensemble forecasts using high-resolution analysis Monthly Weather Review
+Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway Scientific Reports
+Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks Journal of Geophysical Research Space Physics
+Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation Journal of Geophysical Research Space Physics
+Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae Space Weather
+Kosar MacDonald Case Zhang Mitchell Viereck 2018 The Aurorasaurus database of real-time crowd-sourced aurora data for space weather research Space Weather
+MacDonald Donovan Nishimura 2018 New science in plain sight citizen scientists lead to the discovery of optical structure in the upper atmosphere Science Advances
+Johnson Ozturk Connor Hampton Blandin Keesee 2024 Self-supervised classification of auroral phenomena in THEMIS all-sky images JGR Machine Learning and Computation
+Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases Annales Geophysicae
+Gjerloev 2012 The SuperMAG data processing technique Journal of Geophysical Research
+Dimitriadis Gneiting Jordan 2021 Stable reliability diagrams for probabilistic classifiers PNAS
