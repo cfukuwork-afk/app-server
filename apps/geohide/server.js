@@ -33,6 +33,7 @@ const PIN_GRACE_MS = 2500; // 時間切れの直前に置いたピンが届く�
 // 地図のデータ（アプリと同じもの）
 const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'static', f), 'utf8'));
 G.init(rd('countries.json'), rd('gamedata.json'), rd('land-10m.json'), rd('facts.json'));
+G.initWater(rd('lakes-50m.json')); // 大きな湖（隠れ場所にできない）
 
 // ── 保存（再起動しても試合を続けられる） ──
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -246,6 +247,8 @@ async function handle(req, res) {
   if (gm[2] === 'hide') {
     if (g.mode !== 'duel' || g.phase !== 'hide') return send(res, 409, { error: 'notHiding' });
     if (!okPoint(b.p)) return send(res, 400, { error: 'badPoint' });
+    const w = G.hideCheck(b.p); // 海・湖の上には隠れられない
+    if (w !== 'ok') return send(res, 400, { error: w === 'lake' ? 'onLake' : 'onSea' });
     me.hidden = [b.p[0], b.p[1]];
     if (g.players.every((x) => x.hidden)) startPlay(g); else bump(g);
     return send(res, 200, view(g, i));

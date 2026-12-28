@@ -516,9 +516,11 @@ __export(geo_exports, {
   dist: () => dist,
   excludedRects: () => excludedRects,
   factOf: () => factOf,
+  hideCheck: () => hideCheck,
   inBox: () => inBox,
   infoOf: () => infoOf,
   init: () => init,
+  initWater: () => initWater,
   islandAt: () => islandAt,
   makeHint: () => makeHint,
   nearestCity: () => nearestCity,
@@ -2703,6 +2705,8 @@ function init(topo, game, land, extra) {
     });
   }
   coast = /* @__PURE__ */ new Map();
+  landTopo = land || null;
+  landPolys = null;
   if (land) {
     const [lx, ly] = land.transform.scale, [ltx, lty] = land.transform.translate;
     for (const arc of land.arcs) {
@@ -2769,6 +2773,48 @@ function countryExact(p) {
 var infoOf = (num) => num == null ? null : info.get(num) || null;
 function coastKm(p, maxKm = 300) {
   return nearestKm(coast, p, maxKm);
+}
+var lakes = [];
+var landTopo = null;
+var landPolys = null;
+function inRings(p, rings) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function onFineLand(p) {
+  if (!landTopo) return false;
+  if (!landPolys) {
+    const f = (0, import_topojson_client.feature)(landTopo, landTopo.objects.land);
+    const geoms = f.type === "FeatureCollection" ? f.features.map((x) => x.geometry) : [f.geometry];
+    landPolys = [];
+    for (const g of geoms) for (const poly of g.type === "Polygon" ? [g.coordinates] : g.coordinates) {
+      let x02 = 999, y02 = 999, x12 = -999, y12 = -999;
+      for (const [x, y] of poly[0]) {
+        if (x < x02) x02 = x;
+        if (x > x12) x12 = x;
+        if (y < y02) y02 = y;
+        if (y > y12) y12 = y;
+      }
+      landPolys.push({ b: [x02, y02, x12, y12], rings: poly });
+    }
+  }
+  for (const l of landPolys) if (p[0] >= l.b[0] && p[0] <= l.b[2] && p[1] >= l.b[1] && p[1] <= l.b[3] && inRings(p, l.rings)) return true;
+  return false;
+}
+function initWater(lakeGeo) {
+  lakes = (lakeGeo?.features || []).map((f) => ({ f, b: bounds(f) }));
+}
+var inBounds = (p, b) => p[1] >= b[0][1] && p[1] <= b[1][1] && (b[0][0] <= b[1][0] ? p[0] >= b[0][0] && p[0] <= b[1][0] : p[0] >= b[0][0] || p[0] <= b[1][0]);
+function hideCheck(p) {
+  if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || Math.abs(p[1]) > 90) return "sea";
+  for (const l of lakes) if (inBounds(p, l.b) && contains(l.f, p)) return "lake";
+  if (countryAt(p) != null) return "ok";
+  if (onFineLand(p)) return "ok";
+  return coastKm(p, 5) <= COAST_ERR_KM ? "ok" : "sea";
 }
 function nearestKm(index2, p, maxKm) {
   const ci = Math.floor(p[1] / CELL), cj = Math.floor(((p[0] + 180) % 360 + 360) % 360 / CELL), ncol = 360 / CELL;
@@ -2893,7 +2939,7 @@ function aiHide(rand = Math.random) {
     const c = list[Math.floor(rand() * list.length)];
     const ang = rand() * 2 * Math.PI, r = Math.sqrt(rand()) * 2 / R / RAD;
     const p = [c.p[0] + r * Math.cos(ang) / Math.cos(c.p[1] * RAD), c.p[1] + r * Math.sin(ang)];
-    if (countryAt(p) != null) return p;
+    if (countryAt(p) != null && hideCheck(p) === "ok") return p;
   }
   return cities[0].p;
 }
@@ -3116,9 +3162,11 @@ function askParsed(p, q, t) {
   dist,
   excludedRects,
   factOf,
+  hideCheck,
   inBox,
   infoOf,
   init,
+  initWater,
   islandAt,
   makeHint,
   nearestCity,

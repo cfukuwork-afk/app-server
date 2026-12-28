@@ -91,6 +91,9 @@ test('友達と対戦（duel）：コードで入り、それぞれ隠れて相�
   const id = j.game;
   let v = await call(A, 'GET', `/v1/g/${id}?since=0`);
   assert.equal(v.phase, 'hide');
+  assert.equal((await call(A, 'POST', `/v1/g/${id}/hide`, { p: [-150, 0] })).error, 'onSea'); // 海の上には隠れられない
+  assert.equal((await call(A, 'POST', `/v1/g/${id}/hide`, { p: [108, 53.5] })).error, 'onLake'); // バイカル湖
+  assert.equal((await call(B, 'GET', `/v1/g/${id}?since=0`)).phase, 'hide');
   await call(A, 'POST', `/v1/g/${id}/hide`, { p: [139.7454, 35.6586] });
   v = await call(B, 'POST', `/v1/g/${id}/hide`, { p: [2.2945, 48.8584] });
   assert.equal(v.phase, 'count');
