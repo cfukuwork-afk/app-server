@@ -503,6 +503,7 @@ __export(geo_exports, {
   HINT_KEYS: () => HINT_KEYS,
   QUESTIONS: () => QUESTIONS,
   RADAR_KM: () => RADAR_KM,
+  SCRIPTS: () => SCRIPTS,
   START_KM: () => START_KM,
   STREET_CC: () => STREET_CC,
   aiHide: () => aiHide,
@@ -524,6 +525,7 @@ __export(geo_exports, {
   photoRegion: () => photoRegion,
   score: () => score,
   score2: () => score2,
+  scriptsOf: () => scriptsOf,
   sunUp: () => sunUp,
   visibleLabels: () => visibleLabels
 });
@@ -2658,6 +2660,7 @@ var R = 6371;
 var RAD = Math.PI / 180;
 var countries = [];
 var info = /* @__PURE__ */ new Map();
+var ccScript = /* @__PURE__ */ new Map();
 var cities = [];
 var coast = /* @__PURE__ */ new Map();
 var border = /* @__PURE__ */ new Map();
@@ -2673,6 +2676,7 @@ function init(topo, game, land, extra) {
   const fc = (0, import_topojson_client.feature)(topo, topo.objects.countries);
   countries = fc.features.filter((f) => f.id != null).map((f) => ({ num: +f.id, f, b: bounds(f) }));
   info = new Map(Object.entries(game.info).map(([k, v]) => [+k, { cc: v[0], ct: v[1], sc: v[2], left: !!v[3] }]));
+  ccScript = new Map([...info.values()].map((i) => [i.cc, i.sc]));
   streetCities = null;
   cities = game.cities.map((c) => ({ p: [c[0], c[1]], pop: c[2], cap: !!c[3], ja: c[4], en: c[5] }));
   border = /* @__PURE__ */ new Map();
@@ -2827,7 +2831,7 @@ var QUESTIONS = [
   } },
   { id: "land", pins: 0, ok: (p) => countryAt(p) != null },
   { id: "sea", pins: 0, ok: (p) => coastKm(p) <= 10 },
-  { id: "latin", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "lat" },
+  { id: "latin", pins: 0, ok: (p) => scriptsOf(infoOf(countryAt(p))?.cc)[0] === "lat" },
   { id: "left", pins: 0, ok: (p) => !!infoOf(countryAt(p))?.left },
   { id: "capital", pins: 0, ok: (p) => cityWithin(p, 50, (c) => c.cap) },
   { id: "big", pins: 0, ok: (p) => cityWithin(p, 30, (c) => c.pop >= 1e6) },
@@ -2840,18 +2844,12 @@ var QUESTIONS = [
   { id: "ct", pins: 0, again: true, ok: (p, c) => infoOf(countryAt(p))?.ct === c.ct },
   { id: "latAbove", pins: 0, again: true, ok: (p, c) => p[1] > (c.lat || 0) },
   { id: "eastHem", pins: 0, ok: (p) => p[0] > 0 },
-  { id: "cyr", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "cyr" },
-  { id: "cjk", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "cjk" },
-  { id: "ara", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "ara" },
+  { id: "cyr", pins: 0, ok: (p) => scriptsOf(infoOf(countryAt(p))?.cc)[0] === "cyr" },
+  { id: "cjk", pins: 0, ok: (p) => ["hani", "hang"].includes(scriptsOf(infoOf(countryAt(p))?.cc)[0]) },
+  { id: "ara", pins: 0, ok: (p) => scriptsOf(infoOf(countryAt(p))?.cc)[0] === "ara" },
   // 漢字の国とハングルの国（cjk を分けたもの）
-  { id: "hani", pins: 0, ok: (p) => {
-    const i = infoOf(countryAt(p));
-    return i?.sc === "cjk" && i.cc !== "KR" && i.cc !== "KP";
-  } },
-  { id: "hang", pins: 0, ok: (p) => {
-    const c = infoOf(countryAt(p))?.cc;
-    return c === "KR" || c === "KP";
-  } },
+  { id: "hani", pins: 0, ok: (p) => scriptsOf(infoOf(countryAt(p))?.cc)[0] === "hani" },
+  { id: "hang", pins: 0, ok: (p) => scriptsOf(infoOf(countryAt(p))?.cc)[0] === "hang" },
   { id: "eqKm", pins: 0, again: true, ok: (p, c) => Math.abs(p[1]) * 111.2 <= c.km },
   { id: "island", pins: 0, ok: (p) => islandAt(p) === true },
   { id: "islandCountry", pins: 0, ok: (p) => factOf(p)?.[6] === 1 },
@@ -2998,6 +2996,44 @@ function countryShape(p, size) {
   const proj = mercator().rotate([-lon, 0]).fitSize([size, size], c.f);
   return index(proj)(c.f);
 }
+var SCRIPTS = {
+  RS: ["cyr", "lat"],
+  BA: ["lat", "cyr"],
+  ME: ["lat", "cyr"],
+  MK: ["cyr", "lat"],
+  KZ: ["cyr", "lat"],
+  UZ: ["lat", "cyr"],
+  MD: ["lat", "cyr"],
+  MN: ["cyr", "oth"],
+  PK: ["ara", "lat"],
+  SD: ["ara", "lat"],
+  MA: ["ara", "lat"],
+  DZ: ["ara", "lat"],
+  TN: ["ara", "lat"],
+  LB: ["ara", "lat"],
+  MR: ["ara", "lat"],
+  TD: ["lat", "ara"],
+  DJ: ["lat", "ara"],
+  KM: ["lat", "ara"],
+  SO: ["lat", "ara"],
+  BN: ["lat", "ara"],
+  ER: ["oth", "ara", "lat"],
+  IN: ["oth", "lat"],
+  IL: ["oth", "ara"],
+  CY: ["oth", "lat"],
+  MV: ["oth", "lat"],
+  SG: ["lat", "hani", "oth"],
+  HK: ["hani", "lat"],
+  MO: ["hani", "lat"]
+};
+var SCRIPT_OF_KIND = { latin: "lat", cyr: "cyr", ara: "ara", hani: "hani", hang: "hang" };
+function scriptsOf(cc) {
+  if (!cc) return [];
+  if (SCRIPTS[cc]) return SCRIPTS[cc];
+  const sc = ccScript.get(cc);
+  if (sc === "cjk") return [cc === "KR" || cc === "KP" ? "hang" : "hani"];
+  return sc ? [sc] : [];
+}
 var KINDS = /* @__PURE__ */ new Set([
   "coastKm",
   "capKm",
@@ -3046,6 +3082,13 @@ function askParsed(p, q, t) {
   if (q.kind === "borderKm" && countryAt(p) != null && Math.abs(nearestKm(border, p, km + 10) - km) < BORDER_ERR_KM) return "unsure";
   if (q.kind === "cc" && !/^[A-Z]{2}$/.test(q.cc || "")) return null;
   if (q.kind === "ct" && !["EU", "AS", "AF", "NA", "SA", "OC", "AN"].includes(q.ct || "")) return null;
+  const sk = SCRIPT_OF_KIND[q.kind] || (q.kind === "cjk" ? "cjk" : "");
+  if (sk) {
+    const list = scriptsOf(infoOf(countryAt(p))?.cc);
+    const main = list[0], has = sk === "cjk" ? list.some((x) => x === "hani" || x === "hang") : list.includes(sk);
+    const isMain = sk === "cjk" ? main === "hani" || main === "hang" : main === sk;
+    if (has && !isMain) return "unsure";
+  }
   if (q.kind === "coastKm" && (km > 250 || Math.abs(coastKm(p) - km) < COAST_ERR_KM)) return "unsure";
   const ctx = { km, t, pinCountry: null, cc: q.cc, ct: q.ct, lat: Number(q.lat) || 0, pop: Number(q.pop) || (q.kind === "cPop" ? 5e7 : 1e6), area: Number(q.area) || 1e6, lang: q.lang, lon: Number(q.lon) || 0 };
   const yes = byId.get(q.kind).ok(p, ctx);
@@ -3060,6 +3103,7 @@ function askParsed(p, q, t) {
   HINT_KEYS,
   QUESTIONS,
   RADAR_KM,
+  SCRIPTS,
   START_KM,
   STREET_CC,
   aiHide,
@@ -3081,6 +3125,7 @@ function askParsed(p, q, t) {
   photoRegion,
   score,
   score2,
+  scriptsOf,
   sunUp,
   visibleLabels
 });

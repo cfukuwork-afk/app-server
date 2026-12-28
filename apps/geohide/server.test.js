@@ -119,3 +119,26 @@ test('途中でやめた人の負け', async () => {
   const v = await call(C, 'GET', `/v1/g/${id}?since=0`);
   assert.equal(v.result.youWin, true); assert.equal(v.result.why, 'left');
 });
+
+test('質問回数：答えられない・決められない質問は数えない。数えるのは答えたときだけ・15回まで', async () => {
+  const D = 'dddddddddddddddddddddddd', E = 'eeeeeeeeeeeeeeeeeeeeeeee';
+  await call(D, 'POST', '/v1/quick');
+  const id = (await call(E, 'POST', '/v1/quick')).game;
+  await sleep(80);
+  const ask = (q) => call(D, 'POST', `/v1/g/${id}/ask`, { q });
+  // 隠れ場所をセルビア（キリル文字が主・ラテン文字も使う）に置いて、決められない答えを出させる
+  state.games[id].target = [20.46, 44.82];
+  assert.equal((await ask({ kind: 'nope' })).status, 'cantAnswer');
+  assert.equal((await ask({ kind: 'coastKm' })).status, 'cantAnswer'); // 距離が無い
+  assert.equal((await call(D, 'POST', `/v1/g/${id}/ask`, {})).status, 400);
+  const u = await ask({ kind: 'latin' });
+  assert.equal(u.status, 'unsure'); assert.equal(u.checks, undefined);
+  let v = await call(E, 'GET', `/v1/g/${id}?since=0`);
+  assert.equal(v.opp.checks, 0); // ここまで1回も数えていない
+  const ok = await ask({ kind: 'latAbove', lat: 0 });
+  assert.equal(ok.status, 'ok'); assert.equal(ok.checks, 1);
+  for (let i = 2; i <= 15; i++) assert.equal((await ask({ kind: 'latAbove', lat: i })).checks, i);
+  assert.equal((await ask({ kind: 'latAbove', lat: 0 })).status, 409); // 16回目は受け付けない
+  v = await call(E, 'GET', `/v1/g/${id}?since=0`);
+  assert.equal(v.opp.checks, 15);
+});
