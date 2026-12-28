@@ -1,0 +1,83 @@
+name: skylab-hc17
+# 実験（H-C17、2026-12-28 事前登録）：晴れ間の 1〜3日先の表（B4L・B4M）を「地域」ではなく「空港の METAR の型」でまとめると当たるか
+# 1) 日本8・東アジア12空港の METAR の型（学習期間だけ） 2) 日本の雲の行を書き出し直す（前回の書き出しは期限切れ）
+# 3) 既存の東アジアの雲の行（cex-east_asia）と IFS（ifs-japan・ifs-east_asia）と合わせて比べ、results/cloud_hc17 に保存
+on:
+  workflow_dispatch:
+    inputs:
+      cex_run: {description: '東アジアの雲の行（cex-east_asia）の実行 ID', default: '48867783892'}
+      ifs_japan_run: {description: 'ifs-japan の実行 ID', default: '48924213373'}
+      ifs_ea_run: {description: 'ifs-east_asia の実行 ID', default: '51714817743'}
+      dump_run: {description: '日本の雲の行（crow-japan）を書き出し済みの実行 ID（指定すると書き出しを飛ばす）', default: ''}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  bands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: bands
+        env:
+          REGIONS: '{"japan":["RJAA","RJCC","RJCK","RJFF","RJOO","RJSS","RJTT","ROAH"],"east_asia":["RKSI","RKPK","RKPC","RKTN","ZBAA","ZSPD","ZSSS","ZGGG","ZUUU","ZYTX","RCTP","RCKH"]}'
+        run: cd skylab-train && OUT=out python metar_bands.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        with: {name: hc17-bands, path: skylab-train/out/metar_bands.json, retention-days: 30}
+  dump:
+    if: inputs.dump_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with:
+          path: skylab-train/out/cache
+          key: skylab-cache-japan-${{ github.run_id }}
+          restore-keys: skylab-cache-japan-
+      - name: dump
+        run: cd skylab-train && mkdir -p out/cache && CLOUD_ONLY=1 LEADS=1,2,3 GET_TRIES=12 MODE=dump OUT=out REGION=japan NETWORKS=JP__ASOS STATIONS=RJCC,RJTT,RJAA,RJOO,RJFF,ROAH,RJSS,RJCK python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        with: {name: crow-japan, path: skylab-train/out/crow_japan.json.gz, retention-days: 30}
+  eval:
+    needs: [bands, dump]
+    if: always() && needs.bands.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/bands, name: hc17-bands}
+      - uses: actions/download-artifact@v4
+        if: inputs.dump_run == ''
+        with: {path: skylab-train/dumps, name: crow-japan}
+      - uses: actions/download-artifact@v4
+        if: inputs.dump_run != ''
+        with: {path: skylab-train/dumps, name: crow-japan, run-id: '${{ inputs.dump_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, name: cex-east_asia, run-id: '${{ inputs.cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/ifs, name: ifs-japan, run-id: '${{ inputs.ifs_japan_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/ifs, name: ifs-east_asia, run-id: '${{ inputs.ifs_ea_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: eval
+        run: cd skylab-train && DUMPS=dumps IFSDIR=ifs BANDS=bands/metar_bands.json OUT=out python experiment_hc17.py 2>&1 | tee hc17_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_hc17.json skylab-train/bands/metar_bands.json /tmp/res/ 2>/dev/null || true
+          tail -200 skylab-train/hc17_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_hc17
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab H-C17 (METAR-type pooling)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
