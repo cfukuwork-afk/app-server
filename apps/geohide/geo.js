@@ -6,7 +6,11 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -2839,6 +2843,15 @@ var QUESTIONS = [
   { id: "cyr", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "cyr" },
   { id: "cjk", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "cjk" },
   { id: "ara", pins: 0, ok: (p) => infoOf(countryAt(p))?.sc === "ara" },
+  // 漢字の国とハングルの国（cjk を分けたもの）
+  { id: "hani", pins: 0, ok: (p) => {
+    const i = infoOf(countryAt(p));
+    return i?.sc === "cjk" && i.cc !== "KR" && i.cc !== "KP";
+  } },
+  { id: "hang", pins: 0, ok: (p) => {
+    const c = infoOf(countryAt(p))?.cc;
+    return c === "KR" || c === "KP";
+  } },
   { id: "eqKm", pins: 0, again: true, ok: (p, c) => Math.abs(p[1]) * 111.2 <= c.km },
   { id: "island", pins: 0, ok: (p) => islandAt(p) === true },
   { id: "islandCountry", pins: 0, ok: (p) => factOf(p)?.[6] === 1 },
@@ -2999,6 +3012,8 @@ var KINDS = /* @__PURE__ */ new Set([
   "day",
   "cyr",
   "cjk",
+  "hani",
+  "hang",
   "ara",
   "eqKm",
   "island",
