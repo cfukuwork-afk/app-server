@@ -1,0 +1,41 @@
+name: skylab-hc20
+# 実験（H-C20、2026-12-29 事前登録）：東アジアの晴れ間の表（B4M、1〜3日先）を「国」でまとめると地域でまとめるより当たるか
+# H-C17 の型分け（hc17-bands）と既存の東アジアの雲の行・IFS を使う（新しい取得なし）。結果は results/cloud_hc20
+on:
+  workflow_dispatch:
+    inputs:
+      bands_run: {description: 'hc17-bands の実行 ID', default: '52215243800'}
+      cex_run: {description: '東アジアの雲の行（cex-east_asia）の実行 ID', default: '48867783892'}
+      ifs_ea_run: {description: 'ifs-east_asia の実行 ID', default: '51714817743'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/bands, name: hc17-bands, run-id: '${{ inputs.bands_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, name: cex-east_asia, run-id: '${{ inputs.cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/ifs, name: ifs-east_asia, run-id: '${{ inputs.ifs_ea_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: eval
+        run: cd skylab-train && DUMPS=dumps IFSDIR=ifs BANDS=bands/metar_bands.json OUT=out python experiment_hc20.py 2>&1 | tee hc20_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_hc20.json /tmp/res/ 2>/dev/null || true
+          tail -200 skylab-train/hc20_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_hc20
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab H-C20 (country pooling, East Asia)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
