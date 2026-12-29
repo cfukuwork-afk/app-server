@@ -1,0 +1,1220 @@
+{
+ "types": {
+  "RJAA": "jp",
+  "RJCC": "jp",
+  "RJCK": "jp",
+  "RJFF": "jp",
+  "RJOO": "jp",
+  "RJSS": "jp",
+  "RJTT": "jp",
+  "ROAH": "jp",
+  "RKSI": "jp",
+  "RKPK": "us",
+  "RKPC": "us",
+  "RKTN": "us",
+  "ZBAA": "eu",
+  "ZSPD": "eu",
+  "ZSSS": "eu",
+  "ZGGG": "eu",
+  "ZUUU": "eu",
+  "ZYTX": "eu",
+  "RCTP": "us",
+  "RCKH": "us"
+ },
+ "bands": {
+  "RJAA": {
+   "n": 19863,
+   "mid_only": 0.0561,
+   "hi_bkn": 0.0059,
+   "cavok": 0.2178
+  },
+  "RJCC": {
+   "n": 19448,
+   "mid_only": 0.0704,
+   "hi_bkn": 0.0002,
+   "cavok": 0.0055
+  },
+  "RJCK": {
+   "n": 12300,
+   "mid_only": 0.0363,
+   "hi_bkn": 0.0046,
+   "cavok": 0.1859
+  },
+  "RJFF": {
+   "n": 19080,
+   "mid_only": 0.0434,
+   "hi_bkn": 0.0034,
+   "cavok": 0.2516
+  },
+  "RJOO": {
+   "n": 9517,
+   "mid_only": 0.0496,
+   "hi_bkn": 0.0047,
+   "cavok": 0.2912
+  },
+  "RJSS": {
+   "n": 6782,
+   "mid_only": 0.0773,
+   "hi_bkn": 0.0,
+   "cavok": 0.0122
+  },
+  "RJTT": {
+   "n": 18390,
+   "mid_only": 0.0715,
+   "hi_bkn": 0.0023,
+   "cavok": 0.1488
+  },
+  "ROAH": {
+   "n": 19395,
+   "mid_only": 0.1166,
+   "hi_bkn": 0.0306,
+   "cavok": 0.1121
+  },
+  "RKSI": {
+   "n": 17464,
+   "mid_only": 0.0436,
+   "hi_bkn": 0.0256,
+   "cavok": 0.6028
+  },
+  "RKPK": {
+   "n": 9763,
+   "mid_only": 0.0828,
+   "hi_bkn": 0.0787,
+   "cavok": 0.4629
+  },
+  "RKPC": {
+   "n": 9261,
+   "mid_only": 0.1009,
+   "hi_bkn": 0.0648,
+   "cavok": 0.2566
+  },
+  "RKTN": {
+   "n": 9554,
+   "mid_only": 0.097,
+   "hi_bkn": 0.0945,
+   "cavok": 0.4179
+  },
+  "ZBAA": {
+   "n": 17751,
+   "mid_only": 0.0,
+   "hi_bkn": 0.0,
+   "cavok": 0.9198
+  },
+  "ZSPD": {
+   "n": 17967,
+   "mid_only": 0.0,
+   "hi_bkn": 0.0,
+   "cavok": 0.6353
+  },
+  "ZSSS": {
+   "n": 18008,
+   "mid_only": 0.0,
+   "hi_bkn": 0.0,
+   "cavok": 0.6321
+  },
+  "ZGGG": {
+   "n": 18079,
+   "mid_only": 0.0,
+   "hi_bkn": 0.0,
+   "cavok": 0.4121
+  },
+  "ZUUU": {
+   "n": 8737,
+   "mid_only": 0.0,
+   "hi_bkn": 0.0,
+   "cavok": 0.4475
+  },
+  "ZYTX": {
+   "n": 17678,
+   "mid_only": 0.0,
+   "hi_bkn": 0.0,
+   "cavok": 0.7409
+  },
+  "RCTP": {
+   "n": 19980,
+   "mid_only": 0.1585,
+   "hi_bkn": 0.0518,
+   "cavok": 0.0122
+  },
+  "RCKH": {
+   "n": 16854,
+   "mid_only": 0.2091,
+   "hi_bkn": 0.089,
+   "cavok": 0.0109
+  }
+ },
+ "regions": [
+  "east_asia"
+ ],
+ "by_lead": {
+  "1": {
+   "n_test": 33351,
+   "n_ok": 30568,
+   "groups": {
+    "east_asia_all": {
+     "n": 30568,
+     "days": 116,
+     "stations": [
+      "RCKH",
+      "RCTP",
+      "RKPC",
+      "RKPK",
+      "RKTN",
+      "ZBAA",
+      "ZGGG",
+      "ZSPD",
+      "ZSSS",
+      "ZUUU",
+      "ZYTX"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.1845,
+       "MCB": 0.0095,
+       "DSC": 0.0424
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1649,
+       "MCB": 0.0121,
+       "DSC": 0.0647
+      },
+      "B4M_type_loso": {
+       "brier": 0.1448,
+       "MCB": 0.0076,
+       "DSC": 0.0802
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1371,
+       "MCB": 0.0068,
+       "DSC": 0.0871
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1427,
+       "MCB": 0.006,
+       "DSC": 0.0807
+      }
+     },
+     "climatology_rate": 0.6804,
+     "ci": {
+      "cty−reg": [
+       -0.033,
+       -0.023
+      ],
+      "cty−CUR": [
+       -0.0526,
+       -0.0418
+      ],
+      "cty−type": [
+       -0.0106,
+       -0.0047
+      ],
+      "ctyreg−reg": [
+       -0.0249,
+       -0.0196
+      ],
+      "reg−CUR": [
+       -0.0231,
+       -0.0158
+      ]
+     }
+    },
+    "cn": {
+     "n": 16693,
+     "days": 116,
+     "stations": [
+      "ZBAA",
+      "ZGGG",
+      "ZSPD",
+      "ZSSS",
+      "ZUUU",
+      "ZYTX"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.1919,
+       "MCB": 0.0536,
+       "DSC": 0.0219
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1633,
+       "MCB": 0.0491,
+       "DSC": 0.046
+      },
+      "B4M_type_loso": {
+       "brier": 0.1262,
+       "MCB": 0.0114,
+       "DSC": 0.0454
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1262,
+       "MCB": 0.0114,
+       "DSC": 0.0454
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1378,
+       "MCB": 0.0229,
+       "DSC": 0.0452
+      }
+     },
+     "climatology_rate": 0.7997,
+     "ci": {
+      "cty−reg": [
+       -0.0435,
+       -0.0307
+      ],
+      "cty−CUR": [
+       -0.0746,
+       -0.057
+      ],
+      "cty−type": [
+       0.0,
+       0.0
+      ],
+      "ctyreg−reg": [
+       -0.0291,
+       -0.0221
+      ],
+      "reg−CUR": [
+       -0.0333,
+       -0.0236
+      ]
+     }
+    },
+    "kr": {
+     "n": 8336,
+     "days": 116,
+     "stations": [
+      "RKPC",
+      "RKPK",
+      "RKTN"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.158,
+       "MCB": 0.004,
+       "DSC": 0.081
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1328,
+       "MCB": 0.0041,
+       "DSC": 0.1063
+      },
+      "B4M_type_loso": {
+       "brier": 0.1657,
+       "MCB": 0.0286,
+       "DSC": 0.098
+      },
+      "B4M_cty_loso": {
+       "brier": 0.143,
+       "MCB": 0.008,
+       "DSC": 0.1001
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1351,
+       "MCB": 0.0048,
+       "DSC": 0.1048
+      }
+     },
+     "climatology_rate": 0.6222,
+     "ci": {
+      "cty−reg": [
+       0.0024,
+       0.019
+      ],
+      "cty−CUR": [
+       -0.021,
+       -0.0091
+      ],
+      "cty−type": [
+       -0.0313,
+       -0.0144
+      ],
+      "ctyreg−reg": [
+       -0.0015,
+       0.0066
+      ],
+      "reg−CUR": [
+       -0.0321,
+       -0.0187
+      ]
+     }
+    },
+    "tw": {
+     "n": 5539,
+     "days": 116,
+     "stations": [
+      "RCKH",
+      "RCTP"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.2023,
+       "MCB": 0.0365,
+       "DSC": 0.0758
+      },
+      "B4M_reg_loso": {
+       "brier": 0.2181,
+       "MCB": 0.0603,
+       "DSC": 0.0839
+      },
+      "B4M_type_loso": {
+       "brier": 0.1697,
+       "MCB": 0.0124,
+       "DSC": 0.0843
+      },
+      "B4M_cty_loso": {
+       "brier": 0.161,
+       "MCB": 0.0029,
+       "DSC": 0.0835
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1688,
+       "MCB": 0.0124,
+       "DSC": 0.0852
+      }
+     },
+     "climatology_rate": 0.4086,
+     "ci": {
+      "cty−reg": [
+       -0.0756,
+       -0.038
+      ],
+      "cty−CUR": [
+       -0.0553,
+       -0.0283
+      ],
+      "cty−type": [
+       -0.018,
+       0.0013
+      ],
+      "ctyreg−reg": [
+       -0.0589,
+       -0.0395
+      ],
+      "reg−CUR": [
+       0.0065,
+       0.0239
+      ]
+     }
+    }
+   },
+   "stations": {
+    "RCKH": {
+     "type": "us",
+     "n": 2769,
+     "CUR": 0.2278,
+     "B4M_reg_loso": 0.2538,
+     "B4M_type_loso": 0.2048,
+     "B4M_cty_loso": 0.1944,
+     "B4M_cty_reg": 0.2019
+    },
+    "RCTP": {
+     "type": "us",
+     "n": 2770,
+     "CUR": 0.1768,
+     "B4M_reg_loso": 0.1824,
+     "B4M_type_loso": 0.1346,
+     "B4M_cty_loso": 0.1277,
+     "B4M_cty_reg": 0.1358
+    },
+    "RKPC": {
+     "type": "us",
+     "n": 2784,
+     "CUR": 0.1754,
+     "B4M_reg_loso": 0.1572,
+     "B4M_type_loso": 0.1655,
+     "B4M_cty_loso": 0.1559,
+     "B4M_cty_reg": 0.154
+    },
+    "RKPK": {
+     "type": "us",
+     "n": 2779,
+     "CUR": 0.1425,
+     "B4M_reg_loso": 0.1126,
+     "B4M_type_loso": 0.1621,
+     "B4M_cty_loso": 0.1299,
+     "B4M_cty_reg": 0.1181
+    },
+    "RKTN": {
+     "type": "us",
+     "n": 2773,
+     "CUR": 0.1561,
+     "B4M_reg_loso": 0.1286,
+     "B4M_type_loso": 0.1695,
+     "B4M_cty_loso": 0.1433,
+     "B4M_cty_reg": 0.1331
+    },
+    "ZBAA": {
+     "type": "eu",
+     "n": 2782,
+     "CUR": 0.1516,
+     "B4M_reg_loso": 0.1156,
+     "B4M_type_loso": 0.0652,
+     "B4M_cty_loso": 0.0652,
+     "B4M_cty_reg": 0.0861
+    },
+    "ZGGG": {
+     "type": "eu",
+     "n": 2783,
+     "CUR": 0.1822,
+     "B4M_reg_loso": 0.1647,
+     "B4M_type_loso": 0.2081,
+     "B4M_cty_loso": 0.2081,
+     "B4M_cty_reg": 0.1761
+    },
+    "ZSPD": {
+     "type": "eu",
+     "n": 2782,
+     "CUR": 0.1974,
+     "B4M_reg_loso": 0.1639,
+     "B4M_type_loso": 0.1208,
+     "B4M_cty_loso": 0.1208,
+     "B4M_cty_reg": 0.135
+    },
+    "ZSSS": {
+     "type": "eu",
+     "n": 2782,
+     "CUR": 0.1955,
+     "B4M_reg_loso": 0.155,
+     "B4M_type_loso": 0.122,
+     "B4M_cty_loso": 0.122,
+     "B4M_cty_reg": 0.1312
+    },
+    "ZUUU": {
+     "type": "eu",
+     "n": 2782,
+     "CUR": 0.2749,
+     "B4M_reg_loso": 0.264,
+     "B4M_type_loso": 0.156,
+     "B4M_cty_loso": 0.156,
+     "B4M_cty_reg": 0.2022
+    },
+    "ZYTX": {
+     "type": "eu",
+     "n": 2782,
+     "CUR": 0.1498,
+     "B4M_reg_loso": 0.1168,
+     "B4M_type_loso": 0.0851,
+     "B4M_cty_loso": 0.0851,
+     "B4M_cty_reg": 0.0964
+    }
+   }
+  },
+  "2": {
+   "n_test": 33633,
+   "n_ok": 30825,
+   "groups": {
+    "east_asia_all": {
+     "n": 30825,
+     "days": 117,
+     "stations": [
+      "RCKH",
+      "RCTP",
+      "RKPC",
+      "RKPK",
+      "RKTN",
+      "ZBAA",
+      "ZGGG",
+      "ZSPD",
+      "ZSSS",
+      "ZUUU",
+      "ZYTX"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.1914,
+       "MCB": 0.0079,
+       "DSC": 0.037
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1752,
+       "MCB": 0.0094,
+       "DSC": 0.0546
+      },
+      "B4M_type_loso": {
+       "brier": 0.1574,
+       "MCB": 0.0069,
+       "DSC": 0.07
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1487,
+       "MCB": 0.0051,
+       "DSC": 0.0768
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1539,
+       "MCB": 0.0043,
+       "DSC": 0.0708
+      }
+     },
+     "climatology_rate": 0.6718,
+     "ci": {
+      "cty−reg": [
+       -0.0316,
+       -0.0211
+      ],
+      "cty−CUR": [
+       -0.0487,
+       -0.0367
+      ],
+      "cty−type": [
+       -0.0117,
+       -0.0054
+      ],
+      "ctyreg−reg": [
+       -0.0239,
+       -0.0186
+      ],
+      "reg−CUR": [
+       -0.0205,
+       -0.0114
+      ]
+     }
+    },
+    "cn": {
+     "n": 16848,
+     "days": 117,
+     "stations": [
+      "ZBAA",
+      "ZGGG",
+      "ZSPD",
+      "ZSSS",
+      "ZUUU",
+      "ZYTX"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.194,
+       "MCB": 0.0477,
+       "DSC": 0.0195
+      },
+      "B4M_reg_loso": {
+       "brier": 0.169,
+       "MCB": 0.0387,
+       "DSC": 0.0356
+      },
+      "B4M_type_loso": {
+       "brier": 0.139,
+       "MCB": 0.0076,
+       "DSC": 0.0345
+      },
+      "B4M_cty_loso": {
+       "brier": 0.139,
+       "MCB": 0.0076,
+       "DSC": 0.0345
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1478,
+       "MCB": 0.017,
+       "DSC": 0.035
+      }
+     },
+     "climatology_rate": 0.7901,
+     "ci": {
+      "cty−reg": [
+       -0.0362,
+       -0.0241
+      ],
+      "cty−CUR": [
+       -0.064,
+       -0.0459
+      ],
+      "cty−type": [
+       0.0,
+       0.0
+      ],
+      "ctyreg−reg": [
+       -0.0244,
+       -0.0181
+      ],
+      "reg−CUR": [
+       -0.0305,
+       -0.0196
+      ]
+     }
+    },
+    "kr": {
+     "n": 8383,
+     "days": 117,
+     "stations": [
+      "RKPC",
+      "RKPK",
+      "RKTN"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.1685,
+       "MCB": 0.0067,
+       "DSC": 0.075
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1428,
+       "MCB": 0.0046,
+       "DSC": 0.0986
+      },
+      "B4M_type_loso": {
+       "brier": 0.1718,
+       "MCB": 0.0299,
+       "DSC": 0.095
+      },
+      "B4M_cty_loso": {
+       "brier": 0.148,
+       "MCB": 0.0077,
+       "DSC": 0.0965
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1426,
+       "MCB": 0.004,
+       "DSC": 0.0983
+      }
+     },
+     "climatology_rate": 0.6147,
+     "ci": {
+      "cty−reg": [
+       -0.0027,
+       0.0133
+      ],
+      "cty−CUR": [
+       -0.028,
+       -0.0124
+      ],
+      "cty−type": [
+       -0.0334,
+       -0.0135
+      ],
+      "ctyreg−reg": [
+       -0.0043,
+       0.0038
+      ],
+      "reg−CUR": [
+       -0.0341,
+       -0.016
+      ]
+     }
+    },
+    "tw": {
+     "n": 5594,
+     "days": 117,
+     "stations": [
+      "RCKH",
+      "RCTP"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.218,
+       "MCB": 0.0397,
+       "DSC": 0.0619
+      },
+      "B4M_reg_loso": {
+       "brier": 0.2426,
+       "MCB": 0.0638,
+       "DSC": 0.0614
+      },
+      "B4M_type_loso": {
+       "brier": 0.1912,
+       "MCB": 0.0157,
+       "DSC": 0.0647
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1792,
+       "MCB": 0.0039,
+       "DSC": 0.0649
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1892,
+       "MCB": 0.0134,
+       "DSC": 0.0644
+      }
+     },
+     "climatology_rate": 0.4011,
+     "ci": {
+      "cty−reg": [
+       -0.083,
+       -0.0435
+      ],
+      "cty−CUR": [
+       -0.0536,
+       -0.0241
+      ],
+      "cty−type": [
+       -0.0226,
+       -0.0017
+      ],
+      "ctyreg−reg": [
+       -0.0637,
+       -0.0428
+      ],
+      "reg−CUR": [
+       0.0163,
+       0.0334
+      ]
+     }
+    }
+   },
+   "stations": {
+    "RCKH": {
+     "type": "us",
+     "n": 2795,
+     "CUR": 0.2298,
+     "B4M_reg_loso": 0.2641,
+     "B4M_type_loso": 0.2175,
+     "B4M_cty_loso": 0.2031,
+     "B4M_cty_reg": 0.2146
+    },
+    "RCTP": {
+     "type": "us",
+     "n": 2799,
+     "CUR": 0.2062,
+     "B4M_reg_loso": 0.2212,
+     "B4M_type_loso": 0.165,
+     "B4M_cty_loso": 0.1554,
+     "B4M_cty_reg": 0.1639
+    },
+    "RKPC": {
+     "type": "us",
+     "n": 2808,
+     "CUR": 0.1904,
+     "B4M_reg_loso": 0.174,
+     "B4M_type_loso": 0.1779,
+     "B4M_cty_loso": 0.1708,
+     "B4M_cty_reg": 0.169
+    },
+    "RKPK": {
+     "type": "us",
+     "n": 2790,
+     "CUR": 0.1512,
+     "B4M_reg_loso": 0.1206,
+     "B4M_type_loso": 0.1672,
+     "B4M_cty_loso": 0.1312,
+     "B4M_cty_reg": 0.1235
+    },
+    "RKTN": {
+     "type": "us",
+     "n": 2785,
+     "CUR": 0.1638,
+     "B4M_reg_loso": 0.1335,
+     "B4M_type_loso": 0.1702,
+     "B4M_cty_loso": 0.1419,
+     "B4M_cty_reg": 0.1351
+    },
+    "ZBAA": {
+     "type": "eu",
+     "n": 2808,
+     "CUR": 0.1497,
+     "B4M_reg_loso": 0.111,
+     "B4M_type_loso": 0.0686,
+     "B4M_cty_loso": 0.0686,
+     "B4M_cty_reg": 0.0862
+    },
+    "ZGGG": {
+     "type": "eu",
+     "n": 2808,
+     "CUR": 0.1886,
+     "B4M_reg_loso": 0.1791,
+     "B4M_type_loso": 0.2187,
+     "B4M_cty_loso": 0.2187,
+     "B4M_cty_reg": 0.1898
+    },
+    "ZSPD": {
+     "type": "eu",
+     "n": 2808,
+     "CUR": 0.2027,
+     "B4M_reg_loso": 0.1841,
+     "B4M_type_loso": 0.1516,
+     "B4M_cty_loso": 0.1516,
+     "B4M_cty_reg": 0.1615
+    },
+    "ZSSS": {
+     "type": "eu",
+     "n": 2808,
+     "CUR": 0.198,
+     "B4M_reg_loso": 0.1651,
+     "B4M_type_loso": 0.1308,
+     "B4M_cty_loso": 0.1308,
+     "B4M_cty_reg": 0.1418
+    },
+    "ZUUU": {
+     "type": "eu",
+     "n": 2808,
+     "CUR": 0.2654,
+     "B4M_reg_loso": 0.2435,
+     "B4M_type_loso": 0.1469,
+     "B4M_cty_loso": 0.1469,
+     "B4M_cty_reg": 0.1877
+    },
+    "ZYTX": {
+     "type": "eu",
+     "n": 2808,
+     "CUR": 0.1593,
+     "B4M_reg_loso": 0.1312,
+     "B4M_type_loso": 0.1171,
+     "B4M_cty_loso": 0.1171,
+     "B4M_cty_reg": 0.1198
+    }
+   }
+  },
+  "3": {
+   "n_test": 33260,
+   "n_ok": 30487,
+   "groups": {
+    "east_asia_all": {
+     "n": 30487,
+     "days": 116,
+     "stations": [
+      "RCKH",
+      "RCTP",
+      "RKPC",
+      "RKPK",
+      "RKTN",
+      "ZBAA",
+      "ZGGG",
+      "ZSPD",
+      "ZSSS",
+      "ZUUU",
+      "ZYTX"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.193,
+       "MCB": 0.0074,
+       "DSC": 0.0365
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1766,
+       "MCB": 0.0062,
+       "DSC": 0.0517
+      },
+      "B4M_type_loso": {
+       "brier": 0.158,
+       "MCB": 0.0051,
+       "DSC": 0.0692
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1517,
+       "MCB": 0.0037,
+       "DSC": 0.0742
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1564,
+       "MCB": 0.0031,
+       "DSC": 0.0689
+      }
+     },
+     "climatology_rate": 0.6668,
+     "ci": {
+      "cty−reg": [
+       -0.0297,
+       -0.0203
+      ],
+      "cty−CUR": [
+       -0.0475,
+       -0.0357
+      ],
+      "cty−type": [
+       -0.0096,
+       -0.0028
+      ],
+      "ctyreg−reg": [
+       -0.0227,
+       -0.0178
+      ],
+      "reg−CUR": [
+       -0.0208,
+       -0.0118
+      ]
+     }
+    },
+    "cn": {
+     "n": 16638,
+     "days": 116,
+     "stations": [
+      "ZBAA",
+      "ZGGG",
+      "ZSPD",
+      "ZSSS",
+      "ZUUU",
+      "ZYTX"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.1935,
+       "MCB": 0.0472,
+       "DSC": 0.0207
+      },
+      "B4M_reg_loso": {
+       "brier": 0.165,
+       "MCB": 0.0338,
+       "DSC": 0.0358
+      },
+      "B4M_type_loso": {
+       "brier": 0.1386,
+       "MCB": 0.0065,
+       "DSC": 0.0348
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1386,
+       "MCB": 0.0065,
+       "DSC": 0.0348
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1459,
+       "MCB": 0.0142,
+       "DSC": 0.0353
+      }
+     },
+     "climatology_rate": 0.7881,
+     "ci": {
+      "cty−reg": [
+       -0.0329,
+       -0.0201
+      ],
+      "cty−CUR": [
+       -0.0644,
+       -0.0461
+      ],
+      "cty−type": [
+       0.0,
+       0.0
+      ],
+      "ctyreg−reg": [
+       -0.0226,
+       -0.0159
+      ],
+      "reg−CUR": [
+       -0.0339,
+       -0.023
+      ]
+     }
+    },
+    "kr": {
+     "n": 8311,
+     "days": 116,
+     "stations": [
+      "RKPC",
+      "RKPK",
+      "RKTN"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.1799,
+       "MCB": 0.0027,
+       "DSC": 0.0648
+      },
+      "B4M_reg_loso": {
+       "brier": 0.1626,
+       "MCB": 0.0071,
+       "DSC": 0.0865
+      },
+      "B4M_type_loso": {
+       "brier": 0.1808,
+       "MCB": 0.0205,
+       "DSC": 0.0818
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1595,
+       "MCB": 0.0028,
+       "DSC": 0.0854
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1588,
+       "MCB": 0.003,
+       "DSC": 0.0863
+      }
+     },
+     "climatology_rate": 0.5892,
+     "ci": {
+      "cty−reg": [
+       -0.0096,
+       0.0028
+      ],
+      "cty−CUR": [
+       -0.0287,
+       -0.0131
+      ],
+      "cty−type": [
+       -0.0315,
+       -0.0104
+      ],
+      "ctyreg−reg": [
+       -0.007,
+       -0.0009
+      ],
+      "reg−CUR": [
+       -0.0264,
+       -0.0083
+      ]
+     }
+    },
+    "tw": {
+     "n": 5538,
+     "days": 116,
+     "stations": [
+      "RCKH",
+      "RCTP"
+     ],
+     "scores": {
+      "CUR": {
+       "brier": 0.2113,
+       "MCB": 0.0314,
+       "DSC": 0.0635
+      },
+      "B4M_reg_loso": {
+       "brier": 0.2326,
+       "MCB": 0.0548,
+       "DSC": 0.0656
+      },
+      "B4M_type_loso": {
+       "brier": 0.1822,
+       "MCB": 0.0072,
+       "DSC": 0.0683
+      },
+      "B4M_cty_loso": {
+       "brier": 0.1795,
+       "MCB": 0.0047,
+       "DSC": 0.0685
+      },
+      "B4M_cty_reg": {
+       "brier": 0.1843,
+       "MCB": 0.0098,
+       "DSC": 0.0689
+      }
+     },
+     "climatology_rate": 0.4186,
+     "ci": {
+      "cty−reg": [
+       -0.0725,
+       -0.0336
+      ],
+      "cty−CUR": [
+       -0.0457,
+       -0.018
+      ],
+      "cty−type": [
+       -0.012,
+       0.0064
+      ],
+      "ctyreg−reg": [
+       -0.0583,
+       -0.0384
+      ],
+      "reg−CUR": [
+       0.0127,
+       0.0299
+      ]
+     }
+    }
+   },
+   "stations": {
+    "RCKH": {
+     "type": "us",
+     "n": 2769,
+     "CUR": 0.2192,
+     "B4M_reg_loso": 0.246,
+     "B4M_type_loso": 0.2005,
+     "B4M_cty_loso": 0.1984,
+     "B4M_cty_reg": 0.2027
+    },
+    "RCTP": {
+     "type": "us",
+     "n": 2769,
+     "CUR": 0.2033,
+     "B4M_reg_loso": 0.2191,
+     "B4M_type_loso": 0.1639,
+     "B4M_cty_loso": 0.1607,
+     "B4M_cty_reg": 0.1659
+    },
+    "RKPC": {
+     "type": "us",
+     "n": 2773,
+     "CUR": 0.1941,
+     "B4M_reg_loso": 0.1835,
+     "B4M_type_loso": 0.1787,
+     "B4M_cty_loso": 0.1706,
+     "B4M_cty_reg": 0.1749
+    },
+    "RKPK": {
+     "type": "us",
+     "n": 2771,
+     "CUR": 0.1648,
+     "B4M_reg_loso": 0.1495,
+     "B4M_type_loso": 0.1763,
+     "B4M_cty_loso": 0.1504,
+     "B4M_cty_reg": 0.1475
+    },
+    "RKTN": {
+     "type": "us",
+     "n": 2767,
+     "CUR": 0.1809,
+     "B4M_reg_loso": 0.1548,
+     "B4M_type_loso": 0.1874,
+     "B4M_cty_loso": 0.1574,
+     "B4M_cty_reg": 0.1539
+    },
+    "ZBAA": {
+     "type": "eu",
+     "n": 2773,
+     "CUR": 0.1451,
+     "B4M_reg_loso": 0.111,
+     "B4M_type_loso": 0.0673,
+     "B4M_cty_loso": 0.0673,
+     "B4M_cty_reg": 0.0854
+    },
+    "ZGGG": {
+     "type": "eu",
+     "n": 2773,
+     "CUR": 0.1991,
+     "B4M_reg_loso": 0.1798,
+     "B4M_type_loso": 0.2122,
+     "B4M_cty_loso": 0.2122,
+     "B4M_cty_reg": 0.1873
+    },
+    "ZSPD": {
+     "type": "eu",
+     "n": 2773,
+     "CUR": 0.1921,
+     "B4M_reg_loso": 0.1641,
+     "B4M_type_loso": 0.139,
+     "B4M_cty_loso": 0.139,
+     "B4M_cty_reg": 0.1456
+    },
+    "ZSSS": {
+     "type": "eu",
+     "n": 2773,
+     "CUR": 0.1938,
+     "B4M_reg_loso": 0.1628,
+     "B4M_type_loso": 0.1321,
+     "B4M_cty_loso": 0.1321,
+     "B4M_cty_reg": 0.1416
+    },
+    "ZUUU": {
+     "type": "eu",
+     "n": 2773,
+     "CUR": 0.2702,
+     "B4M_reg_loso": 0.2464,
+     "B4M_type_loso": 0.17,
+     "B4M_cty_loso": 0.17,
+     "B4M_cty_reg": 0.2013
+    },
+    "ZYTX": {
+     "type": "eu",
+     "n": 2773,
+     "CUR": 0.1605,
+     "B4M_reg_loso": 0.1259,
+     "B4M_type_loso": 0.1113,
+     "B4M_cty_loso": 0.1113,
+     "B4M_cty_reg": 0.1141
+    }
+   }
+  }
+ },
+ "decision": {
+  "main_cty_better_than_reg": true,
+  "by_country_cty_better_than_reg": {
+   "cn": true,
+   "kr": false,
+   "tw": true
+  },
+  "candidate_cty_better_than_CUR": true,
+  "adoption_candidate": true
+ }
+}
