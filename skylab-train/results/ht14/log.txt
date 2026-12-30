@@ -1,0 +1,83 @@
+loaded inland 833655 ['BNA', 'BOI', 'CLE', 'CLT', 'DTW', 'IND', 'MCI', 'MEM', 'OKC', 'OMA', 'PIT', 'STL'] ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless', 'gfs_global'] 2025-09-01 2026-12-28
+loaded us 833847 ['ATL', 'BOS', 'DEN', 'DFW', 'JFK', 'LAX', 'MIA', 'MSP', 'ORD', 'PHX', 'SEA', 'SFO'] ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless', 'gfs_global'] 2025-09-01 2026-12-28
+station ATL rows 69410
+station BNA rows 69443
+station BOI rows 69254
+station BOS rows 68831
+station CLE rows 69338
+station CLT rows 69287
+station DEN rows 69347
+station DFW rows 69265
+station DTW rows 69356
+station IND rows 69434
+station JFK rows 69380
+station LAX rows 69386
+station MCI rows 69452
+station MEM rows 69368
+station MIA rows 69392
+station MSP rows 69383
+station OKC rows 69368
+station OMA rows 68743
+station ORD rows 69299
+station PHX rows 69419
+station PIT rows 69530
+station SEA rows 69422
+station SFO rows 69467
+station STL rows 69236
+rows 1663810
+identical gfs_seamless==gfs_global (temp) {1: 0.0193, 2: 1.0, 3: 1.0}
+temperature_2m all inland 1 138070 {"mean3[S]": 1.5304, "R5_loso[S]": 1.537, "SH_full[S]": 1.4606, "mean3[G]": 1.6122, "R5_loso[G]": 1.5752, "SH_full[G]": 1.5273} [0.0382, 0.0255, 0.0505]
+temperature_2m all inland 2 138993 {"mean3[S]": 1.8049, "R5_loso[S]": 1.7764, "SH_full[S]": 1.7166, "mean3[G]": 1.8049, "R5_loso[G]": 1.7764, "SH_full[G]": 1.7166} [0.0, -0.0, -0.0]
+temperature_2m all inland 3 138070 {"mean3[S]": 1.9679, "R5_loso[S]": 1.9414, "SH_full[S]": 1.892, "mean3[G]": 1.9679, "R5_loso[G]": 1.9414, "SH_full[G]": 1.892} [0.0, -0.0, -0.0]
+temperature_2m all us 1 138072 {"mean3[S]": 1.6684, "R5_loso[S]": 1.4895, "SH_full[S]": 1.4225, "mean3[G]": 1.5663, "R5_loso[G]": 1.5482, "SH_full[G]": 1.4498} [0.0587, 0.0469, 0.0695]
+temperature_2m all us 2 138995 {"mean3[S]": 1.6977, "R5_loso[S]": 1.6783, "SH_full[S]": 1.583, "mean3[G]": 1.6977, "R5_loso[G]": 1.6783, "SH_full[G]": 1.583} [0.0, -0.0, -0.0]
+temperature_2m all us 3 138072 {"mean3[S]": 1.8448, "R5_loso[S]": 1.824, "SH_full[S]": 1.7441, "mean3[G]": 1.8448, "R5_loso[G]": 1.824, "SH_full[G]": 1.7441} [0.0, -0.0, -0.0]
+temperature_2m all all 1 276142 {"mean3[S]": 1.6009, "R5_loso[S]": 1.5134, "SH_full[S]": 1.4416, "mean3[G]": 1.5894, "R5_loso[G]": 1.5618, "SH_full[G]": 1.489} [0.0484, 0.0389, 0.0573]
+temperature_2m all all 2 277988 {"mean3[S]": 1.7521, "R5_loso[S]": 1.7281, "SH_full[S]": 1.6512, "mean3[G]": 1.7521, "R5_loso[G]": 1.7281, "SH_full[G]": 1.6512} [0.0, -0.0, -0.0]
+temperature_2m all all 3 276142 {"mean3[S]": 1.9074, "R5_loso[S]": 1.8836, "SH_full[S]": 1.8196, "mean3[G]": 1.9074, "R5_loso[G]": 1.8836, "SH_full[G]": 1.8196} [0.0, -0.0, -0.0]
+temperature_2m h2 inland 1 52023 {"mean3[S]": 1.4547, "R5_loso[S]": 1.4774, "SH_full[S]": 1.4176, "mean3[G]": 1.524, "R5_loso[G]": 1.4932, "SH_full[G]": 1.4807} [0.0158, 0.0011, 0.0295]
+temperature_2m h2 inland 2 52023 {"mean3[S]": 1.685, "R5_loso[S]": 1.6524, "SH_full[S]": 1.6294, "mean3[G]": 1.685, "R5_loso[G]": 1.6524, "SH_full[G]": 1.6294} [0.0, -0.0, -0.0]
+temperature_2m h2 inland 3 52023 {"mean3[S]": 1.8244, "R5_loso[S]": 1.7832, "SH_full[S]": 1.7595, "mean3[G]": 1.8244, "R5_loso[G]": 1.7832, "SH_full[G]": 1.7595} [0.0, -0.0, -0.0]
+temperature_2m h2 us 1 51972 {"mean3[S]": 1.6089, "R5_loso[S]": 1.4426, "SH_full[S]": 1.369, "mean3[G]": 1.5071, "R5_loso[G]": 1.5004, "SH_full[G]": 1.3988} [0.0578, 0.0353, 0.0808]
+temperature_2m h2 us 2 51972 {"mean3[S]": 1.6208, "R5_loso[S]": 1.6071, "SH_full[S]": 1.5136, "mean3[G]": 1.6208, "R5_loso[G]": 1.6071, "SH_full[G]": 1.5136} [0.0, -0.0, -0.0]
+temperature_2m h2 us 3 51972 {"mean3[S]": 1.7486, "R5_loso[S]": 1.7214, "SH_full[S]": 1.6432, "mean3[G]": 1.7486, "R5_loso[G]": 1.7214, "SH_full[G]": 1.6432} [0.0, -0.0, -0.0]
+temperature_2m h2 all 1 103995 {"mean3[S]": 1.5337, "R5_loso[S]": 1.4601, "SH_full[S]": 1.3935, "mean3[G]": 1.5156, "R5_loso[G]": 1.4968, "SH_full[G]": 1.4403} [0.0367, 0.0238, 0.0495]
+temperature_2m h2 all 2 103995 {"mean3[S]": 1.6532, "R5_loso[S]": 1.6299, "SH_full[S]": 1.5726, "mean3[G]": 1.6532, "R5_loso[G]": 1.6299, "SH_full[G]": 1.5726} [0.0, -0.0, -0.0]
+temperature_2m h2 all 3 103995 {"mean3[S]": 1.7869, "R5_loso[S]": 1.7526, "SH_full[S]": 1.7024, "mean3[G]": 1.7869, "R5_loso[G]": 1.7526, "SH_full[G]": 1.7024} [0.0, -0.0, -0.0]
+temperature_2m rrfs inland 1 16068 {"mean3[S]": 1.372, "R5_loso[S]": 1.3644, "SH_full[S]": 1.3236, "mean3[G]": 1.3802, "R5_loso[G]": 1.3655, "SH_full[G]": 1.3814} [0.0011, -0.0234, 0.0248]
+temperature_2m rrfs inland 2 16068 {"mean3[S]": 1.542, "R5_loso[S]": 1.5276, "SH_full[S]": 1.5324, "mean3[G]": 1.542, "R5_loso[G]": 1.5276, "SH_full[G]": 1.5324} [0.0, -0.0, -0.0]
+temperature_2m rrfs inland 3 16068 {"mean3[S]": 1.7007, "R5_loso[S]": 1.6735, "SH_full[S]": 1.6743, "mean3[G]": 1.7007, "R5_loso[G]": 1.6735, "SH_full[G]": 1.6743} [0.0, -0.0, -0.0]
+temperature_2m rrfs us 1 16056 {"mean3[S]": 1.6569, "R5_loso[S]": 1.3679, "SH_full[S]": 1.285, "mean3[G]": 1.3301, "R5_loso[G]": 1.3139, "SH_full[G]": 1.3201} [-0.054, -0.0744, -0.0305]
+temperature_2m rrfs us 2 16056 {"mean3[S]": 1.434, "R5_loso[S]": 1.4105, "SH_full[S]": 1.4251, "mean3[G]": 1.434, "R5_loso[G]": 1.4105, "SH_full[G]": 1.4251} [0.0, -0.0, 0.0]
+temperature_2m rrfs us 3 16056 {"mean3[S]": 1.5625, "R5_loso[S]": 1.5262, "SH_full[S]": 1.5511, "mean3[G]": 1.5625, "R5_loso[G]": 1.5262, "SH_full[G]": 1.5511} [0.0, -0.0, 0.0]
+temperature_2m rrfs all 1 32124 {"mean3[S]": 1.5211, "R5_loso[S]": 1.3661, "SH_full[S]": 1.3044, "mean3[G]": 1.3554, "R5_loso[G]": 1.34, "SH_full[G]": 1.3511} [-0.0261, -0.0446, -0.009]
+temperature_2m rrfs all 2 32124 {"mean3[S]": 1.489, "R5_loso[S]": 1.4702, "SH_full[S]": 1.4797, "mean3[G]": 1.489, "R5_loso[G]": 1.4702, "SH_full[G]": 1.4797} [0.0, -0.0, -0.0]
+temperature_2m rrfs all 3 32124 {"mean3[S]": 1.6331, "R5_loso[S]": 1.6016, "SH_full[S]": 1.6139, "mean3[G]": 1.6331, "R5_loso[G]": 1.6016, "SH_full[G]": 1.6139} [0.0, -0.0, -0.0]
+wind_speed_10m all inland 1 138892 {"mean3[S]": 1.4989, "R5_loso[S]": 1.3979, "SH_full[S]": 1.3538, "mean3[G]": 1.5094, "R5_loso[G]": 1.3985, "SH_full[G]": 1.3625} [0.0006, -0.0034, 0.0044]
+wind_speed_10m all inland 2 138892 {"mean3[S]": 1.5669, "R5_loso[S]": 1.4704, "SH_full[S]": 1.4357, "mean3[G]": 1.5669, "R5_loso[G]": 1.4704, "SH_full[G]": 1.4357} [0.0, -0.0, -0.0]
+wind_speed_10m all inland 3 138892 {"mean3[S]": 1.6337, "R5_loso[S]": 1.5461, "SH_full[S]": 1.5108, "mean3[G]": 1.6337, "R5_loso[G]": 1.5461, "SH_full[G]": 1.5108} [0.0, -0.0, -0.0]
+wind_speed_10m all us 1 138954 {"mean3[S]": 1.9677, "R5_loso[S]": 1.6152, "SH_full[S]": 1.4868, "mean3[G]": 1.9514, "R5_loso[G]": 1.6391, "SH_full[G]": 1.4874} [0.0239, 0.0177, 0.0302]
+wind_speed_10m all us 2 138954 {"mean3[S]": 2.0006, "R5_loso[S]": 1.7034, "SH_full[S]": 1.5561, "mean3[G]": 2.0006, "R5_loso[G]": 1.7034, "SH_full[G]": 1.5561} [0.0, 0.0, 0.0]
+wind_speed_10m all us 3 138954 {"mean3[S]": 2.063, "R5_loso[S]": 1.7724, "SH_full[S]": 1.6331, "mean3[G]": 2.063, "R5_loso[G]": 1.7724, "SH_full[G]": 1.6331} [0.0, 0.0, 0.0]
+wind_speed_10m all all 1 277846 {"mean3[S]": 1.7491, "R5_loso[S]": 1.5105, "SH_full[S]": 1.4218, "mean3[G]": 1.7445, "R5_loso[G]": 1.5236, "SH_full[G]": 1.4263} [0.0131, 0.0093, 0.017]
+wind_speed_10m all all 2 277846 {"mean3[S]": 1.7969, "R5_loso[S]": 1.5912, "SH_full[S]": 1.4971, "mean3[G]": 1.7969, "R5_loso[G]": 1.5912, "SH_full[G]": 1.4971} [0.0, 0.0, 0.0]
+wind_speed_10m all all 3 277846 {"mean3[S]": 1.8608, "R5_loso[S]": 1.6631, "SH_full[S]": 1.5732, "mean3[G]": 1.8608, "R5_loso[G]": 1.6631, "SH_full[G]": 1.5732} [0.0, 0.0, 0.0]
+wind_speed_10m h2 inland 1 51979 {"mean3[S]": 1.4335, "R5_loso[S]": 1.3525, "SH_full[S]": 1.3013, "mean3[G]": 1.4351, "R5_loso[G]": 1.3555, "SH_full[G]": 1.3073} [0.003, -0.0035, 0.0094]
+wind_speed_10m h2 inland 2 51979 {"mean3[S]": 1.481, "R5_loso[S]": 1.4159, "SH_full[S]": 1.3689, "mean3[G]": 1.481, "R5_loso[G]": 1.4159, "SH_full[G]": 1.3689} [0.0, -0.0, -0.0]
+wind_speed_10m h2 inland 3 51979 {"mean3[S]": 1.54, "R5_loso[S]": 1.4785, "SH_full[S]": 1.4316, "mean3[G]": 1.54, "R5_loso[G]": 1.4785, "SH_full[G]": 1.4316} [0.0, -0.0, -0.0]
+wind_speed_10m h2 us 1 51953 {"mean3[S]": 1.9629, "R5_loso[S]": 1.6102, "SH_full[S]": 1.4646, "mean3[G]": 1.9456, "R5_loso[G]": 1.6438, "SH_full[G]": 1.4647} [0.0336, 0.0237, 0.0452]
+wind_speed_10m h2 us 2 51953 {"mean3[S]": 1.9885, "R5_loso[S]": 1.6985, "SH_full[S]": 1.5269, "mean3[G]": 1.9885, "R5_loso[G]": 1.6985, "SH_full[G]": 1.5269} [0.0, 0.0, 0.0]
+wind_speed_10m h2 us 3 51953 {"mean3[S]": 2.0516, "R5_loso[S]": 1.7663, "SH_full[S]": 1.6047, "mean3[G]": 2.0516, "R5_loso[G]": 1.7663, "SH_full[G]": 1.6047} [0.0, 0.0, 0.0]
+wind_speed_10m h2 all 1 103932 {"mean3[S]": 1.7186, "R5_loso[S]": 1.4869, "SH_full[S]": 1.3854, "mean3[G]": 1.7094, "R5_loso[G]": 1.5065, "SH_full[G]": 1.3882} [0.0196, 0.0132, 0.0268]
+wind_speed_10m h2 all 2 103932 {"mean3[S]": 1.7532, "R5_loso[S]": 1.5636, "SH_full[S]": 1.45, "mean3[G]": 1.7532, "R5_loso[G]": 1.5636, "SH_full[G]": 1.45} [0.0, 0.0, 0.0]
+wind_speed_10m h2 all 3 103932 {"mean3[S]": 1.8139, "R5_loso[S]": 1.6287, "SH_full[S]": 1.5206, "mean3[G]": 1.8139, "R5_loso[G]": 1.6287, "SH_full[G]": 1.5206} [0.0, 0.0, 0.0]
+wind_speed_10m rrfs inland 1 16067 {"mean3[S]": 1.382, "R5_loso[S]": 1.3407, "SH_full[S]": 1.2632, "mean3[G]": 1.3758, "R5_loso[G]": 1.3279, "SH_full[G]": 1.2614} [-0.0128, -0.0233, -0.0027]
+wind_speed_10m rrfs inland 2 16067 {"mean3[S]": 1.4399, "R5_loso[S]": 1.4003, "SH_full[S]": 1.3397, "mean3[G]": 1.4399, "R5_loso[G]": 1.4003, "SH_full[G]": 1.3397} [0.0, -0.0, -0.0]
+wind_speed_10m rrfs inland 3 16067 {"mean3[S]": 1.5477, "R5_loso[S]": 1.4951, "SH_full[S]": 1.4418, "mean3[G]": 1.5477, "R5_loso[G]": 1.4951, "SH_full[G]": 1.4418} [0.0, -0.0, -0.0]
+wind_speed_10m rrfs us 1 16055 {"mean3[S]": 1.8766, "R5_loso[S]": 1.5734, "SH_full[S]": 1.5246, "mean3[G]": 1.8311, "R5_loso[G]": 1.5753, "SH_full[G]": 1.5277} [0.0019, -0.0163, 0.02]
+wind_speed_10m rrfs us 2 16055 {"mean3[S]": 1.8742, "R5_loso[S]": 1.6323, "SH_full[S]": 1.5857, "mean3[G]": 1.8742, "R5_loso[G]": 1.6323, "SH_full[G]": 1.5857} [0.0, 0.0, 0.0]
+wind_speed_10m rrfs us 3 16055 {"mean3[S]": 1.9687, "R5_loso[S]": 1.7258, "SH_full[S]": 1.6829, "mean3[G]": 1.9687, "R5_loso[G]": 1.7258, "SH_full[G]": 1.6829} [0.0, 0.0, 0.0]
+wind_speed_10m rrfs all 1 32122 {"mean3[S]": 1.6478, "R5_loso[S]": 1.4616, "SH_full[S]": 1.3999, "mean3[G]": 1.6194, "R5_loso[G]": 1.4568, "SH_full[G]": 1.4008} [-0.0048, -0.0162, 0.0069]
+wind_speed_10m rrfs all 2 32122 {"mean3[S]": 1.6712, "R5_loso[S]": 1.5207, "SH_full[S]": 1.4678, "mean3[G]": 1.6712, "R5_loso[G]": 1.5207, "SH_full[G]": 1.4678} [0.0, -0.0, 0.0]
+wind_speed_10m rrfs all 3 32122 {"mean3[S]": 1.7707, "R5_loso[S]": 1.6145, "SH_full[S]": 1.5669, "mean3[G]": 1.7707, "R5_loso[G]": 1.6145, "SH_full[G]": 1.5669} [0.0, -0.0, 0.0]
+verdict {"lead1": [0.0484, 0.0389, 0.0573], "lead2": [0.0, -0.0, -0.0], "lead3": [0.0, -0.0, -0.0], "h2_lead1": [0.0367, 0.0238, 0.0495], "a": false, "b": true, "c": false, "supported": false}
