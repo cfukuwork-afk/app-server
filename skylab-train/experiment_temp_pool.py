@@ -22,7 +22,8 @@ from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODE = os.environ.get('MODE', 'dump')
 OUT = os.environ.get('OUT', 'out')
-APP_MODELS = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless']
+# APP_MODELS：書き出すモデル（既定はアプリの3モデル）。H-T14 では gfs_global を足した4モデルで書き出す（天気の型は既定の3モデルのまま）
+APP_MODELS = os.environ.get('APP_MODELS', 'ecmwf_ifs025,icon_seamless,gfs_seamless').split(',')
 SHRINK = 200.0
 
 

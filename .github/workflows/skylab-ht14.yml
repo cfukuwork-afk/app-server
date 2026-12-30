@@ -1,0 +1,60 @@
+name: skylab-ht14
+# H-T14（2026-12-30 事前登録）：米国本土で gfs_seamless の代わりに gfs_global を 3 モデルに入れると、地域の表が見たことのない期間で当たるか
+# 1) 米国本土 24 空港（us 12・inland 12）の気温・風・雲量の過去予報（4 モデル：ECMWF・ICON・gfs_seamless・gfs_global）と METAR を書き出す
+# 2) experiment_ht14.py で比べ、results/ht14 に保存。from_run を入れると 1) を飛ばす
+on:
+  workflow_dispatch:
+    inputs:
+      from_run: {description: '空なら dump から。入れるとその実行の trowg-* を使う', default: ''}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  dump:
+    if: inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: us,     ck: skylab-cache-us-gg,     nets: 'WA_ASOS,CA_ASOS,AZ_ASOS,CO_ASOS,TX_ASOS,IL_ASOS,GA_ASOS,FL_ASOS,NY_ASOS,MA_ASOS,MN_ASOS', st: 'SEA,SFO,LAX,PHX,DEN,DFW,ORD,ATL,MIA,JFK,BOS,MSP'}
+          - {name: inland, ck: skylab-cache-inland-gg, nets: 'MO_ASOS,MI_ASOS,NC_ASOS,TN_ASOS,IN_ASOS,OK_ASOS,NE_ASOS,PA_ASOS,OH_ASOS,ID_ASOS', st: 'STL,MCI,DTW,CLT,BNA,IND,OKC,OMA,MEM,PIT,CLE,BOI'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        run: cd skylab-train && mkdir -p out/cache && GET_TRIES=10 MODE=dump OUT=out REGION=${{ matrix.name }} MODELS=ecmwf_ifs025,icon_seamless,gfs_seamless,gfs_global APP_MODELS=ecmwf_ifs025,icon_seamless,gfs_seamless,gfs_global LEADS=1,2,3 NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_temp_pool.py 2>&1 | tail -60
+      - uses: actions/upload-artifact@v4
+        with: {name: 'trowg-${{ matrix.name }}', path: 'skylab-train/out/trow_${{ matrix.name }}.json.gz', retention-days: 30}
+  ht14:
+    needs: dump
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run == ''
+        with: {path: skylab-train/dumps, pattern: 'trowg-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/dumps, pattern: 'trowg-*', run-id: '${{ inputs.from_run }}', github-token: '${{ github.token }}'}
+      - name: experiment
+        run: pip install numpy && cd skylab-train && DUMPS=dumps OUT=out python experiment_ht14.py 2>&1 | tee ht14_log.txt
+      - name: save
+        if: always()
+        run: |
+          d=skylab-train/results/ht14; mkdir -p $d
+          cp skylab-train/out/ht14*.json $d/ 2>/dev/null || true
+          tail -250 skylab-train/ht14_log.txt > $d/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          git add skylab-train/results/ht14 && git commit -m "SkyLab H-T14" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done || true
