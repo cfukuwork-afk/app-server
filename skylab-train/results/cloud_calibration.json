@@ -77,10 +77,10 @@
      "p": 0.33
     }
    ],
-   "test_n": 127895,
+   "test_n": 128164,
    "brier_calibrated": 0.2031,
-   "brier_raw_cloudcover": 0.2943,
-   "brier_climatology": 0.2427,
+   "brier_raw_cloudcover": 0.2942,
+   "brier_climatology": 0.2428,
    "climatology": 0.5786
   },
   "2": {
@@ -146,10 +146,10 @@
      "p": 0.3507
     }
    ],
-   "test_n": 127895,
-   "brier_calibrated": 0.21,
+   "test_n": 128164,
+   "brier_calibrated": 0.2101,
    "brier_raw_cloudcover": 0.3102,
-   "brier_climatology": 0.2427,
+   "brier_climatology": 0.2428,
    "climatology": 0.5786
   },
   "3": {
@@ -215,10 +215,10 @@
      "p": 0.3624
     }
    ],
-   "test_n": 127895,
-   "brier_calibrated": 0.2134,
-   "brier_raw_cloudcover": 0.3133,
-   "brier_climatology": 0.2427,
+   "test_n": 128164,
+   "brier_calibrated": 0.2135,
+   "brier_raw_cloudcover": 0.3132,
+   "brier_climatology": 0.2428,
    "climatology": 0.5786
   },
   "5": {
@@ -284,10 +284,10 @@
      "p": 0.3986
     }
    ],
-   "test_n": 127895,
+   "test_n": 128164,
    "brier_calibrated": 0.2232,
-   "brier_raw_cloudcover": 0.3248,
-   "brier_climatology": 0.2427,
+   "brier_raw_cloudcover": 0.3246,
+   "brier_climatology": 0.2428,
    "climatology": 0.5786
   }
  }
