@@ -1,0 +1,38 @@
+name: skylab-hc21
+# 実験（H-C21、2026-12-31 事前登録）：東アジアの晴れ間の表で、空港ごとに国の表と地域の表を学習期間の中だけで選ぶ・混ぜると当たるか
+# 既存の東アジアの雲の行・IFS を使う（新しい取得なし）。結果は results/cloud_hc21
+on:
+  workflow_dispatch:
+    inputs:
+      cex_run: {description: '東アジアの雲の行（cex-east_asia）の実行 ID', default: '48867783892'}
+      ifs_ea_run: {description: 'ifs-east_asia の実行 ID', default: '51714817743'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps, name: cex-east_asia, run-id: '${{ inputs.cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/ifs, name: ifs-east_asia, run-id: '${{ inputs.ifs_ea_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: eval
+        run: cd skylab-train && DUMPS=dumps IFSDIR=ifs OUT=out python experiment_hc21.py 2>&1 | tee hc21_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_hc21.json /tmp/res/ 2>/dev/null || true
+          tail -200 skylab-train/hc21_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_hc21
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab H-C21 (country vs region selection, East Asia)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
