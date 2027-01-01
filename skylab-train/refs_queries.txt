@@ -100,23 +100,41 @@
 # Taillardat Mestre Zamo Naveau 2016 Calibrated ensemble forecasts using quantile regression forests and ensemble model output statistics
 # Schulz Lerch 2022 Machine learning methods for postprocessing ensemble forecasts of wind gusts a systematic comparison
 # 2026-12-28：雲の観測の性質（METAR・ASOS・目視と機械）、雲量の後処理、オーロラの画像分類・目撃報告
-Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts Quarterly Journal of the Royal Meteorological Society
-Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts Monthly Weather Review
-Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction Neural Computing and Applications
-Haiden Trentmann 2016 Verification of cloudiness and radiation forecasts in the greater Alpine region Meteorologische Zeitschrift
-Wacker Groebner Zysset 2015 Cloud observations in Switzerland using hemispherical sky cameras Journal of Geophysical Research Atmospheres
-Morcrette O'Connor Petch 2012 Evaluation of two cloud parametrization schemes using ARM and Cloud-Net observations
-Hess 2020 Statistical postprocessing of ensemble forecasts for severe weather at Deutscher Wetterdienst Nonlinear Processes in Geophysics
-Roberts Ayliffe Evans 2023 IMPROVER the new probabilistic postprocessing system at the Met Office Bulletin of the American Meteorological Society
-Schmeits Kok 2010 A comparison between raw ensemble output modified Bayesian model averaging and extended logistic regression using ECMWF ensemble precipitation reforecasts
-Kann Wittmann Wang Ma 2009 Calibrating 2-m temperature of limited-area ensemble forecasts using high-resolution analysis Monthly Weather Review
-Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway Scientific Reports
-Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks Journal of Geophysical Research Space Physics
-Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation Journal of Geophysical Research Space Physics
-Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae Space Weather
-Kosar MacDonald Case Zhang Mitchell Viereck 2018 The Aurorasaurus database of real-time crowd-sourced aurora data for space weather research Space Weather
-MacDonald Donovan Nishimura 2018 New science in plain sight citizen scientists lead to the discovery of optical structure in the upper atmosphere Science Advances
-Johnson Ozturk Connor Hampton Blandin Keesee 2024 Self-supervised classification of auroral phenomena in THEMIS all-sky images JGR Machine Learning and Computation
-Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases Annales Geophysicae
-Gjerloev 2012 The SuperMAG data processing technique Journal of Geophysical Research
-Dimitriadis Gneiting Jordan 2021 Stable reliability diagrams for probabilistic classifiers PNAS
+# Mittermaier 2012 A critical assessment of surface cloud observations and their use for verifying cloud forecasts Quarterly Journal of the Royal Meteorological Society
+# Hemri Haiden Pappenberger 2016 Discrete postprocessing of total cloud cover ensemble forecasts Monthly Weather Review
+# Baran Lerch El Ayari Baran 2021 Machine learning for total cloud cover prediction Neural Computing and Applications
+# Haiden Trentmann 2016 Verification of cloudiness and radiation forecasts in the greater Alpine region Meteorologische Zeitschrift
+# Wacker Groebner Zysset 2015 Cloud observations in Switzerland using hemispherical sky cameras Journal of Geophysical Research Atmospheres
+# Morcrette O'Connor Petch 2012 Evaluation of two cloud parametrization schemes using ARM and Cloud-Net observations
+# Hess 2020 Statistical postprocessing of ensemble forecasts for severe weather at Deutscher Wetterdienst Nonlinear Processes in Geophysics
+# Roberts Ayliffe Evans 2023 IMPROVER the new probabilistic postprocessing system at the Met Office Bulletin of the American Meteorological Society
+# Schmeits Kok 2010 A comparison between raw ensemble output modified Bayesian model averaging and extended logistic regression using ECMWF ensemble precipitation reforecasts
+# Kann Wittmann Wang Ma 2009 Calibrating 2-m temperature of limited-area ensemble forecasts using high-resolution analysis Monthly Weather Review
+# Nanjo Nozawa Yamamoto 2022 An automated auroral detection system using deep learning real-time operation in Tromso Norway Scientific Reports
+# Kvammen Wickstrom McKay Partamies 2020 Auroral image classification with deep neural networks Journal of Geophysical Research Space Physics
+# Sado Clausen Miloch Nickisch 2023 Transfer learning aurora image classification and magnetic disturbance evaluation Journal of Geophysical Research Space Physics
+# Machol Green Redmon Viereck Newell 2012 Evaluation of OVATION Prime as a forecast model for visible aurorae Space Weather
+# Kosar MacDonald Case Zhang Mitchell Viereck 2018 The Aurorasaurus database of real-time crowd-sourced aurora data for space weather research Space Weather
+# MacDonald Donovan Nishimura 2018 New science in plain sight citizen scientists lead to the discovery of optical structure in the upper atmosphere Science Advances
+# Johnson Ozturk Connor Hampton Blandin Keesee 2024 Self-supervised classification of auroral phenomena in THEMIS all-sky images JGR Machine Learning and Computation
+# Partamies Juusola Tanskanen Kauristie 2013 Statistical properties of substorms during different storm and solar cycle phases Annales Geophysicae
+# Gjerloev 2012 The SuperMAG data processing technique Journal of Geophysical Research
+# Dimitriadis Gneiting Jordan 2021 Stable reliability diagrams for probabilistic classifiers PNAS
+# 2027-01-01：熱帯・南半球の後処理、地点をまとめる後処理、雲の気候（H-C22 の背景）
+Vogel Knippertz Fink Schlueter Gneiting 2018 Skill of global raw and postprocessed ensemble predictions of rainfall over northern tropical Africa Weather and Forecasting
+Vogel Knippertz Gneiting Fink Klar Schlueter 2021 Statistical forecasts for the occurrence of precipitation outperform global models over northern tropical Africa Geophysical Research Letters
+Walz Maranan van der Linden Fink Knippertz 2021 An IMERG-based optimal extended probabilistic climatology as a benchmark ensemble forecast for precipitation in the tropics and subtropics Weather and Forecasting
+Vislocky Fritsch 1997 An automated observations-based system for short-term prediction of ceiling and visibility Weather and Forecasting
+Thorarinsdottir Gneiting 2010 Probabilistic forecasts of wind speed ensemble model output statistics by using heteroscedastic censored regression Journal of the Royal Statistical Society A
+Scheuerer Hamill 2015 Statistical postprocessing of ensemble precipitation forecasts by fitting censored shifted gamma distributions Monthly Weather Review
+Feldmann Scheuerer Thorarinsdottir 2015 Spatial postprocessing of ensemble forecasts for temperature using nonhomogeneous Gaussian regression Monthly Weather Review
+Ben Bouallegue Magnusson Haiden Richardson 2019 Monitoring trends in ensemble forecast performance focusing on surface variables and high-impact events Quarterly Journal of the Royal Meteorological Society
+Whan Schmeits 2018 Comparing area probability forecasts of extreme local precipitation using parametric and machine learning statistical postprocessing methods Monthly Weather Review
+Sperati Alessandrini Delle Monache 2017 Gridded probabilistic weather forecasts with an analog ensemble Quarterly Journal of the Royal Meteorological Society
+Hamill 2012 Verification of TIGGE multimodel and ECMWF reforecast-calibrated probabilistic precipitation forecasts over the contiguous United States Monthly Weather Review
+King Platnick Menzel Ackerman Hubanks 2013 Spatial and temporal distribution of clouds observed by MODIS onboard the Terra and Aqua satellites IEEE Transactions on Geoscience and Remote Sensing
+Rossow Schiffer 1999 Advances in understanding clouds from ISCCP Bulletin of the American Meteorological Society
+Stephens Vane Boain Mace 2002 The CloudSat mission and the A-Train Bulletin of the American Meteorological Society
+Glahn Lowry 1972 The use of model output statistics MOS in objective weather forecasting Journal of Applied Meteorology
+Lerch Baran 2017 Similarity-based semilocal estimation of post-processing models Journal of the Royal Statistical Society C
+Haiden Forbes Ahlgrimm Bozzo 2015 The skill of ECMWF cloudiness forecasts ECMWF Newsletter
