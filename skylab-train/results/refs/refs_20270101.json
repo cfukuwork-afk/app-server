@@ -1,0 +1,631 @@
+[
+ {
+  "query": "Vogel Knippertz Fink Schlueter Gneiting 2018 Skill of global raw and postprocessed ensemble predictions of rainfall over northern tropical Africa Weather and Forecasting",
+  "hits": [
+   {
+    "doi": "10.1175/waf-d-17-0127.1",
+    "title": "Skill of Global Raw and Postprocessed Ensemble Predictions of Rainfall over Northern Tropical Africa",
+    "authors": [
+     "Vogel P",
+     "Knippertz P",
+     "Fink A",
+     "Schlueter A",
+     "Gneiting T"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2018,
+    "volume": "33",
+    "issue": "2",
+    "page": "369-388",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/waf-d-20-0082.1",
+    "title": "Skill of Global Raw and Postprocessed Ensemble Predictions of Rainfall in the Tropics",
+    "authors": [
+     "Vogel P",
+     "Knippertz P",
+     "Fink A",
+     "Schlueter A",
+     "Gneiting T"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2020,
+    "volume": "35",
+    "issue": "6",
+    "page": "2367-2385",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Vogel Knippertz Gneiting Fink Klar Schlueter 2021 Statistical forecasts for the occurrence of precipitation outperform global models over northern tropical Africa Geophysical Research Letters",
+  "hits": [
+   {
+    "doi": "10.1029/2020gl091022",
+    "title": "Statistical Forecasts for the Occurrence of Precipitation Outperform Global Models over Northern Tropical Africa",
+    "authors": [
+     "Vogel P",
+     "Knippertz P",
+     "Gneiting T",
+     "Fink A",
+     "Klar M",
+     "Schlueter A"
+    ],
+    "venue": "Geophysical Research Letters",
+    "year": 2021,
+    "volume": "48",
+    "issue": "3",
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/essoar.10502501.1",
+    "title": "Statistical Forecasts for the Occurrence of Precipitation Outperform Global Models over Northern Tropical Africa",
+    "authors": [
+     "Vogel P",
+     "Knippertz P",
+     "Gneiting T",
+     "Fink A",
+     "Klar M",
+     "Schlueter A"
+    ],
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Walz Maranan van der Linden Fink Knippertz 2021 An IMERG-based optimal extended probabilistic climatology as a benchmark ensemble forecast for precipitation in the tropics and subtropics Weather and Forecasting",
+  "hits": [
+   {
+    "doi": "10.1175/waf-d-20-0233.1",
+    "title": "An IMERG-Based Optimal Extended Probabilistic Climatology (EPC) as a Benchmark Ensemble Forecast for Precipitation in the Tropics and Subtropics",
+    "authors": [
+     "Walz E",
+     "Maranan M",
+     "van der Linden R",
+     "Fink A",
+     "Knippertz P"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-24-0005.1",
+    "title": "Physics-Based vs Data-Driven 24-Hour Probabilistic Forecasts of Precipitation for Northern Tropical Africa",
+    "authors": [
+     "Walz E",
+     "Knippertz P",
+     "Fink A",
+     "Köhler G",
+     "Gneiting T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2024,
+    "volume": "152",
+    "issue": "9",
+    "page": "2011-2031",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Vislocky Fritsch 1997 An automated observations-based system for short-term prediction of ceiling and visibility Weather and Forecasting",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0434(1997)012<0031:aaobsf>2.0.co;2",
+    "title": "An Automated, Observations-Based System for Short-Term Prediction of Ceiling and Visibility",
+    "authors": [
+     "Vislocky R",
+     "Fritsch J"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 1997,
+    "volume": "12",
+    "issue": "1",
+    "page": "31-43",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0434(2003)018<0891:spfoca>2.0.co;2",
+    "title": "Short-Term Probabilistic Forecasts of Ceiling and Visibility Utilizing High-Density Surface Weather Observations",
+    "authors": [
+     "Leyton S",
+     "Fritsch J"
+    ],
+    "venue": "Weather and Forecasting",
+    "year": 2003,
+    "volume": "18",
+    "issue": "5",
+    "page": "891-902",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Thorarinsdottir Gneiting 2010 Probabilistic forecasts of wind speed ensemble model output statistics by using heteroscedastic censored regression Journal of the Royal Statistical Society A",
+  "hits": [
+   {
+    "doi": "10.1111/j.1467-985x.2009.00616.x",
+    "title": "Probabilistic Forecasts of Wind Speed: Ensemble Model Output Statistics by using Heteroscedastic Censored Regression",
+    "authors": [
+     "Thorarinsdottir T",
+     "Gneiting T"
+    ],
+    "venue": "Journal of the Royal Statistical Society Series A: Statistics in Society",
+    "year": 2009,
+    "volume": "173",
+    "issue": "2",
+    "page": "371-388",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-12-00028.1",
+    "title": "Ensemble Model Output Statistics for Wind Vectors",
+    "authors": [
+     "Schuhen N",
+     "Thorarinsdottir T",
+     "Gneiting T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2012,
+    "volume": "140",
+    "issue": "10",
+    "page": "3204-3219",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Scheuerer Hamill 2015 Statistical postprocessing of ensemble precipitation forecasts by fitting censored shifted gamma distributions Monthly Weather Review",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-15-0061.1",
+    "title": "Statistical Postprocessing of Ensemble Precipitation Forecasts by Fitting Censored, Shifted Gamma Distributions*",
+    "authors": [
+     "Scheuerer M",
+     "Hamill T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2015,
+    "volume": "143",
+    "issue": "11",
+    "page": "4578-4596",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-14-00210.1",
+    "title": "Spatial Postprocessing of Ensemble Forecasts for Temperature Using Nonhomogeneous Gaussian Regression",
+    "authors": [
+     "Feldmann K",
+     "Scheuerer M",
+     "Thorarinsdottir T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2015,
+    "volume": "143",
+    "issue": "3",
+    "page": "955-971",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Feldmann Scheuerer Thorarinsdottir 2015 Spatial postprocessing of ensemble forecasts for temperature using nonhomogeneous Gaussian regression Monthly Weather Review",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-14-00210.1",
+    "title": "Spatial Postprocessing of Ensemble Forecasts for Temperature Using Nonhomogeneous Gaussian Regression",
+    "authors": [
+     "Feldmann K",
+     "Scheuerer M",
+     "Thorarinsdottir T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2015,
+    "volume": "143",
+    "issue": "3",
+    "page": "955-971",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-15-0061.1",
+    "title": "Statistical Postprocessing of Ensemble Precipitation Forecasts by Fitting Censored, Shifted Gamma Distributions*",
+    "authors": [
+     "Scheuerer M",
+     "Hamill T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2015,
+    "volume": "143",
+    "issue": "11",
+    "page": "4578-4596",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Ben Bouallegue Magnusson Haiden Richardson 2019 Monitoring trends in ensemble forecast performance focusing on surface variables and high-impact events Quarterly Journal of the Royal Meteorological Society",
+  "hits": [
+   {
+    "doi": "10.1002/qj.3523",
+    "title": "Monitoring trends in ensemble forecast performance focusing on surface variables and high‐impact events",
+    "authors": [
+     "Ben Bouallègue Z",
+     "Magnusson L",
+     "Haiden T",
+     "Richardson D"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2019,
+    "volume": "145",
+    "issue": "721",
+    "page": "1741-1755",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/qj.3293",
+    "title": "The diagonal score: Definition, properties, and interpretations",
+    "authors": [
+     "Ben Bouallègue Z",
+     "Haiden T",
+     "Richardson D"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2018,
+    "volume": "144",
+    "issue": "714",
+    "page": "1463-1473",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Whan Schmeits 2018 Comparing area probability forecasts of extreme local precipitation using parametric and machine learning statistical postprocessing methods Monthly Weather Review",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-17-0290.1",
+    "title": "Comparing Area Probability Forecasts of (Extreme) Local Precipitation Using Parametric and Machine Learning Statistical Postprocessing Methods",
+    "authors": [
+     "Whan K",
+     "Schmeits M"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2018,
+    "volume": "146",
+    "issue": "11",
+    "page": "3651-3673",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-19-0210.1",
+    "title": "Reply to “Comments on ‘Comparing Area Probability Forecasts of (Extreme) Local Precipitation Using Parametric and Machine Learning Statistical Postprocessing Methods”’",
+    "authors": [
+     "Whan K",
+     "Schmeits M"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2019,
+    "volume": "147",
+    "issue": "9",
+    "page": "3497-3501",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Sperati Alessandrini Delle Monache 2017 Gridded probabilistic weather forecasts with an analog ensemble Quarterly Journal of the Royal Meteorological Society",
+  "hits": [
+   {
+    "doi": "10.1002/qj.3137",
+    "title": "Gridded probabilistic weather forecasts with an analog ensemble",
+    "authors": [
+     "Sperati S",
+     "Alessandrini S",
+     "Delle Monache L"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2017,
+    "volume": "143",
+    "issue": "708",
+    "page": "2874-2885",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/mwr-d-19-0006.1",
+    "title": "Improving the Analog Ensemble Wind Speed Forecasts for Rare Events",
+    "authors": [
+     "Alessandrini S",
+     "Sperati S",
+     "Delle Monache L"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2019,
+    "volume": "147",
+    "issue": "7",
+    "page": "2677-2692",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Hamill 2012 Verification of TIGGE multimodel and ECMWF reforecast-calibrated probabilistic precipitation forecasts over the contiguous United States Monthly Weather Review",
+  "hits": [
+   {
+    "doi": "10.1175/mwr-d-11-00220.1",
+    "title": "Verification of TIGGE Multimodel and ECMWF Reforecast-Calibrated Probabilistic Precipitation Forecasts over the Contiguous United States*",
+    "authors": [
+     "Hamill T"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 2012,
+    "volume": "140",
+    "issue": "7",
+    "page": "2232-2252",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/qj.1895",
+    "title": "Comparing TIGGE multimodel forecasts with reforecast‐calibrated ECMWF ensemble forecasts",
+    "authors": [
+     "Hagedorn R",
+     "Buizza R",
+     "Hamill T",
+     "Leutbecher M",
+     "Palmer T"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2012,
+    "volume": "138",
+    "issue": "668",
+    "page": "1814-1827",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "King Platnick Menzel Ackerman Hubanks 2013 Spatial and temporal distribution of clouds observed by MODIS onboard the Terra and Aqua satellites IEEE Transactions on Geoscience and Remote Sensing",
+  "hits": [
+   {
+    "doi": "10.1109/tgrs.2012.2227333",
+    "title": "Spatial and Temporal Distribution of Clouds Observed by MODIS Onboard the Terra and Aqua Satellites",
+    "authors": [
+     "King M",
+     "Platnick S",
+     "Menzel W",
+     "Ackerman S",
+     "Hubanks P"
+    ],
+    "venue": "IEEE Transactions on Geoscience and Remote Sensing",
+    "year": 2013,
+    "volume": "51",
+    "issue": "7",
+    "page": "3826-3852",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1364/hise.2005.htua2",
+    "title": "Spatial and Temporal Distribution of Tropospheric Clouds observed by MODIS onboard the Terra and Aqua Satellites",
+    "authors": [
+     "King M",
+     "Platnick S"
+    ],
+    "venue": "Fourier Transform Spectroscopy/ Hyperspectral Imaging and Sounding of the Environment",
+    "year": 2005,
+    "volume": null,
+    "issue": null,
+    "page": "HTuA2",
+    "type": "proceedings-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Rossow Schiffer 1999 Advances in understanding clouds from ISCCP Bulletin of the American Meteorological Society",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0477(1999)080<2261:aiucfi>2.0.co;2",
+    "title": "Advances in Understanding Clouds from ISCCP",
+    "authors": [
+     "Rossow W",
+     "Schiffer R"
+    ],
+    "venue": "Bulletin of the American Meteorological Society",
+    "year": 1999,
+    "volume": "80",
+    "issue": "11",
+    "page": "2261-2287",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0477(1991)072<0002:icdp>2.0.co;2",
+    "title": "ISCCP Cloud Data Products",
+    "authors": [
+     "Rossow W",
+     "Schiffer R"
+    ],
+    "venue": "Bulletin of the American Meteorological Society",
+    "year": 1991,
+    "volume": "72",
+    "issue": "1",
+    "page": "2-20",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Stephens Vane Boain Mace 2002 The CloudSat mission and the A-Train Bulletin of the American Meteorological Society",
+  "hits": [
+   {
+    "doi": "10.1175/bams-83-12-1771",
+    "title": "THE CLOUDSAT MISSION AND THE A-TRAIN",
+    "authors": [
+     "Stephens G",
+     "Vane D",
+     "Boain R",
+     "Mace G",
+     "Sassen K",
+     "Wang Z",
+     "Illingworth A",
+     "O'connor E",
+     "Rossow W",
+     "Durden S",
+     "Miller S",
+     "Austin R",
+     "Benedetti A",
+     "Mitrescu C",
+     " "
+    ],
+    "venue": "Bulletin of the American Meteorological Society",
+    "year": 2002,
+    "volume": "83",
+    "issue": "12",
+    "page": "1771-1790",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/bams-d-13-00282.1",
+    "title": "Remote Sensing of Tropical Cyclones: Observations from CloudSat and A-Train Profilers",
+    "authors": [
+     "Tourville N",
+     "Stephens G",
+     "DeMaria M",
+     "Vane D"
+    ],
+    "venue": "Bulletin of the American Meteorological Society",
+    "year": 2015,
+    "volume": "96",
+    "issue": "4",
+    "page": "609-622",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Glahn Lowry 1972 The use of model output statistics MOS in objective weather forecasting Journal of Applied Meteorology",
+  "hits": [
+   {
+    "doi": "10.1175/1520-0450(1972)011<1203:tuomos>2.0.co;2",
+    "title": "The Use of Model Output Statistics (MOS) in Objective Weather Forecasting",
+    "authors": [
+     "Glahn H",
+     "Lowry D"
+    ],
+    "venue": "Journal of Applied Meteorology",
+    "year": 1972,
+    "volume": "11",
+    "issue": "8",
+    "page": "1203-1211",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1175/1520-0493(1972)100<0869:uomosf>2.3.co;2",
+    "title": "Use of Model Output Statistics for Predicting Ceiling Height",
+    "authors": [
+     "BOCCHIERI J",
+     "GLAHN H"
+    ],
+    "venue": "Monthly Weather Review",
+    "year": 1972,
+    "volume": "100",
+    "issue": "12",
+    "page": "869-879",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Lerch Baran 2017 Similarity-based semilocal estimation of post-processing models Journal of the Royal Statistical Society C",
+  "hits": [
+   {
+    "doi": "10.1111/rssc.12153",
+    "title": "Similarity-Based Semilocal Estimation of Post-Processing Models",
+    "authors": [
+     "Lerch S",
+     "Baran S"
+    ],
+    "venue": "Journal of the Royal Statistical Society Series C: Applied Statistics",
+    "year": 2016,
+    "volume": "66",
+    "issue": "1",
+    "page": "29-51",
+    "type": "journal-article"
+   },
+   {
+    "doi": "10.1002/qj.4436",
+    "title": "Comparison of multivariate post‐processing methods using global ECMWF ensemble forecasts",
+    "authors": [
+     "Lakatos M",
+     "Lerch S",
+     "Hemri S",
+     "Baran S"
+    ],
+    "venue": "Quarterly Journal of the Royal Meteorological Society",
+    "year": 2023,
+    "volume": "149",
+    "issue": "752",
+    "page": "856-877",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ },
+ {
+  "query": "Haiden Forbes Ahlgrimm Bozzo 2015 The skill of ECMWF cloudiness forecasts ECMWF Newsletter",
+  "hits": [
+   {
+    "doi": "10.5194/ems2025-345",
+    "title": "Conditional Verification of ECMWF Medium-Range Forecasts",
+    "authors": [
+     "Pyrina M",
+     "Haiden T"
+    ],
+    "venue": "",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "type": "posted-content"
+   },
+   {
+    "doi": "10.1127/metz/2016/0676",
+    "title": "Verification of ECMWF and ECMWF/MACC's global and direct irradiance forecasts with respect to solar electricity production forecasts",
+    "authors": [
+     "Schroedter-Homscheidt M",
+     "Benedetti A",
+     "Killius N"
+    ],
+    "venue": "Meteorologische Zeitschrift",
+    "year": 2017,
+    "volume": "26",
+    "issue": "1",
+    "page": "1-19",
+    "type": "journal-article"
+   }
+  ],
+  "error": null
+ }
+]
