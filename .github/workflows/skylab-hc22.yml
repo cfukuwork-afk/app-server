@@ -1,0 +1,120 @@
+name: skylab-hc22
+# 実験（H-C22、2027-01-01 事前登録）：新しい3地域（南米・南/東南アジア・オセアニア）の雲の行と IFS を取り、
+# 空港ごとに国の表か地域の表かを学習期間の中だけで選ぶ（SEL）と地域の表だけより当たるか、地域の表が地域外の表より当たるかを見る
+# 見たことのある mexico_ca・mideast は既存の書き出しを使う（探索的）。結果は results/cloud_hc22
+on:
+  workflow_dispatch:
+    inputs:
+      regions: {description: '取得する新しい地域', default: 's_america,s_asia,oceania'}
+      from_run: {description: '取得済みの実行（指定すると取得を飛ばし、その実行の cex-*・ifs-* を使う）', default: ''}
+      seen_cex_run: {description: '見たことのある地域の雲の行（cex-*）', default: '48867783892'}
+      seen_ifs_run: {description: '見たことのある地域の IFS（ifs-*）', default: '51714817743'}
+      ifs_end: {description: 'IFS を取る最後の実行日', default: '2026-12-28'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  dump:
+    if: inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {name: s_america, ck: skylab-cache-samerica, nets: 'BR__ASOS,AR__ASOS,CO__ASOS,CL__ASOS,PE__ASOS', st: 'SBGR,SBGL,SBBR,SBCF,SBPA,SBRF,SAEZ,SACO,SAME,SKBO,SKRG,SKCL,SCEL,SPJC'}
+          - {name: s_asia,    ck: skylab-cache-sasia,    nets: 'IN__ASOS,TH__ASOS,VN__ASOS,MY__ASOS,SG__ASOS,PH__ASOS', st: 'VIDP,VABB,VOBL,VOMM,VECC,VTBS,VTCC,VTSP,VVNB,VVTS,VVDN,WMKK,WSSS,RPLL'}
+          - {name: oceania,   ck: skylab-cache-oceania,  nets: 'AU__ASOS,NZ__ASOS', st: 'YSSY,YMML,YBBN,YPPH,YPAD,YBCS,NZAA,NZWN,NZCH'}
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+      - uses: actions/setup-python@v5
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        with:
+          path: skylab-train/out/cache
+          key: ${{ matrix.ck }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.ck }}-
+      - name: dump
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        run: cd skylab-train && mkdir -p out/cache && CLOUD_ONLY=1 GET_TRIES=10 MODE=dump OUT=out REGION=${{ matrix.name }} MODELS=ecmwf_ifs025,gfs_seamless,icon_seamless NETWORKS=${{ matrix.nets }} STATIONS=${{ matrix.st }} python experiment_cloud_pool.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        with: {name: 'cex-${{ matrix.name }}', path: 'skylab-train/out/crow_${{ matrix.name }}.json.gz', retention-days: 30}
+  ifs:
+    needs: dump
+    if: inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        name: [s_america, s_asia, oceania]
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+      - uses: actions/download-artifact@v4
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        with: {path: skylab-train/dumps, name: 'cex-${{ matrix.name }}'}
+      - name: fetch
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        run: cd skylab-train && MODE=fetch REGION=${{ matrix.name }} IFS_MODEL=ecmwf_ifs STEP=4 END=${{ inputs.ifs_end }} DUMPS=dumps OUT=out python3 experiment_cloud_ifs_layers.py
+      - uses: actions/upload-artifact@v4
+        if: contains(format(',{0},', inputs.regions), format(',{0},', matrix.name))
+        with: {name: 'ifs-${{ matrix.name }}', path: 'skylab-train/out/ifs_${{ matrix.name }}.json.gz', retention-days: 30}
+  eval:
+    needs: ifs
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run == ''
+        with: {path: skylab-train/dumps/new, pattern: 'cex-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run == ''
+        with: {path: skylab-train/ifs/new, pattern: 'ifs-*'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/dumps/new, pattern: 'cex-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        if: inputs.from_run != ''
+        with: {path: skylab-train/ifs/new, pattern: 'ifs-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/dumps/seen_mx, name: cex-mexico_ca, run-id: '${{ inputs.seen_cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/dumps/seen_me, name: cex-mideast, run-id: '${{ inputs.seen_cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/ifs/seen_mx, name: ifs-mexico_ca, run-id: '${{ inputs.seen_ifs_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/ifs/seen_me, name: ifs-mideast, run-id: '${{ inputs.seen_ifs_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: eval
+        run: |
+          cd skylab-train && ls -R dumps ifs | head -40
+          DUMPS=dumps IFSDIR=ifs OUT=out VARIANT=hc13 MODE=eval python3 experiment_cloud_ifs_layers.py 2>&1 | tee ifs_log.txt | grep -E "RULE|regions" || true
+          DUMPS=dumps IFSDIR=ifs OUT=out python3 experiment_hc22.py 2>&1 | tee hc22_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_hc22.json skylab-train/out/cloud_ifs_layers*.json /tmp/res/ 2>/dev/null || true
+          tail -200 skylab-train/hc22_log.txt > /tmp/res/log.txt || true
+          tail -100 skylab-train/ifs_log.txt > /tmp/res/ifs_log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_hc22
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab H-C22 (country vs region selection, new regions)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
