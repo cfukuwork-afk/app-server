@@ -1,0 +1,53 @@
+name: skylab-hc23a
+# 実験（H-C23a、2027-01-02 事前登録）：空港ごとに表と空港×月の平年値を混ぜる割合を学習期間の中だけで選ぶ。
+# H-C22 の取得済みデータ（from_run）を使う。結果は results/cloud_hc23a
+on:
+  workflow_dispatch:
+    inputs:
+      from_run: {description: '取得済みの実行（cex-*・ifs-*）', default: '53080461032'}
+      seen_cex_run: {description: '見たことのある地域の雲の行（cex-*）', default: '48867783892'}
+      seen_ifs_run: {description: '見たことのある地域の IFS（ifs-*）', default: '51714817743'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install scikit-learn numpy
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/dumps/new, pattern: 'cex-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        with: {path: skylab-train/ifs/new, pattern: 'ifs-*', run-id: '${{ inputs.from_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/dumps/seen_mx, name: cex-mexico_ca, run-id: '${{ inputs.seen_cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/dumps/seen_me, name: cex-mideast, run-id: '${{ inputs.seen_cex_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/ifs/seen_mx, name: ifs-mexico_ca, run-id: '${{ inputs.seen_ifs_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: skylab-train/ifs/seen_me, name: ifs-mideast, run-id: '${{ inputs.seen_ifs_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: eval
+        run: |
+          cd skylab-train && ls -R dumps ifs | head -40
+          DUMPS=dumps IFSDIR=ifs OUT=out python3 experiment_hc23a.py 2>&1 | tee hc23a_log.txt
+      - name: save
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp skylab-train/out/cloud_hc23a.json /tmp/res/ 2>/dev/null || true
+          tail -200 skylab-train/hc23a_log.txt > /tmp/res/log.txt || true
+          git config user.name skylab-bot && git config user.email skylab-bot@users.noreply.github.com
+          d=skylab-train/results/cloud_hc23a
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main && mkdir -p $d && cp /tmp/res/* $d/ &&
+            git add $d && git commit -q -m "SkyLab H-C23a (table vs climatology blend per airport)" && git push -q origin HEAD:main && break
+            sleep $((i*10))
+          done
